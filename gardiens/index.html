@@ -351,7 +351,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 73</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 74</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -473,7 +473,7 @@ const MORPH_ORDER=['base','plante','eau','feu','poison','elec'];
 const SUPER={eau:7,feu:8,plante:9,poison:10,elec:11};
 function superOk(m){const w=SUPER[m];return !!(w&&P&&P.worlds[w]&&P.worlds[w].done);}
 // images : la forme Aqua reprend en attendant l'image de l'ancienne forme glace ; images des formes super à venir
-const PRISMI_FILE={},PRISMI_SUPER_ART={eau:1};
+const PRISMI_FILE={},PRISMI_SUPER_ART={eau:1,feu:1,plante:1,poison:1,elec:1};
 function prismiFile(m){return 'g/prismi-'+(superOk(m)&&PRISMI_SUPER_ART[m]?m+'-super':(PRISMI_FILE[m]||m));}
 // formes de Prismi qui ont déjà leur image Gemini (les autres prennent l'image de la forme normale)
 const PRISMI_ART={base:1,plante:1,eau:1,feu:1,poison:1,elec:1};
