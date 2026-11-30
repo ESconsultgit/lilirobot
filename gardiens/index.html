@@ -340,7 +340,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 59</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 60</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -545,7 +545,7 @@ function legendGift(g){
 function giftOf(gid){for(const k in BOSS_GIFT)if(BOSS_GIFT[k]===gid){const[w,v]=k.split('-');return{world:+w,wave:+v};}return null;}
 const FORMS=['','bébé','grand','super'];
 // Gardiens qui ont déjà leurs images (img/g/<id>-<forme>.webp) ; les autres restent en ronds de couleur
-const ART={ourdor:0,pingoroi:0,aiglor:0,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
+const ART={ourdor:1,pingoroi:0,aiglor:0,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
 // chemin de l'image d'un gardien (Prismi : une image par forme de métamorphose)
 function gFile(gid,form){if(gid==='prismi'){const m=curMorph();return 'g/prismi-'+(PRISMI_ART[m]?m:'base');}return 'g/'+gid+'-'+(isLeg(gid)?1:form);}
 function gImg(gid,form){return ART[gid]?img(gFile(gid,form)):null;}

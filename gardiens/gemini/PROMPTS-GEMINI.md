@@ -397,37 +397,42 @@ STYLE: cute 2D cartoon illustration for a children's mobile game, clean dark out
 
 Joindre : la planche de style. Fond vert.
 
-### Ourdor — l'ours à l'armure d'or (gagné en réussissant le monde 5)
+### Ourdor — l'ours roi à l'armure d'or (gagné en réussissant le monde 5) ✅
+
+Première version jugée pas assez impressionnante : il faut insister sur « EPIC », la vue un peu d'en bas, l'armure gravée, la couronne, la cape et le halo.
 
 ```
-Image 1 is the style reference: keep exactly the same art style.
+Image 1 is the style reference: keep the same cartoon art style (clean dark outlines, cel shading, bright colours), but make this character look EPIC.
 
-Draw Ourdor, a LEGENDARY guardian creature for a cute children's tower defense game: a majestic, proud and kind bear standing on its hind legs, facing the viewer in a 3/4 front view, full body, wearing a magnificent shining golden armour (rounded chest plate with a heart-shaped emblem, golden shoulder guards and gauntlets, little red gems), a short royal red cape, a calm protective smile and big gentle eyes, a soft golden glow and a few sparkles around it. It must look clearly more noble and impressive than the other guardians, but still cute and friendly, never scary.
+Draw Ourdor, the LEGENDARY guardian king of a children's tower defense game: a huge, powerful and majestic grizzly bear standing tall and heroic on its hind legs, seen from a slightly low angle so it looks mighty, in a 3/4 front view, full body. It wears a magnificent full suit of ornate golden plate armour engraved with swirling patterns: a large chest plate with a glowing ruby heart emblem, big layered shoulder pauldrons shaped like lion heads, golden bracers and knee guards, a tall golden crown with rubies and sapphires, and a long flowing royal crimson cape lined with white fur and gold embroidery. It holds a large golden round shield with a heart crest planted in front of it. Its eyes are kind but noble and determined, a confident protective smile. A radiant golden aura shines behind it like a halo of light rays, with floating golden sparkles and small glowing runes around it.
+It must look clearly much more majestic, powerful and rare than the other guardians (like a legendary final-tier hero), while staying friendly and never scary for young children.
 
-Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the creature.
-STYLE: cute 2D cartoon illustration for a children's mobile game, like a modern animated kids' TV show. Soft rounded shapes, big shiny expressive eyes, clean dark outlines, simple cel shading, bright saturated colours. Simple, readable silhouette that is still recognisable when very small. No text. Square 1:1 image.
+Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. The golden aura must stay close around the character and must not tint the background. Do not use green on the character.
+STYLE: 2D cartoon illustration for a children's mobile game, like a modern animated kids' movie hero poster: clean dark outlines, rich cel shading with shiny metallic highlights on the gold, bright saturated colours. Readable silhouette even when small. No text. Square 1:1 image.
 ```
 
-### Pingoroi — le pingouin au trident (gagné après 10 000 Chipeurs chassés)
+### Pingoroi — l'empereur pingouin au trident (gagné après 10 000 Chipeurs chassés)
 
 ```
-Image 1 is the style reference: keep exactly the same art style.
+Image 1 is the style reference: keep the same cartoon art style (clean dark outlines, cel shading, bright colours), but make this character look EPIC.
 
-Draw Pingoroi, a LEGENDARY guardian creature for a cute children's tower defense game: a majestic emperor penguin standing proudly, facing the viewer in a 3/4 front view, full body, holding a beautiful golden trident decorated with sparkling diamonds, wearing a small golden crown and a royal deep-blue cape with a silver border, a confident kind smile, a soft icy-blue glow and a few sparkles around it. It must look clearly more noble and impressive than the other guardians, but still cute and friendly, never scary.
+Draw Pingoroi, the LEGENDARY guardian emperor of a children's tower defense game: a tall, powerful and majestic emperor penguin standing proudly like a sea king, seen from a slightly low angle so it looks mighty, in a 3/4 front view, full body. It raises a magnificent golden trident encrusted with sparkling diamonds and sapphires, with a glowing blue diamond at the centre. It wears an ornate silver-and-gold breastplate engraved with waves, golden shoulder guards shaped like seashells, a tall golden crown with blue diamonds, and a long flowing royal deep-blue cape lined with white fur and silver embroidery of snowflakes and waves. Its eyes are kind but noble and determined, a confident smile. A radiant icy-blue and golden aura shines behind it like a halo of light rays, with floating diamond sparkles, small snowflakes and swirling water ribbons around it.
+It must look clearly much more majestic, powerful and rare than the other guardians (like a legendary final-tier hero), while staying friendly and never scary for young children.
 
-Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the creature.
-STYLE: cute 2D cartoon illustration for a children's mobile game, like a modern animated kids' TV show. Soft rounded shapes, big shiny expressive eyes, clean dark outlines, simple cel shading, bright saturated colours. Simple, readable silhouette that is still recognisable when very small. No text. Square 1:1 image.
+Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. The aura must stay close around the character and must not tint the background. Do not use green on the character.
+STYLE: 2D cartoon illustration for a children's mobile game, like a modern animated kids' movie hero poster: clean dark outlines, rich cel shading with shiny metallic highlights on the gold and diamonds, bright saturated colours. Readable silhouette even when small. No text. Square 1:1 image.
 ```
 
 ### Aiglor — l'aigle royal d'argent et d'or (gagné en réussissant le Portail des Rêves)
 
 ```
-Image 1 is the style reference: keep exactly the same art style.
+Image 1 is the style reference: keep the same cartoon art style (clean dark outlines, cel shading, bright colours), but make this character look EPIC.
 
-Draw Aiglor, a LEGENDARY guardian creature for a cute children's tower defense game: a majestic royal eagle perched proudly, facing the viewer in a 3/4 front view, full body, wings half open, with shining silver feathers edged with gold, a golden crest like a small crown on its head, golden talons, kind and confident big eyes, a soft silver-and-gold glow and a few sparkles around it. It must look clearly more noble and impressive than the other guardians, but still cute and friendly, never scary.
+Draw Aiglor, the LEGENDARY guardian of the skies of a children's tower defense game: a huge, majestic royal eagle with its great wings spread wide open, seen from a slightly low angle so it looks mighty, in a 3/4 front view, full body, standing proudly on its golden talons. Its feathers are shining silver, each edged with gold, the long wing feathers fading from silver to bright gold at the tips. It wears an ornate golden breastplate engraved with feathers and a glowing sapphire star, golden wing guards, and a golden crown-like crest on its head with a small sapphire. Its eyes are kind but noble and determined, a confident look. A radiant silver-and-gold aura shines behind it like a halo of light rays, with floating golden feathers and sparkles around it.
+It must look clearly much more majestic, powerful and rare than the other guardians (like a legendary final-tier hero), while staying friendly and never scary for young children.
 
-Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the creature.
-STYLE: cute 2D cartoon illustration for a children's mobile game, like a modern animated kids' TV show. Soft rounded shapes, big shiny expressive eyes, clean dark outlines, simple cel shading, bright saturated colours. Simple, readable silhouette that is still recognisable when very small. No text. Square 1:1 image.
+Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. The aura must stay close around the character and must not tint the background. Do not use green on the character.
+STYLE: 2D cartoon illustration for a children's mobile game, like a modern animated kids' movie hero poster: clean dark outlines, rich cel shading with shiny metallic highlights on the silver and gold, bright saturated colours. Readable silhouette even when small. No text. Square 1:1 image.
 ```
 
 ## Le Portail des Rêves (monde intermédiaire, après le monde 5)
