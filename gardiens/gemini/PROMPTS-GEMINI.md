@@ -392,3 +392,67 @@ Draw Le Robot Grognon, the final boss of a cute children's tower defense game, w
 Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the robot.
 STYLE: cute 2D cartoon illustration for a children's mobile game, clean dark outlines, simple cel shading, bright colours. No text. Square 1:1 image.
 ```
+
+## Gardiens légendaires (une image chacun, une seule forme)
+
+Joindre : la planche de style. Fond vert.
+
+### Ourdor — l'ours à l'armure d'or (gagné en réussissant le monde 5)
+
+```
+Image 1 is the style reference: keep exactly the same art style.
+
+Draw Ourdor, a LEGENDARY guardian creature for a cute children's tower defense game: a majestic, proud and kind bear standing on its hind legs, facing the viewer in a 3/4 front view, full body, wearing a magnificent shining golden armour (rounded chest plate with a heart-shaped emblem, golden shoulder guards and gauntlets, little red gems), a short royal red cape, a calm protective smile and big gentle eyes, a soft golden glow and a few sparkles around it. It must look clearly more noble and impressive than the other guardians, but still cute and friendly, never scary.
+
+Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the creature.
+STYLE: cute 2D cartoon illustration for a children's mobile game, like a modern animated kids' TV show. Soft rounded shapes, big shiny expressive eyes, clean dark outlines, simple cel shading, bright saturated colours. Simple, readable silhouette that is still recognisable when very small. No text. Square 1:1 image.
+```
+
+### Pingoroi — le pingouin au trident (gagné après 10 000 Chipeurs chassés)
+
+```
+Image 1 is the style reference: keep exactly the same art style.
+
+Draw Pingoroi, a LEGENDARY guardian creature for a cute children's tower defense game: a majestic emperor penguin standing proudly, facing the viewer in a 3/4 front view, full body, holding a beautiful golden trident decorated with sparkling diamonds, wearing a small golden crown and a royal deep-blue cape with a silver border, a confident kind smile, a soft icy-blue glow and a few sparkles around it. It must look clearly more noble and impressive than the other guardians, but still cute and friendly, never scary.
+
+Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the creature.
+STYLE: cute 2D cartoon illustration for a children's mobile game, like a modern animated kids' TV show. Soft rounded shapes, big shiny expressive eyes, clean dark outlines, simple cel shading, bright saturated colours. Simple, readable silhouette that is still recognisable when very small. No text. Square 1:1 image.
+```
+
+### Aiglor — l'aigle royal d'argent et d'or (gagné en réussissant le Portail des Rêves)
+
+```
+Image 1 is the style reference: keep exactly the same art style.
+
+Draw Aiglor, a LEGENDARY guardian creature for a cute children's tower defense game: a majestic royal eagle perched proudly, facing the viewer in a 3/4 front view, full body, wings half open, with shining silver feathers edged with gold, a golden crest like a small crown on its head, golden talons, kind and confident big eyes, a soft silver-and-gold glow and a few sparkles around it. It must look clearly more noble and impressive than the other guardians, but still cute and friendly, never scary.
+
+Background: perfectly flat solid pure green #00FF00 (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use green on the creature.
+STYLE: cute 2D cartoon illustration for a children's mobile game, like a modern animated kids' TV show. Soft rounded shapes, big shiny expressive eyes, clean dark outlines, simple cel shading, bright saturated colours. Simple, readable silhouette that is still recognisable when very small. No text. Square 1:1 image.
+```
+
+## Le Portail des Rêves (monde intermédiaire, après le monde 5)
+
+Joindre : la planche de style (image 1) et `guide-map-6.png` (image 2).
+
+```
+Image 1 is the style reference: keep the same art style. Image 2 is a layout guide: the light band is the enemies' path, a long winding road that zigzags across the whole map; the magenta rectangle is where the castle will be placed later.
+
+Redraw image 2 as a beautiful top-down game map for a cute children's tower defense game: a dreamy parallel world on the other side of a magic dimensional portal, psychedelic but gentle and joyful for young children: pastel rainbow swirls in the ground, floating bubbles, giant candy-like mushrooms, spiral lollipop trees, glowing stars, little floating islands, soft clouds and a big shimmering rainbow portal ring in the top-left corner where the road begins.
+Keep the path EXACTLY the same shape, width and position as in image 2, as a shiny pale-yellow rainbow-edged road, clear of any object. Leave the magenta rectangle area as plain empty ground (no castle, no objects, no magenta). Decorations only beside the path, with plenty of open ground between the turns of the road where guardians will be placed. No characters, no creatures, no text.
+STYLE: cute 2D cartoon illustration, top-down view, clean outlines, soft cel shading, bright cheerful pastel colours, never dark or scary. Same 16:9 format as image 2.
+```
+
+## Prismi Électrique et la pierre électrique (gagnés en réussissant le monde 5)
+
+Joindre : la planche de style (image 1) et l'image des 5 formes de Prismi (image 2, `sources/prismi.jpg`). Fond magenta.
+
+```
+Image 1 is the style reference and image 2 shows Prismi, a guardian creature, in its 5 forms. Keep exactly the same art style and the same creature.
+
+Draw, side by side with a wide clear gap between them:
+1. Prismi in a NEW electric form: exactly the same body, face, pose and size as in image 2, with bright yellow fur with white zig-zag stripes, ears shaped like lightning bolts, a glowing yellow topaz gem on its forehead and a few small electric sparks around it.
+2. A magic electric stone, the same style as Prismi's gems: a chunky glossy faceted yellow topaz with a soft inner glow, a small white highlight and a little glowing lightning bolt shining inside it.
+
+Background: perfectly flat solid pure magenta #FF00FF (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use magenta or pink on the creature or the stone.
+STYLE: cute 2D cartoon illustration for a children's mobile game, clean dark outlines, simple cel shading, bright saturated colours. No text. Wide 16:9 image.
+```
