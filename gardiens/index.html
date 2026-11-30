@@ -341,7 +341,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 67</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 68</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -616,8 +616,8 @@ const WORLDS=[
   // sa montée par vague ; hpK : réglage final testé avec le joueur automatique.
   {id:7,num:6,waves:100,name:'La Cité des Ponts',em:'🌉',theme:'eau',dFrom:140,dStep:0.6,hpK:1,bossK:1,foes:'mer',chef:CAPITAINE,
    boss:{armorK:1,art:'boss-dragon-eau',name:'Le Dragon des Eaux',em:'🐲',col:'#2A8FBF'},
-   water:[[540,0,780,900],[1160,170,1500,290],[300,500,560,690],[960,480,1100,900]],
-   path:[[-40,140],[900,140],[900,420],[260,420],[260,740],[1150,740],[1150,360],[1390,360]]}
+   water:[[545,0,780,900],[1160,170,1600,290],[305,500,780,690],[962,480,1100,900]],
+   path:[[-40,128],[905,128],[905,405],[255,405],[255,750],[1155,750],[1155,348],[1390,348]]}
 ];
 // Sens dans lequel regarde chaque image de méchant (1 = vers la droite, -1 = vers la gauche)
 const FOE_FACE={'boss-taupe':-1,'boss-dragon':-1};
@@ -1375,7 +1375,7 @@ function chooseStarter(){
     <div class="cards">${STARTERS.map(g=>gCard(g,`pickStarter('${g}')`)).join('')}</div>`,'duo-equipe',true,true);
 }
 function pickStarter(gid){P.starter=gid;P.owned=[gid];save();closeModal();enterWorld(1);}
-const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1};
+const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1,7:1};
 const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9'};
 function showWorlds(){
   // le Portail des Rêves n'apparaît qu'une fois le monde 5 réussi
