@@ -340,7 +340,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 63</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 64</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -456,8 +456,8 @@ const MORPH={
 };
 const MORPH_ORDER=['base','plante','glace','feu','poison','elec'];
 // formes de Prismi qui ont déjà leur image Gemini (les autres prennent l'image de la forme normale)
-const PRISMI_ART={base:1,plante:1,glace:1,feu:1,poison:1,elec:0};
-const STONE={1:{name:'Pierre végétale',m:'plante'},2:{name:'Pierre de glace',m:'glace'},3:{name:'Pierre de feu',m:'feu'},4:{name:'Pierre poison',m:'poison'},5:{name:'Pierre électrique',m:'elec',noart:1}};
+const PRISMI_ART={base:1,plante:1,glace:1,feu:1,poison:1,elec:1};
+const STONE={1:{name:'Pierre végétale',m:'plante'},2:{name:'Pierre de glace',m:'glace'},3:{name:'Pierre de feu',m:'feu'},4:{name:'Pierre poison',m:'poison'},5:{name:'Pierre électrique',m:'elec'}};
 function stoneImg(n,cls){if(STONE[n].noart)return `<span class="${cls||'ic'} stem">⚡</span>`;return `<img class="${cls||'ic'}" src="img/ui/pierre-${STONE[n].m}.webp" alt="${STONE[n].name}">`;}
 function morphOk(m){const w=MORPH[m].stone;return !w||!!(P&&P.worlds[w]&&P.worlds[w].done);}
 function curMorph(){const m=P&&P.morph;return m&&MORPH[m]&&morphOk(m)?m:'base';}
