@@ -354,7 +354,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 81</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 82</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -974,9 +974,9 @@ function worldWon(){
     <div class="right">${next?`<button class="b-pink" onclick="closeModal();enterWorld(${next.id})">${wImg(next.id)} En route !</button>`:''}<button onclick="showWorlds()">🗺️ Les mondes</button></div>`,'princesse-victoire');
 }
 function defeat(){
-  // Point de reprise : perdu jusqu'à la vague 25 → vague 1 ; après la vague 25 → vague 25 ;
+  // Points de reprise tous les 25 : une fois la vague 25 (50, 75) atteinte, on ne retombe jamais en dessous ;
   // à la dernière vague (le grand boss), on la recommence autant de fois qu'il faut
-  G.state='over';const w=G.wave,last=wavesOf(G.world),cp=w>=last?last:w>CFG.CHECKPOINT?Math.floor((w-1)/CFG.CHECKPOINT)*CFG.CHECKPOINT:1;
+  G.state='over';const w=G.wave,last=wavesOf(G.world),cp=w>=last?last:w>=CFG.CHECKPOINT?Math.floor(w/CFG.CHECKPOINT)*CFG.CHECKPOINT:1; // palier atteint = gardé (25, 50, 75)
   G.wave=cp;G.hearts=maxHearts();saveRun();
   openModal(`<h2>Oh non ! Les Chipeurs sont entrés…</h2>
     <p>Ils ont chipé le goûter de la princesse Lili ! Mais pas de panique : <b>tes gardiens gardent toutes leurs améliorations</b> et tes LiliDollars.</p>
