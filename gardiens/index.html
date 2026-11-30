@@ -221,6 +221,9 @@ textarea.code{width:100%;height:110px;font:13px/1.35 ui-monospace,monospace;bord
 .bb1{display:flex;align-items:center;gap:6px;background:rgba(255,253,248,.93);border-radius:14px;padding:4px 10px 4px 4px;box-shadow:0 3px 10px rgba(42,31,61,.3);min-width:180px}
 .bb1 img{width:44px;height:44px;object-fit:contain}.bb1 b{font:800 13px 'Baloo 2';display:block;line-height:1.1}.bb1 small{font-size:11px;font-weight:700;opacity:.8}
 .bbar{display:block;height:7px;border-radius:4px;background:#E4DCEF;overflow:hidden;margin:2px 0}.bbar i{display:block;height:100%}.bbar.hp i{background:#4CC24C}.bbar.ap i{background:#5B9BE6}
+img.wmi{height:1.25em;width:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px;vertical-align:-0.25em;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.35)}img.wmi.big{height:30px}
+#hud img.wmi{height:1.15em}
+.copis{flex-wrap:wrap}.copis .morph{flex:0 0 72px}
 .lockdiff{background:#F6F1FC;border-radius:14px;padding:10px 14px;font-size:17px;display:flex;align-items:center;gap:6px}.lockdiff span{margin-left:auto}
 input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid #d9cce9;width:100%}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -348,7 +351,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 71</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 72</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -436,6 +439,7 @@ const GUARD={
   ourdor:   {name:'Ourdor',   em:'🐻',col:'#E8B53A',elem:'Légendaire', pow:'Gardien légendaire : il ne fait pas de dégâts, mais tous les gardiens de la map cassent les armures 25 % plus fort.',kind:'legend',leg:'ca',dmg:0,rg:0,rate:0},
   pingoroi: {name:'Pingoroi', em:'🐧',col:'#5FB7E8',elem:'Légendaire', pow:'Gardien légendaire : il ne fait pas de dégâts, mais tous les gardiens de la map font 25 % de dégâts en plus.',kind:'legend',leg:'pw',dmg:0,rg:0,rate:0},
   aiglor:   {name:'Aiglor',   em:'🦅',col:'#C9CED8',elem:'Légendaire', pow:'Gardien légendaire : il ne fait pas de dégâts, mais tous les gardiens de la map ont 25 % de portée en plus.',kind:'legend',leg:'rg',dmg:0,rg:0,rate:0},
+  copi:     {name:'Copi',     em:'☁️',col:'#E8E4F5',elem:'Imitation', pow:'Il imite un autre gardien : il prend ses pouvoirs, à 80 % de sa puissance.',kind:'copy',dmg:0,rg:0,rate:0},
   prismi:   {name:'Prismi',   em:'💎',col:'#C9B6E8',elem:'Prisme',kind:'prism',dmg:10,rg:150,rate:1.0},
   sousou:   {name:'Sousou',   em:'🪙',col:'#F2C230',elem:'Pièce',      pow:'N\'attaque pas : fait gagner des LiliDollars à chaque vague.',kind:'coin',gold:12}
 };
@@ -478,7 +482,7 @@ function stoneImg(n,cls){if(STONE[n].noart)return `<span class="${cls||'ic'} ste
 function morphOk(m){const w=MORPH[m].stone;return !w||!!(P&&P.worlds[w]&&P.worlds[w].done);}
 function curMorph(){if(P&&P.morph==='glace')P.morph='eau';const m=P&&P.morph;return m&&MORPH[m]&&morphOk(m)?m:'base';}
 function applyMorph(){const cm=curMorph(),m=MORPH[cm],sup=superOk(cm);GUARD.prismi=Object.assign({name:(sup?'Super ':'')+m.name,em:m.em,col:m.col,elem:m.elem,pow:m.pow+(sup?' Super pierre : dégâts ×2 !':''),kind:m.kind,dmg:m.dmg*(sup?2:1),rg:m.rg,rate:m.rate},
-  m.slow?{slow:m.slow,slowT:m.slowT}:{},m.chain?{chain:m.chain}:{},m.splash?{splash:m.splash}:{},m.poison?{poison:m.poison}:{});SPEC.prismi=m.spec;}
+  m.slow?{slow:m.slow,slowT:m.slowT}:{},m.chain?{chain:m.chain}:{},m.splash?{splash:m.splash}:{},m.poison?{poison:m.poison}:{});SPEC.prismi=m.spec;applyCopy();}
 function setMorph(m){
   if(!morphOk(m))return;
   if(G.state==='wave'){tip('livia-idee','Prismi ne peut se métamorphoser qu\'entre deux vagues !',4000);return;}
@@ -503,6 +507,7 @@ const SPEC={
   ourdor:   {arm:0,life:0,role:'👑 Légendaire : +25 % casse-armure pour tous',fort:'les Casqués et les boss en armure : tous tes gardiens cassent leur armure plus vite (au niveau ⭐, plus aucun casque ne les gêne)',faible:'il ne fait aucun dégât lui-même',astuce:'Il ne prend pas de place : même avec toutes tes places occupées, tu peux l\'ajouter. Un seul légendaire à la fois sur la map.'},
   pingoroi: {arm:0,life:0,role:'👑 Légendaire : +25 % de dégâts pour tous',fort:'tout : chaque gardien de la map frappe 25 % plus fort',faible:'il ne fait aucun dégât lui-même',astuce:'Il ne prend pas de place : même avec toutes tes places occupées, tu peux l\'ajouter. Un seul légendaire à la fois sur la map.'},
   aiglor:   {arm:0,life:0,role:'👑 Légendaire : +25 % de portée pour tous',fort:'les grandes maps et la Cité du Futur : tous tes gardiens voient plus loin',faible:'il ne fait aucun dégât lui-même',astuce:'Il ne prend pas de place : même avec toutes tes places occupées, tu peux l\'ajouter. Un seul légendaire à la fois sur la map.'},
+  copi:     {arm:1,life:1,role:'☁️ Imite un autre gardien',fort:'tout : il devient le gardien qui te manque',faible:'80 % de la puissance du gardien imité',astuce:'Touche-le pour choisir qui il imite (entre deux vagues). Il ne s\'améliore pas : il suit les améliorations du gardien qu\'il imite.'},
   prismi:   {arm:1,life:1,role:'💎 Se métamorphose',fort:'',faible:'',astuce:''},
   sousou:   {arm:0,life:0,     role:'🪙 Tirelire',fort:'fait gagner des LiliDollars à chaque vague réussie',faible:'n\'attaque pas',astuce:'Il prend une place sur la map : choisis bien entre un gardien de plus et des LiliDollars, surtout quand le nombre de gardiens est limité.'}
 };
@@ -533,7 +538,7 @@ const BIOME={
 function biomeOf(gid,world){if(gid==='prismi'){const l=MORPH[curMorph()].like;if(!l)return null;gid=l;}const w=WORLDS[(world||G.world)-1];return (BIOME[w.theme]||{})[gid]||null;}
 function biomeTxt(gid,world){const b=biomeOf(gid,world);if(!b)return '';const w=WORLDS[(world||G.world)-1],pc=v=>(v>1?'+':'−')+Math.round(Math.abs(v-1)*100)+' %';
   const parts=[];if(b.pw)parts.push(`${pc(b.pw)} de puissance`);if(b.rg)parts.push(`${pc(b.rg)} de portée`);
-  const good=(b.pw||1)*(b.rg||1)>=1;return `<p class="biome ${good?'up':'down'}">${w.em} <b>${parts.join(' et ')}</b> : ${b.txt}.</p>`;}
+  const good=(b.pw||1)*(b.rg||1)>=1;return `<p class="biome ${good?'up':'down'}">${wImg(w.id)} <b>${parts.join(' et ')}</b> : ${b.txt}.</p>`;}
 const KIND_G={prism:'prismi',poison:'gloupi',poisonDot:'gloupi',fire:'braisou',burn:'braisou',splash:'gouttine',vine:'feuillou',chain:'zapic',ice:'givrou',wind:'plumo',rock:'rocaillou',star:'etoilette',snipe:'lunette'};
 const TARGETS={first:'<img class="ic" src="img/ui/premier.webp" alt=""> Premier',strong:'<img class="ic" src="img/ui/force.webp" alt=""> Costaud',armor:'<img class="ic" src="img/ui/bouclier.webp" alt=""> Armures'};
 function armorOn(){return P&&P.diff>=2;}   // niveau ⭐ : pas de barre d'armure (règle simple d'origine)
@@ -542,7 +547,7 @@ function targetOf(gid){return (armorOn()&&P.tgt&&P.tgt[gid])||(GUARD[gid].kind==
 const SHOP={braisou:150,gouttine:150,feuillou:150,sousou:400,zapic:700,givrou:1200,prismi:2500};
 // Gardiens libérés par les boss : clé « monde-vague »
 const BOSS_GIFT={'1-20':'plumo','1-40':'rocaillou','2-20':'etoilette','2-40':'lunette','3-20':'gloupi','3-40':'hypnou'};
-const BENCH_ORDER=['braisou','gouttine','feuillou','sousou','zapic','givrou','plumo','rocaillou','etoilette','lunette','gloupi','hypnou','prismi','ourdor','pingoroi','aiglor'];
+const BENCH_ORDER=['braisou','gouttine','feuillou','sousou','zapic','givrou','plumo','rocaillou','etoilette','lunette','gloupi','hypnou','prismi','copi','ourdor','pingoroi','aiglor'];
 const LEGEND=['ourdor','pingoroi','aiglor'],LEG_KILLS=10000;
 function isLeg(g){return LEGEND.includes(g);}
 function legOn(g){return G.towers.some(t=>t.gid===g);}
@@ -561,6 +566,29 @@ function legendGift(g){
     <p>Il <b>ne prend pas de place</b> : tu peux le poser sur la map même quand toutes tes places sont occupées (un seul légendaire à la fois).</p>
     <div class="right"><button class="b-pink" onclick="closeModal()">Merci ${GUARD[g].name} !</button></div>`,'princesse-victoire',true);
 }
+// Copi : imite un autre gardien (P.copyOf) avec 80 % de sa puissance. Gagné en réussissant le monde 7 (id 8).
+const COPI_K=0.8,COPI_WORLD=8;
+function copiTarget(){const t=P&&P.copyOf;return t&&t!=='copi'&&GUARD[t]&&P.owned.includes(t)&&!isLeg(t)?t:null;}
+function applyCopy(){const t=copiTarget(),b=t?GUARD[t]:null;
+  GUARD.copi=Object.assign({},b||{kind:'copy',dmg:0,rg:0,rate:0},{name:t?'Copi ('+b.name+')':'Copi',em:'☁️',col:b?b.col:'#E8E4F5',elem:'Imitation',pow:'Il imite un autre gardien : il prend ses pouvoirs, à 80 % de sa puissance.'+(t?' Il imite '+b.name+'.':' Touche-le pour choisir qui il imite.')});
+  SPEC.copi=Object.assign({},t?SPEC[t]:{arm:1,life:1},{role:'☁️ Imite '+(t?b.name:'un autre gardien'),astuce:'Touche-le pour choisir qui il imite (entre deux vagues). Il suit les améliorations du gardien imité.'});}
+function setCopy(g){
+  if(!P||!P.owned.includes('copi')||!P.owned.includes(g)||g==='copi'||isLeg(g))return;
+  if(G.state==='wave'){tip('livia-idee','Copi ne peut changer de modèle qu\'entre deux vagues !',4000);return;}
+  P.copyOf=g;save();applyCopy();buildTowers();
+  const t=G.towers.find(t=>t.gid==='copi');if(t){burst(t.x,t.y,GUARD[g].col,30);addText(t.x,t.y-60,'Copi imite '+GUARD[g].name+' !','#7A4FC8',22);}
+  refreshHUD();showCopi();
+}
+function showCopi(){
+  const t=G.towers.find(t=>t.gid==='copi'),cur=copiTarget();G.sel=t||null;
+  const list=P.owned.filter(g=>g!=='copi'&&!isLeg(g)).map(g=>`<button class="morph${g===cur?' on':''}" onclick="setCopy('${g}')" title="${GUARD[g].name}">${gIcon(g,40)}<small>${GUARD[g].name}</small></button>`).join('');
+  const tools=t?`<button class="sh-x" onclick="unplace('copi')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:'';
+  const s=cur?stats('copi'):null;
+  openSheet(`<div class="sh-head"><img class="sh-av hasbig" src="img/g/copi-1.webp" alt=""><div class="sh-t"><h2>Copi</h2><div class="sh-sub"><span class="role">☁️ Imitateur</span><span>${cur?'imite '+GUARD[cur].name:'n\'imite personne'}</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
+    <p class="pf">Copi prend les pouvoirs du gardien qu'il imite, avec <b>80 % de sa puissance</b>. Il n'évolue pas et ne s'améliore pas : il suit les améliorations du gardien imité. <b>Choisis qui il imite</b> (entre deux vagues) :</p>
+    <div class="morphs copis">${list}</div>
+    ${s&&GUARD[cur].kind!=='coin'&&GUARD[cur].kind!=='psy'?`<div class="tiles"><div class="tile"><b>${fmt(s.dmg)}</b><small>dégâts / tir</small></div><div class="tile"><b>${String(s.rate.toFixed(1)).replace('.',',')}</b><small>tirs / s</small></div><div class="tile"><b>${fmt(s.rg)}</b><small>portée</small></div></div>`:''}`,'copi',1,t&&t.x>W/2?'left':'right');
+}
 function giftOf(gid){for(const k in BOSS_GIFT)if(BOSS_GIFT[k]===gid){const[w,v]=k.split('-');return{world:+w,wave:+v};}return null;}
 const FORMS=['','bébé','grand','super','ultime'];
 // Évolution ultime (4e forme) des 3 gardiens de départ : s'achète quand le gardien est en forme super et que le monde 6
@@ -578,9 +606,9 @@ function buyUlt(gid){
     <div class="right"><button class="b-pink" onclick="closeModal();showGuard('${gid}')">Waouh !</button></div>`,'princesse-victoire',true);
 }
 // Gardiens qui ont déjà leurs images (img/g/<id>-<forme>.webp) ; les autres restent en ronds de couleur
-const ART={ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
+const ART={copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
 // chemin de l'image d'un gardien (Prismi : une image par forme de métamorphose)
-function gFile(gid,form){if(gid==='prismi'){const m=curMorph();return PRISMI_ART[m]?prismiFile(m):'g/prismi-base';}return 'g/'+gid+'-'+(isLeg(gid)?1:form===4&&!ULT_ART[gid]?3:form);}
+function gFile(gid,form){if(gid==='copi')return 'g/copi-1';if(gid==='prismi'){const m=curMorph();return PRISMI_ART[m]?prismiFile(m):'g/prismi-base';}return 'g/'+gid+'-'+(isLeg(gid)?1:form===4&&!ULT_ART[gid]?3:form);}
 function gImg(gid,form){return ART[gid]?img(gFile(gid,form)):null;}
 
 // ---------- Les méchants ----------
@@ -714,13 +742,14 @@ function up(gid){const u=P.up[gid]||(P.up[gid]={pw:0,rg:0,sp:0,ca:0});if(u.ca===
 // ---------- Statistiques d'un gardien ----------
 function level(gid){const u=up(gid);return u.pw+u.rg+u.sp+u.ca;}
 // Niveaux d'évolution de chaque gardien (forme 2 « grand », forme 3 « super ») : chacun évolue à son rythme
-const EVO={ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
+const EVO={copi:[9999,9999],ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
 function evoOf(gid){return EVO[gid]||CFG.EVO;}
 function formOf(lv,gid){const e=evoOf(gid);return lv>=e[1]?(hasUlt(gid)?4:3):lv>=e[0]?2:1;}
 function stats(gid){
   const g=GUARD[gid],u=up(gid),lv=u.pw+u.rg+u.sp+u.ca,form=formOf(lv,gid),ev=form-1;
   if(g.kind==='coin')return{lv,form,gold:g.gold*(1+CFG.COIN_LV*lv)*(1+0.5*ev)};
   if(g.kind==='legend')return{lv:0,form:1,dmg:0,rg:0,rate:0,ca:0};
+  if(gid==='copi'){const tg=copiTarget();if(!tg)return{lv:0,form:1,dmg:0,rg:0,rate:0,ca:0};const b=stats(tg);return Object.assign({},b,{lv:0,form:1,dmg:(b.dmg||0)*COPI_K,gold:b.gold!==undefined?b.gold*COPI_K:undefined});}
   const bi=biomeOf(gid)||{},LB=legBonus();
   return{lv,form,
     dmg:g.dmg*Math.pow(CFG.PW,u.pw)*Math.pow(CFG.EVO_DMG,Math.min(ev,2))*(form===4?2:1)*(bi.pw||1)*LB.pw,
@@ -728,6 +757,7 @@ function stats(gid){
     rate:g.rate*Math.pow(CFG.SP,u.sp)*Math.pow(CFG.EVO_SP,Math.min(ev,2)),ca:u.ca+LB.ca};
 }
 function upCost(gid){return Math.round(CFG.COST_BASE*Math.pow(CFG.COST_GROWTH,level(gid)));}
+function wImg(n,cls){return `<img class="${cls||'wmi'}" src="img/map-${n}-mini.webp" alt="">`;}
 function wavesOf(n){return (WORLDS[n-1]&&WORLDS[n-1].waves)||CFG.WAVES;}
 function wNum(n){const w=WORLDS[n-1];return w&&w.num!==undefined?w.num:n;}
 function wLabel(n){const w=WORLDS[n-1];return w&&w.portal?w.short:'Monde '+wNum(n);}
@@ -850,7 +880,7 @@ function showNextWave(){
     return `<div class="wf${boss?' boss':''}"><img src="img/f/${g.art}.webp" alt=""><div><div class="nm">${g.name}${boss?` <small>${g.final?'grand boss':'mini-boss'}</small>`:''}</div>
       <div class="st">${stats}<span class="ftxt"><br>${fi.txt}</span></div><div class="best">Bons contre lui : ${best}</div></div><div class="ct">×${g.n}</div></div>`;}).join('');
   const tags=[`${tot} méchant${tot>1?'s':''}`,w%10===0?(w===wavesOf(G.world)?'👑 grand boss':'😤 '+(WORLDS[G.world-1].chef||MINIBOSS).name):'',w%5===0&&w%10!==0?'💨 ruée de Fusées':'',fly?'🦇 volants':'',gh?'👻 fantômes : il faut Étoilette':'',ar?'🛡️ armures':''].filter(Boolean);
-  openSheet(`<div class="sh-head"><div class="sh-t"><h2>${ic('longue-vue')} Vague ${w} sur ${wavesOf(G.world)}</h2><div class="sh-sub">${WORLDS[G.world-1].em} ${WORLDS[G.world-1].name}</div></div><button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
+  openSheet(`<div class="sh-head"><div class="sh-t"><h2>${ic('longue-vue')} Vague ${w} sur ${wavesOf(G.world)}</h2><div class="sh-sub">${wImg(G.world)} ${WORLDS[G.world-1].name}</div></div><button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     <div class="wsum">${tags.map(t=>`<span>${t}</span>`).join('')}</div>
     <div class="wl">${rows}</div>
     <div class="sh-foot"><span class="money" style="font-size:13px">Place tes gardiens, puis lance la vague</span>${G.state==='idle'?`<button class="b-pink" style="box-shadow:none" onclick="closeModal();startWave()">${ic('play')} Lancer</button>`:''}</div>`,null,1,'right');
@@ -903,6 +933,7 @@ function worldWon(){
   if(n<WORLDS.length)P.unlocked=Math.max(P.unlocked,n+1);
   if(n===5)P.unlocked=Math.max(P.unlocked,7);
   if(first&&n===5&&!P.owned.includes('ourdor'))P.owned.push('ourdor');
+  if(n===COPI_WORLD&&!P.owned.includes('copi'))P.owned.push('copi');
   if(first&&WORLDS[n-1].portal&&!P.owned.includes('aiglor'))P.owned.push('aiglor');
   applyMorph();save();refreshHUD();pushScore(true);
   const next=WORLDS[n];
@@ -912,8 +943,8 @@ function worldWon(){
     ${first&&Object.keys(SUPER).find(k=>SUPER[k]===n)?(()=>{const k=Object.keys(SUPER).find(k=>SUPER[k]===n);return `<p class="stonewin">🌟<span>Tu as gagné la <b>Super ${STONE[MORPH[k].stone].name}</b> ! ${MORPH[k].name} devient <b>Super ${MORPH[k].name}</b> : ses dégâts sont doublés !</span></p>`;})():''}
     ${first&&n===5?`<p class="stonewin">👑<span>Le légendaire <b>Ourdor</b>, l'ours à l'armure d'or, rejoint ton équipe ! Et un mystérieux <b>Portail des Rêves</b> vient de s'ouvrir…</span></p>`:''}
     ${first&&WORLDS[n-1].portal?`<p class="stonewin">👑<span>Le légendaire <b>Aiglor</b>, l'aigle d'argent et d'or, rejoint ton équipe !</span></p>`:''}
-    ${next?`<p>Un nouveau monde t'attend : <b>${next.em} ${next.name}</b>. Tes gardiens gardent toutes leurs améliorations.</p>`:`<p>Tu as fini les trois mondes : tu fais partie des <b>Grands Gardiens</b> du château ! La princesse Lili te dit merci !</p>`}
-    <div class="right">${next?`<button class="b-pink" onclick="closeModal();enterWorld(${n+1})">${next.em} En route !</button>`:''}<button onclick="showWorlds()">🗺️ Les mondes</button></div>`,'princesse-victoire');
+    ${next?`<p>Un nouveau monde t'attend : <b>${wImg(next.id)} ${next.name}</b>. Tes gardiens gardent toutes leurs améliorations.</p>`:`<p>Tu as fini les trois mondes : tu fais partie des <b>Grands Gardiens</b> du château ! La princesse Lili te dit merci !</p>`}
+    <div class="right">${next?`<button class="b-pink" onclick="closeModal();enterWorld(${next.id})">${wImg(next.id)} En route !</button>`:''}<button onclick="showWorlds()">🗺️ Les mondes</button></div>`,'princesse-victoire');
 }
 function defeat(){
   // Point de reprise : perdu jusqu'à la vague 25 → vague 1 ; après la vague 25 → vague 25 ;
@@ -954,6 +985,7 @@ function benchTap(gid){
       <div class="right"><button onclick="closeModal()">Plus tard</button><button class="b-pink" ${ok?'':'disabled'} onclick="buyGuard('${gid}')">Acheter</button></div>`,null,false,true);
     return;
   }
+  if(gid==='copi'){tip('lili-mission','<b>Copi</b> imite les autres gardiens ! Réussis le monde 7 pour le gagner.',6000);return;}
   if(isLeg(gid)){tip('lili-mission',`<b>${g.name}</b> est un gardien légendaire ! ${legHow(gid)}`,6000);return;}
   const gf=giftOf(gid);
   if(gf)tip('lili-idee',`${g.name} est prisonnier du Chef des Chipeurs ! Bats-le à la vague ${gf.wave} du monde ${gf.world} pour le libérer.`,5500);
@@ -969,6 +1001,7 @@ function renderBench(){
     const own=P.owned.includes(gid);let cls='bi',tag;
     if(own){cls+=placed.includes(gid)?' placed own':' own';tag=isLeg(gid)?'👑':'★'.repeat(formOf(level(gid),gid))+' '+level(gid);if(isLeg(gid))cls+=' leg';}
     else if(isLeg(gid)){cls+=' lock leg';tag=legTag(gid);}
+    else if(gid==='copi'){cls+=' lock';tag='🔒 monde 7';}
     else if(SHOP[gid]){cls+=' shop'+(P.money>=SHOP[gid]?' afford':'');tag=fmt(SHOP[gid])+' L$';}
     else{const gf=giftOf(gid);cls+=' lock';tag='🔒 '+gf.world+'-'+gf.wave;}
     const bi=biomeOf(gid),bb=bi?((bi.pw||1)*(bi.rg||1)>=1?'<i class="bb up" title="Bonus de la map">▲</i>':'<i class="bb down" title="Malus de la map">▼</i>'):'';
@@ -1029,6 +1062,7 @@ function placeGuard(gid,spot){
   else if(from===null&&(!occ||isLeg(occ))&&regCount()>=teamMax()){closeModal();teamFull();return;}
   if(from!==null){delete pl[from];if(occ)pl[from]=occ;}
   pl[spot]=gid;save();buildTowers();closeModal();
+  if(gid==='copi'&&!copiTarget()){showCopi();return;}
   if(!P.tips.wave){P.tips.wave=1;save();tip('lili-idee','Bravo ! Quand tu veux, appuie sur ▶ Vague. Les Chipeurs arrivent par le chemin !',7000);}
 }
 function chooseForSpot(i){
@@ -1061,6 +1095,7 @@ function effet(gid,s){
 function effBar(v,lab){const w=Math.min(100,v/2.5*100),c=v>=1.2?'#3FA34D':v>=0.9?'#E0A21B':'#D9534F';
   return `<div class="row"><span class="lab">${lab}</span><div class="bar"><i style="width:${w}%;background:${c}"></i></div><span class="val">×${String(Math.round(v*100)/100).replace('.',',')}</span></div>`;}
 function showGuard(gid,fromTeam,tab){
+  if(gid==='copi')return showCopi();
   if(isLeg(gid))return showLegend(gid,fromTeam);
   const g=GUARD[gid],s=stats(gid),u=up(gid),cost=upCost(gid),t=G.towers.find(t=>t.gid===gid),sp=SPEC[gid],arm=armorOn();
   G.sel=t||null;G.sheetTab=tab||G.sheetTab||'up';if(g.kind==='coin')G.sheetTab='up';
@@ -1070,9 +1105,9 @@ function showGuard(gid,fromTeam,tab){
   const evo=gid==='prismi'?morphRow():s.form<3?(()=>{const a=s.form===1?0:ev[0],b=ev[s.form-1];return `<div class="evobar"><div class="evotrack"><i style="width:${Math.min(100,(s.lv-a)/(b-a)*100)}%"></i></div><span>Évolution au <b>niv. ${b}</b></span></div>`;})()
     :s.form===3&&ULT.includes(gid)&&ultOpen()?`<div class="evobar ultb"><button class="b-pink ultbtn" ${P.money>=ULT_PRICE?'':'disabled'} onclick="buyUlt('${gid}')">🌟 Évolution ULTIME · ${fmt(ULT_PRICE)} L$</button><span>dégâts ×2</span></div>`
     :`<div class="evobar"><div class="evotrack"><i style="width:100%"></i></div><span><b>Forme ${s.form===4?'ULTIME':'finale'}</b> 🌟</span></div>`;
-  const rk=WORLDS[G.world-1].rgK,rkChip=rk&&g.kind!=='coin'?`<div><span class="chip down">${WORLDS[G.world-1].em} <b>portée ÷ ${Math.round(1/rk)}</b>&nbsp;: tout est très serré dans ce monde</span></div>`:'';
+  const rk=WORLDS[G.world-1].rgK,rkChip=rk&&g.kind!=='coin'?`<div><span class="chip down">${wImg(G.world)} <b>portée ÷ ${Math.round(1/rk)}</b>&nbsp;: tout est très serré dans ce monde</span></div>`:'';
   const bi=biomeOf(gid),biome=rkChip+(bi?(()=>{const pc=v=>(v>1?'+':'−')+Math.round(Math.abs(v-1)*100)+' %',p=[];if(bi.pw)p.push(pc(bi.pw)+' puissance');if(bi.rg)p.push(pc(bi.rg)+' portée');
-    return `<div><span class="chip ${(bi.pw||1)*(bi.rg||1)>=1?'up':'down'}">${WORLDS[G.world-1].em} <b>${p.join(', ')}</b>&nbsp;: ${bi.txt}</span></div>`;})():'');
+    return `<div><span class="chip ${(bi.pw||1)*(bi.rg||1)>=1?'up':'down'}">${wImg(G.world)} <b>${p.join(', ')}</b>&nbsp;: ${bi.txt}</span></div>`;})():'');
   // onglet Améliorer : 4 cartes (toute la carte est le bouton), valeur actuelle → après l'amélioration
   const card=(k,ic,nm,cur,nxt,fmax)=>{const max=fmax||u[k]>=CFG.MAX[k],ok=!max&&P.money>=cost;
     return `<button class="upc${max?' max':''}" ${ok?'':'disabled'} onclick="buyUp('${gid}','${k}',${ft})"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="v">${max?'<b>'+cur+'</b> · max':'<b>'+cur+'</b> → '+nxt}</span><span class="pl">${max?'✓':'+'}</span><span class="lv"><i style="width:${u[k]/CFG.MAX[k]*100}%"></i></span></button>`;};
@@ -1199,7 +1234,7 @@ function initStats(){
 function progOf(sd){let p=0;for(const n in sd.best){const v=sd.best[n];if(v>0)p=Math.max(p,n*1000+v);}return p;}
 // progression : le monde le plus loin et la vague atteinte (vagues réussies + 1), ex. « Monde 5 · vague 28/50 »
 function progTxt(p){if(p<1000)p=Math.floor(p/100)*1000+p%100; // ancien format (monde × 100)
-  const n=Math.max(1,Math.floor(p/1000)),v=p%1000,w=WORLDS[n-1],em=w?w.em+' ':'',L=wavesOf(n);
+  const n=Math.max(1,Math.floor(p/1000)),v=p%1000,w=WORLDS[n-1],em=w?wImg(n)+' ':'',L=wavesOf(n);
   if(w&&w.portal)return v>=L?`${em}${w.short} réussi ${ic('fait')}`:`${em}${w.short}`;
   return v>=L?`${em}${wLabel(n)} · ${L}/${L} ${ic('fait')}`:`${em}${wLabel(n)} · vague ${v+1}/${L}`;}
 let pushT=0;
@@ -1249,7 +1284,7 @@ function showPlayerCard(i){
   if(!Object.keys(best).length&&r.prog){const pp=r.prog<1000?Math.floor(r.prog/100)*1000+r.prog%100:r.prog,n=Math.floor(pp/1000);best={};for(let k=1;k<n;k++)best[k]=wavesOf(k);best[n]=pp%1000;} // fiche envoyée par une ancienne version
   const team=(r.team||[]).filter(t=>GUARD[t.g]).sort((a,b)=>b.l-a.l);
   const worlds=WORLDS.map(w=>{const v=best[w.id]||0,L=wavesOf(w.id),done=v>=L;
-    return `<div class="pw${done?' done':''}${v?'':' none'}" style="--c:${WORLD_COL[w.id]}"><span>${w.em}</span><b>${wLabel(w.id)}</b><small>${done?(w.portal?'réussi '+ic('fait'):L+'/'+L+' '+ic('fait')):v?'vague '+(v+1)+'/'+L:'pas encore'}</small></div>`;}).join('');
+    return `<div class="pw${done?' done':''}${v?'':' none'}" style="--c:${WORLD_COL[w.id]}"><span>${wImg(w.id,'wmi big')}</span><b>${wLabel(w.id)}</b><small>${done?(w.portal?'réussi '+ic('fait'):L+'/'+L+' '+ic('fait')):v?'vague '+(v+1)+'/'+L:'pas encore'}</small></div>`;}).join('');
   const gimg=t=>{if(!ART[t.g])return `<span class="pgem" style="background:${GUARD[t.g].col}">${GUARD[t.g].em}</span>`;
     const f=t.g==='prismi'?'g/prismi-'+(t.m||'base'):'g/'+t.g+'-'+t.f;return `<img src="img/${f}.webp" alt="">`;};
   const nm=t=>t.g==='prismi'&&t.m&&MORPH[t.m]?MORPH[t.m].name:GUARD[t.g].name;
@@ -1401,7 +1436,7 @@ function showWorlds(){
     const info=lock?'Réussis le monde d\'avant pour l\'ouvrir':done?'Réussi ! Rejoue pour gagner des L$':w.portal?'Une seule vague : les 5 grands boss !':`Vague <b>${cur}</b> sur ${wavesOf(n)}`;
     return `<div class="wcard${lock?' locked':''}${done?' done':''}" style="--c:${WORLD_COL[n]||'#7A4FC8'}" ${lock?'':`onclick="closeModal();enterWorld(${n})"`}>
       <div class="wimg${w.portal&&!MINI_OK[n]?' portal':''}" style="background-image:url(img/map-${n}-mini.webp)"><span class="wnum">${wNum(n)}</span>${badge}${lock?'<span class="wlock"><img src="img/ui/cadenas.webp" alt="Verrouillé"></span>':''}${w.portal?`<span class="wb5">${WORLDS.slice(0,5).map(x=>`<img src="img/f/${x.boss.art}.webp" alt="">`).join('')}</span>`:''}<img class="wboss${w.portal?' hide':''}${(FOE_FACE[w.boss.art]||1)>0?' flip':''}" src="img/f/${w.boss.art}.webp" alt="${w.boss.name}" title="${w.boss.name}"></div>
-      <div class="winfo"><b>${w.em} ${w.name}</b>${lock?'':`<div class="wbar"><i style="width:${pct}%"></i></div>`}<small>${info}</small></div></div>`;
+      <div class="winfo"><b>${w.name}</b>${lock?'':`<div class="wbar"><i style="width:${pct}%"></i></div>`}<small>${info}</small></div></div>`;
   }).join('');
   openModal(`<h2>${ic('mondes')} Choisis ton monde</h2><div class="wcards">${cards}</div>
     <div class="right"><button onclick="showWho()">${ic('joueurs')} Changer de joueur</button></div>`,null,!G.towers.length&&!P.runs[G.world],true);
@@ -1447,7 +1482,7 @@ function refreshHUD(){
   $('sHearts').innerHTML=`${ic('coeur')}${G.hearts}`;
   $('sMoney').innerHTML=`${ic('argent')}${short(P.money)}`;
   $('sWave').innerHTML=`${ic('vague')}${G.wave}/${wavesOf(G.world)}`;
-  $('sWorld').textContent=wd.em;$('sWorld').title=wd.name;
+  $('sWorld').innerHTML=wImg(wd.id);$('sWorld').title=wd.name;
   $('sPlayer').innerHTML=`${avHtml(P.av)} ${esc(P.name)} · ${wd.name}`;
   $('bWave').innerHTML=G.state==='wave'?ic('combat')+' En cours':`${ic('play')} Vague ${G.wave}`;
   $('bBench').innerHTML=`${ic('equipe')} Gardiens ${regCount()}/${teamMax()}${legPlaced()?' +👑':''}`;
@@ -1550,7 +1585,7 @@ function update(dt){
   for(const t of G.towers)t.psy=psyT.some(q=>q.o!==t&&Math.hypot(q.o.x-t.x,q.o.y-t.y)<=q.rg)?2:1;
   for(const t of G.towers){
     const g=GUARD[t.gid];t.anim+=dt;t.kick=Math.max(0,t.kick-dt*4);
-    if(g.kind==='coin'||g.kind==='legend')continue;
+    if(g.kind==='coin'||g.kind==='legend'||g.kind==='copy')continue;
     if(g.kind==='psy'){psyUpdate(t,dt);continue;}
     const s=stats(t.gid);t.cd-=dt*s.rate*auraOf(t);
     if(t.cd>0)continue;
@@ -1757,6 +1792,7 @@ function drawGuard(t,sel){
   ctx.restore();}
   ctx.font='800 15px "Baloo 2",sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(42,31,61,.8)';ctx.lineWidth=4;
   const lab=isLeg(t.gid)?'👑':'★'.repeat(s.form)+' '+s.lv;ctx.strokeText(lab,t.x,t.y+r+14);ctx.fillText(lab,t.x,t.y+r+14);
+  if(t.gid==='copi'&&copiTarget()){const ci=gImg(copiTarget(),formOf(level(copiTarget()),copiTarget()));if(ci&&ci.complete&&ci.naturalWidth){ctx.save();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t.x-r-2,t.y-r,17,0,7);ctx.fill();ctx.strokeStyle=GUARD.copi.col;ctx.lineWidth=3;ctx.stroke();const hh2=28,ww2=hh2*ci.naturalWidth/ci.naturalHeight;ctx.drawImage(ci,t.x-r-2-ww2/2,t.y-r-hh2/2,ww2,hh2);ctx.restore();}}
   if(t.psy>1&&g.kind!=='coin'){ctx.font='800 16px "Baloo 2",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.fillStyle='#E0213F';ctx.strokeText('×2',t.x+r+6,t.y-r);ctx.fillText('×2',t.x+r+6,t.y-r);}
   ctx.globalAlpha=1;
 }
@@ -2007,7 +2043,7 @@ function pick(o,k,v,el){const t=o==='NP'?NP:EP;t[k]=v;[...el.parentNode.children
 function reselect(){selectProfile(PID);}
 function editMe(){editProfile(PID,'menu');}
 // seules les fonctions des boutons sont visibles de l'extérieur
-Object.assign(window,{pickStarter,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
+Object.assign(window,{pickStarter,setCopy,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
 // pour les tests en local uniquement (fichier ouvert depuis l'ordinateur)
 if(location.protocol==='file:')window.__T=()=>({P,G,GUARD,WORLDS,SPEC,DIFF,CFG,PID});
 if(location.protocol==='file:')window.__E=src=>eval(src);
