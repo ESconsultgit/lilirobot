@@ -340,7 +340,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 64</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 65</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -582,7 +582,7 @@ const WORLDS=[
   // sur une route très sinueuse ; il faut déplacer ses gardiens pendant la vague pour les suivre.
   {id:6,num:'✨',portal:true,short:'Portail',waves:1,name:'Le Portail des Rêves',em:'🌈',theme:'reve',cs:0.65,hpK:0.15,
    boss:{name:'Les 5 grands boss',art:'boss-dragon',em:'👑',col:'#B57EDC'},
-   path:[[-40,110],[1480,110],[1480,320],[120,320],[120,530],[1480,530],[1480,760],[960,760]]}
+   portalAt:[172,116],path:[[172,116],[1480,116],[1480,320],[120,320],[120,530],[1480,530],[1480,760],[960,760]]}
 ];
 // Sens dans lequel regarde chaque image de méchant (1 = vers la droite, -1 = vers la gauche)
 const FOE_FACE={'boss-taupe':-1,'boss-dragon':-1};
@@ -808,7 +808,8 @@ function spawn(s){
   const wd=WORLDS[G.world-1];
   if(s.type==='boss'){
     const b=s.boss;if(armorOn()&&b.armorK&&s.final)tipOnce('armorboss','lili-mission',`${b.name} a une armure ! Casse-la d'abord avec Rocaillou ou Zapic.`,7000);
-    G.enemies.push({type:'boss',art:s.final?b.art:'chef',name:b.name,em:b.em,col:b.col,hp:s.hp,max:s.hp,spd:28,rew:s.rew,r:s.final?46:36,hearts:CFG.BOSS_HEARTS,boss:true,final:!!s.final,ap:armorOn()?s.hp*(b.armorK||0):0,apMax:armorOn()?s.hp*(b.armorK||0):0,dist:0,slowF:1,slowT:0,burn:0,burnT:0,ph:Math.random()*6});
+    if(wd.portalAt){G.portalFx=1;burst(wd.portalAt[0],wd.portalAt[1],'#FFD6F5',40);addText(wd.portalAt[0]+170,wd.portalAt[1]+95,b.name+' sort du portail !','#B05AD8',22);}
+    G.enemies.push({type:'boss',appear:wd.portalAt?1:0,art:s.final?b.art:'chef',name:b.name,em:b.em,col:b.col,hp:s.hp,max:s.hp,spd:28,rew:s.rew,r:s.final?46:36,hearts:CFG.BOSS_HEARTS,boss:true,final:!!s.final,ap:armorOn()?s.hp*(b.armorK||0):0,apMax:armorOn()?s.hp*(b.armorK||0):0,dist:0,slowF:1,slowT:0,burn:0,burnT:0,ph:Math.random()*6});
     return;
   }
   const f=FOES[s.type];
@@ -1449,8 +1450,9 @@ function update(dt){
     G.t+=dt;
     while(G.queue.length&&G.queue[0].t<=G.t)spawn(G.queue.shift());
   }
+  if(G.portalFx>0)G.portalFx-=dt*1.2;
   // Méchants
-  for(const e of G.enemies){
+  for(const e of G.enemies){if(e.appear>0)e.appear=Math.max(0,e.appear-dt*1.5);
     if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slowF=1;}
     if(e.burnT>0){e.burnT-=dt;hurt(e,e.burn*dt,'burn',e.burnCa);}
     if(e.poisonT>0){e.poisonT-=dt;hurt(e,e.poison*dt,'poisonDot');if(e.poisonT<=0)e.poison=0;}
@@ -1682,6 +1684,10 @@ function drawGuard(t,sel){
   ctx.globalAlpha=1;
 }
 function drawFoe(e){
+  if(e.appear>0){const k=1-e.appear;ctx.save();ctx.globalAlpha=Math.min(1,k*1.5);ctx.translate(e.x,e.y);ctx.rotate(e.appear*6);ctx.scale(0.15+0.85*k,0.15+0.85*k);ctx.translate(-e.x,-e.y);drawFoe0(e);ctx.restore();ctx.globalAlpha=1;return;}
+  drawFoe0(e);
+}
+function drawFoe0(e){
   const fl=e.fly?22:0,b=Math.abs(Math.sin(e.ph))*(e.fly?3:6);
   if(e.ghost&&!e.seen){ctx.globalAlpha=starSees(e)?0.35:0.1+0.05*Math.sin(G.anim*6);}
   else if(e.ghost)ctx.globalAlpha=0.6;
@@ -1726,12 +1732,23 @@ function drawProj(p){
   ctx.arc(p.x,y,r,0,7);ctx.fill();ctx.stroke();
   if(p.kind==='fire'){ctx.fillStyle='#FFD23F';ctx.beginPath();ctx.arc(p.x,y,r*0.5,0,7);ctx.fill();}
 }
+// Portail des Rêves : anneaux arc-en-ciel qui tournent et pulsent ; plus fort quand un boss en sort
+function drawPortal(x,y){
+  const t=G.anim,f=Math.max(0,G.portalFx||0),cols=['#FF7BD5','#FFB347','#FFE45F','#7CF29A','#5FD3FF','#B57EDC'];
+  ctx.save();ctx.translate(x,y);ctx.scale(0.62,1);
+  for(let i=0;i<6;i++){const r=78-i*11+Math.sin(t*3+i)*3+f*14;
+    ctx.strokeStyle=cols[(i+Math.floor(t*4))%6];ctx.globalAlpha=0.55+0.3*Math.sin(t*2+i)+f*0.3;ctx.lineWidth=5+f*3;
+    ctx.beginPath();ctx.arc(0,0,r,t*(i%2?1.6:-1.6)+i,t*(i%2?1.6:-1.6)+i+Math.PI*1.6);ctx.stroke();}
+  ctx.globalAlpha=0.35+0.4*f;const g=ctx.createRadialGradient(0,0,4,0,0,70);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,70,0,7);ctx.fill();
+  ctx.restore();ctx.globalAlpha=1;
+}
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   if(BG)ctx.drawImage(BG,0,0);else{ctx.fillStyle='#9ED36A';ctx.fillRect(0,0,cv.width,cv.height);}
   if(!P)return;
   ctx.setTransform(K,0,0,K,0,0);
   const wd=WORLDS[G.world-1];
+  if(wd.portalAt)drawPortal(wd.portalAt[0],wd.portalAt[1]);
   // emplacements libres
   wd.spots.forEach((s,i)=>{if(towerAtSpot(i))return;
     const pulse=((DR&&DR.active)||!G.towers.length)?Math.sin(G.anim*4)*4:0;
