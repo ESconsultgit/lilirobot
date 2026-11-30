@@ -461,3 +461,7 @@ Draw, side by side with a wide clear gap between them:
 Background: perfectly flat solid pure magenta #FF00FF (chroma key), no gradient, no ground shadow, no other objects, not transparent, no checkerboard. Do not use magenta or pink on the creature or the stone.
 STYLE: cute 2D cartoon illustration for a children's mobile game, clean dark outlines, simple cel shading, bright saturated colours. No text. Wide 16:9 image.
 ```
+
+## Le dragon (gagné en réussissant le monde 7) — Flamigon (feu) / Toxigon (poison)
+
+Fond bleu #0000FF, les deux versions côte à côte, 3 prompts (bébé → jeune → légendaire), chaque prompt joint l'image précédente. Sources : `sources/dragon-1.jpg`, `dragon-2.jpg`, `dragon-3.jpg`. Découpe : `python3 cut.py sources/dragon-N.jpg blue 2 320 ../img/g/dragofeu-N.webp ../img/g/dragopoison-N.webp` (380 pour la forme 3).

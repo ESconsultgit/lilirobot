@@ -354,7 +354,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 83</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 84</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -437,6 +437,8 @@ const GUARD={
   lunette:  {name:'Lunette',  em:'🌙',col:'#6C4AB6',elem:'Lune',       pow:'Tire de très loin sur le plus costaud.',kind:'snipe',dmg:28,rg:270,rate:0.45},
   gloupi:   {name:'Gloupi',   em:'🧪',col:'#8BD94A',elem:'Poison',     pow:'Une boule de gelée qui empoisonne : le poison passe sous l\'armure.',kind:'poison',dmg:6,rg:140,rate:1.0,splash:40,poison:0.35},
   hypnou:   {name:'Hypnou',   em:'🌀',col:'#B57EDC',elem:'Psy',        pow:'Endort un méchant quelques secondes (il s\'arrête) et double les dégâts des gardiens autour de lui. Il ne tire pas.',kind:'psy',dmg:0,rg:190,rate:0.4,stun:3},
+  dragofeu:   {name:'Flamigon', em:'🐉',col:'#E8502A',elem:'Feu (dragon)',pow:'Un dragon qui crache de grosses flammes sur un méchant et le fait brûler.',kind:'fire',dmg:35,rg:165,rate:1.0},
+  dragopoison:{name:'Toxigon',  em:'🐲',col:'#7CC63A',elem:'Poison (dragon)',pow:'Un dragon qui crache un nuage de poison : il touche plusieurs méchants et le poison passe sous l\'armure.',kind:'poison',dmg:15,rg:155,rate:1.1,splash:60,poison:0.45},
   // Gardiens légendaires : ils n'évoluent pas, ne font pas de dégâts, ne comptent pas dans les places
   // (un seul légendaire à la fois sur la map) et renforcent TOUS les gardiens de la map
   ourdor:   {name:'Ourdor',   em:'🐻',col:'#E8B53A',elem:'Légendaire', pow:'Gardien légendaire : il ne fait pas de dégâts, mais tous les gardiens de la map cassent les armures 25 % plus fort.',kind:'legend',leg:'ca',dmg:0,rg:0,rate:0},
@@ -505,6 +507,8 @@ const SPEC={
   rocaillou:{arm:2.5,life:0.7, role:'🪨 Casse-armure, touche une zone',fort:'les Casqués, la Grosse Taupe, le Dragon : il écrase les armures',faible:'les méchants sans armure ; il tire lentement',astuce:'Le meilleur pour ouvrir les armures avant Braisou ou Lunette. Règle sa cible sur « les armures ».'},
   etoilette:{arm:0.8,life:1.0, role:'⭐ Soutien, seule à voir les Fantômes',fort:'les Fantômes : elle est la seule à les voir, et dès qu\'elle en touche un, tous tes gardiens peuvent l\'attaquer ; ses voisins tirent plus vite',faible:'petits dégâts',astuce:'Dans le Volcan, ne l\'oublie pas ! Mets-la au début du chemin pour démasquer les Fantômes tôt, au milieu de tes gardiens les plus forts.'},
   lunette:  {arm:1.0,life:1.25,role:'🌙 Tire de très loin',fort:'les boss et les Costauds',faible:'les groupes (un seul méchant à la fois), tire lentement',astuce:'Choisis sa cible : « le plus costaud » pour les boss, « les armures » contre les Casqués.'},
+  dragofeu:   {arm:0.6,life:1.5, role:'🐉 Dragon de feu : énormes dégâts sur la vie',fort:'les boss et les gros Chipeurs, une fois l\'armure cassée',faible:'les armures, et les Chipeurs de feu du Soleil',astuce:'Place-le après un gardien qui casse les armures. Il évolue en grand dragon puis en dragon légendaire.'},
+  dragopoison:{arm:0.35,life:1.1, role:'🐲 Dragon de poison : poison en zone',fort:'les groupes et les boss : le poison passe sous l\'armure et s\'accumule',faible:'les Fusées, trop rapides pour le poison',astuce:'Place-le au début du chemin, là où les Chipeurs arrivent groupés. Il évolue en grand dragon puis en dragon légendaire.'},
   gloupi:   {arm:0.3,life:1.0, role:'🧪 Poison qui passe sous l\'armure',fort:'les Costauds, les Casqués et les boss : le poison ronge leur vie même avec une armure, et il s\'accumule',faible:'les Fusées (elles passent avant que le poison agisse), petits dégâts directs',astuce:'Place-le au début du chemin : plus un méchant reste empoisonné longtemps, plus il perd de vie. Le poison s\'ajoute à chaque tir (jusqu\'à 3 fois).'},
   hypnou:   {arm:0,life:0,     role:'🌀 Soutien : endort et double les dégâts',fort:'tous les méchants qui marchent ou volent : il les arrête net ; et il rend ses voisins deux fois plus forts',faible:'il ne fait aucun dégât lui-même ; les boss ne dorment que 40 % du temps',astuce:'Place-le au milieu de tes meilleurs gardiens : tous ceux qui sont dans son cercle font ×2 de dégâts (ils brillent en rouge). Il n\'endort qu\'un méchant à la fois : règle sa cible sur « Costaud » pour arrêter les gros.'},
   ourdor:   {arm:0,life:0,role:'👑 Légendaire : +25 % casse-armure pour tous',fort:'les Casqués et les boss en armure : tous tes gardiens cassent leur armure plus vite (au niveau ⭐, plus aucun casque ne les gêne)',faible:'il ne fait aucun dégât lui-même',astuce:'Il ne prend pas de place : même avec toutes tes places occupées, tu peux l\'ajouter. Un seul légendaire à la fois sur la map.'},
@@ -553,7 +557,29 @@ function targetOf(gid){return (armorOn()&&P.tgt&&P.tgt[gid])||(GUARD[gid].kind==
 const SHOP={braisou:150,gouttine:150,feuillou:150,sousou:400,zapic:700,givrou:1200,prismi:2500};
 // Gardiens libérés par les boss : clé « monde-vague »
 const BOSS_GIFT={'1-20':'plumo','1-40':'rocaillou','2-20':'etoilette','2-40':'lunette','3-20':'gloupi','3-40':'hypnou'};
-const BENCH_ORDER=['braisou','gouttine','feuillou','sousou','zapic','givrou','plumo','rocaillou','etoilette','lunette','gloupi','hypnou','prismi','copi','ourdor','pingoroi','aiglor'];
+const BENCH_ORDER=['braisou','gouttine','feuillou','sousou','zapic','givrou','plumo','rocaillou','etoilette','lunette','gloupi','hypnou','prismi','copi','dragofeu','dragopoison','ourdor','pingoroi','aiglor'];
+// Le dragon : gagné en réussissant le monde 7 (id 8). On choisit Feu ou Poison, pour toujours
+// (le choix est le gardien ajouté à P.owned, protégé par le sceau de la sauvegarde).
+const DRAGO_WORLD=8,DRAGOS=['dragofeu','dragopoison'];
+function isDrago(g){return DRAGOS.includes(g);}
+function dragoOwned(){return P&&DRAGOS.find(g=>P.owned.includes(g))||null;}
+function benchList(){const d=dragoOwned();return BENCH_ORDER.filter(g=>!isDrago(g)||(d?g===d:g==='dragofeu'));}
+function dragoChoice(){
+  if(!P||dragoOwned()||!(P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done))return;
+  const c=g=>`<div class="card drc" onclick="pickDrago('${g}')"><img src="img/g/${g}-3.webp" alt="" style="width:120px;height:120px;object-fit:contain"><b>${GUARD[g].name}</b><small>${GUARD[g].elem}</small><small>${GUARD[g].pow}</small></div>`;
+  openModal(`<h2>🐉 Un dragon te rejoint !</h2>
+    <p>Pour te remercier d'avoir sauvé le Soleil, un bébé dragon veut protéger le château. <b>Choisis-le bien : tu ne pourras plus changer !</b> Il arrive aussi entraîné que ${GUARD[P.starter].name}.</p>
+    <div class="cards">${c('dragofeu')}${c('dragopoison')}</div>
+    `,'princesse-victoire',true);
+}
+function pickDrago(g){
+  if(!isDrago(g)||dragoOwned()||!(P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done))return;
+  const s=up(P.starter);P.up[g]={pw:s.pw,rg:s.rg,sp:s.sp,ca:s.ca};P.owned.push(g);
+  save();refreshHUD();renderBench();pushScore(true);closeModal();
+  openModal(`<h2>🐉 ${GUARD[g].name} rejoint ton équipe !</h2><div style="text-align:center;margin:10px">${gIcon(g,130)}</div>
+    <p style="text-align:center">Fais-le glisser sur la map comme les autres gardiens. Améliore-le pour qu'il grandisse !</p>
+    <div class="right"><button class="b-pink" onclick="closeModal()">Super !</button></div>`,'princesse-victoire',true);
+}
 const LEGEND=['ourdor','pingoroi','aiglor'],LEG_KILLS=10000;
 function isLeg(g){return LEGEND.includes(g);}
 function legOn(g){return G.towers.some(t=>t.gid===g);}
@@ -612,7 +638,7 @@ function buyUlt(gid){
     <div class="right"><button class="b-pink" onclick="closeModal();showGuard('${gid}')">Waouh !</button></div>`,'princesse-victoire',true);
 }
 // Gardiens qui ont déjà leurs images (img/g/<id>-<forme>.webp) ; les autres restent en ronds de couleur
-const ART={copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
+const ART={dragofeu:1,dragopoison:1,copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
 // chemin de l'image d'un gardien (Prismi : une image par forme de métamorphose)
 function gFile(gid,form){if(gid==='copi')return 'g/copi-1';if(gid==='prismi'){const m=curMorph();return PRISMI_ART[m]?prismiFile(m):'g/prismi-base';}return 'g/'+gid+'-'+(isLeg(gid)?1:form===4&&!ULT_ART[gid]?3:form);}
 function gImg(gid,form){return ART[gid]?img(gFile(gid,form)):null;}
@@ -761,7 +787,7 @@ function up(gid){const u=P.up[gid]||(P.up[gid]={pw:0,rg:0,sp:0,ca:0});if(u.ca===
 // ---------- Statistiques d'un gardien ----------
 function level(gid){const u=up(gid);return u.pw+u.rg+u.sp+u.ca;}
 // Niveaux d'évolution de chaque gardien (forme 2 « grand », forme 3 « super ») : chacun évolue à son rythme
-const EVO={copi:[9999,9999],ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
+const EVO={dragofeu:[60,130],dragopoison:[60,130],copi:[9999,9999],ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
 function evoOf(gid){return EVO[gid]||CFG.EVO;}
 function formOf(lv,gid){const e=evoOf(gid);return lv>=e[1]?(hasUlt(gid)?4:3):lv>=e[0]?2:1;}
 function stats(gid){
@@ -972,6 +998,7 @@ function worldWon(){
     ${first&&WORLDS[n-1].portal?`<p class="stonewin">👑<span>Le légendaire <b>Aiglor</b>, l'aigle d'argent et d'or, rejoint ton équipe !</span></p>`:''}
     ${next?`<p>Un nouveau monde t'attend : <b>${wImg(next.id)} ${next.name}</b>. Tes gardiens gardent toutes leurs améliorations.</p>`:`<p>Tu as fini tous les mondes : tu fais partie des <b>Grands Gardiens</b> du château ! La princesse Lili te dit merci. D'autres mondes arrivent bientôt…</p>`}
     <div class="right">${next?`<button class="b-pink" onclick="closeModal();enterWorld(${next.id})">${wImg(next.id)} En route !</button>`:''}<button onclick="showWorlds()">🗺️ Les mondes</button></div>`,'princesse-victoire');
+  if(n===DRAGO_WORLD&&!dragoOwned())setTimeout(dragoChoice,600);
 }
 function defeat(){
   // Points de reprise tous les 25 : une fois la vague 25 (50, 75) atteinte, on ne retombe jamais en dessous ;
@@ -1013,6 +1040,7 @@ function benchTap(gid){
       <div class="right"><button onclick="closeModal()">Plus tard</button><button class="b-pink" ${ok?'':'disabled'} onclick="buyGuard('${gid}')">Acheter</button></div>`,null,false,true);
     return;
   }
+  if(isDrago(gid)){if(P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done){dragoChoice();return;}tip('lili-mission','Un <b>dragon</b> (feu ou poison, à toi de choisir) attend la fin du monde 7 (le Soleil) pour te rejoindre !',6000);return;}
   if(gid==='copi'){tip('lili-mission','<b>Copi</b> imite les autres gardiens ! Réussis le monde 6 (la Cité des Ponts) pour le gagner.',6000);return;}
   if(isLeg(gid)){tip('lili-mission',`<b>${g.name}</b> est un gardien légendaire ! ${legHow(gid)}`,6000);return;}
   const gf=giftOf(gid);
@@ -1025,11 +1053,12 @@ function renderBench(){
   const canBuy=teamMax()<SLOT_MAX[P.diff];
   const side=G.side,isz=side?G.sideIcon:40;
   const cnt=`<div class="bcount${full?' full':''}" title="Gardiens sur la map">${ic('equipe')}<br>${nReg}/${teamMax()}${legPlaced()?'<span class="legplus">+👑</span>':''}${canBuy?`<span class="slotplus${P.money>=slotPrice()?' afford':''}">+</span>`:''}</div>`;
-  const items=BENCH_ORDER.map(gid=>{
+  const items=benchList().map(gid=>{
     const own=P.owned.includes(gid);let cls='bi',tag;
     if(own){cls+=placed.includes(gid)?' placed own':' own';if(isBanned(gid))cls+=' ban';tag=isLeg(gid)?'👑':'★'.repeat(formOf(level(gid),gid))+' '+level(gid);if(isLeg(gid))cls+=' leg';}
     else if(isLeg(gid)){cls+=' lock leg';tag=legTag(gid);}
     else if(gid==='copi'){cls+=' lock';tag='🔒 monde 6';}
+    else if(isDrago(gid)){cls+=' lock';tag='🔒 monde 7';}
     else if(SHOP[gid]){cls+=' shop'+(P.money>=SHOP[gid]?' afford':'');tag=fmt(SHOP[gid])+' L$';}
     else{const gf=giftOf(gid);cls+=' lock';tag='🔒 '+gf.world+'-'+gf.wave;}
     const bi=biomeOf(gid),bb=bi?((bi.pw||1)*(bi.rg||1)>=1?'<i class="bb up" title="Bonus de la map">▲</i>':'<i class="bb down" title="Malus de la map">▼</i>'):'';
@@ -1446,7 +1475,7 @@ function selectProfile(id){
   PID=id;P=s;LS.set('gardiens-last',id);
   WORLDS.forEach(w=>{P.worlds[w.id]=P.worlds[w.id]||{cp:1,done:false};P.place[w.id]=P.place[w.id]||{};});
   WORLDS.forEach(w=>{if(P.worlds[w.id].done&&w.id<WORLDS.length)P.unlocked=Math.max(P.unlocked,w.id+1);});if(P.worlds[5].done)P.unlocked=Math.max(P.unlocked,7);
-  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');applyMorph();pushScore(true);
+  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');applyMorph();pushScore(true);if(!dragoOwned()&&P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done)setTimeout(dragoChoice,1200);
   if(P.sealBroken===1){P.sealBroken=2;save();openModal(`<h2>🔒 Partie modifiée</h2><p>Cette partie a été modifiée en dehors du jeu. Tu peux continuer à jouer, mais elle <b>ne compte plus pour le classement</b>.</p>
     <div class="right"><button class="b-pink" onclick="reselect()">OK</button></div>`,'princesse-inquiete',true);return;}
   if(!P.starter){chooseStarter();return;}
@@ -1703,7 +1732,7 @@ function resize(){
   const dpr=Math.min(3,window.devicePixelRatio||1);
   cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
   K=cv.width/W;buildBg();
-  const band=(sw-cw)/2,rows=Math.ceil(BENCH_ORDER.length/2)+1,cell=(ch-8)/rows;
+  const band=(sw-cw)/2,rows=Math.ceil(benchList().length/2)+1,cell=(ch-8)/rows;
   G.side=band>=58;G.band=band;G.sideIcon=Math.max(26,Math.min(44,band-16));
   document.querySelector('.app').classList.toggle('side',G.side);
   if(G.side){const L=$('benchL'),R=$('benchR');L.style.left=cv.offsetLeft-band+'px';L.style.width=band+'px';R.style.left=cv.offsetLeft+cw+'px';R.style.width=band+'px';L.style.top=R.style.top=cv.offsetTop+'px';L.style.bottom=R.style.bottom='auto';L.style.height=R.style.height=ch+'px';}
@@ -2084,7 +2113,7 @@ function pick(o,k,v,el){const t=o==='NP'?NP:EP;t[k]=v;[...el.parentNode.children
 function reselect(){selectProfile(PID);}
 function editMe(){editProfile(PID,'menu');}
 // seules les fonctions des boutons sont visibles de l'extérieur
-Object.assign(window,{pickStarter,setCopy,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
+Object.assign(window,{pickDrago,pickStarter,setCopy,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
 // pour les tests en local uniquement (fichier ouvert depuis l'ordinateur)
 if(location.protocol==='file:')window.__T=()=>({P,G,GUARD,WORLDS,SPEC,DIFF,CFG,PID});
 if(location.protocol==='file:')window.__E=src=>eval(src);
