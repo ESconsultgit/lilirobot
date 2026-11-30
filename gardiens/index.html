@@ -341,7 +341,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 68</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 69</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -1816,8 +1816,8 @@ function draw(){
     const pulse=((DR&&DR.active)||!G.towers.length)?Math.sin(G.anim*4)*4:0;
     // sur la neige, les cercles blancs ne se voient pas : cercles sombres
     const dark=wd.theme==='neige';
-    if(s.water){ctx.fillStyle='rgba(30,110,200,.45)';ctx.strokeStyle='rgba(220,245,255,.95)';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(s.x,s.y,30+pulse,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
-      ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💧',s.x,s.y);return;}
+    if(s.water){ctx.fillStyle='rgba(255,255,255,.55)';ctx.strokeStyle='#1565C0';ctx.lineWidth=4;ctx.setLineDash([]);ctx.beginPath();ctx.arc(s.x,s.y,30+pulse,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      ctx.font='26px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💧',s.x,s.y+1);return;}
     ctx.fillStyle=dark?'rgba(20,24,40,.55)':'rgba(255,255,255,.28)';ctx.strokeStyle=dark?'rgba(20,24,40,.95)':'rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.setLineDash(dark?[]:[8,6]);
     ctx.beginPath();ctx.arc(s.x,s.y,30+pulse,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
     ctx.font='800 30px "Baloo 2",sans-serif';ctx.fillStyle='rgba(255,255,255,.95)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',s.x,s.y+2);});
