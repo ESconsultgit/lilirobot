@@ -225,6 +225,7 @@ textarea.code{width:100%;height:110px;font:13px/1.35 ui-monospace,monospace;bord
 img.wmi{height:1.25em;width:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px;vertical-align:-0.25em;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.35)}img.wmi.big{height:30px}
 #hud img.wmi{height:1.15em}
 .copis{flex-wrap:wrap}.copis .morph{flex:0 0 72px}
+.bi.ban{filter:grayscale(1) opacity(.45)}
 .lockdiff{background:#F6F1FC;border-radius:14px;padding:10px 14px;font-size:17px;display:flex;align-items:center;gap:6px}.lockdiff span{margin-left:auto}
 input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid #d9cce9;width:100%}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -352,7 +353,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 75</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 77</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -521,6 +522,9 @@ const BIOME={
            givrou:{pw:1.3,txt:'il fait très froid : la glace est plus forte'},
            lunette:{rg:1.1,txt:'les nuits claires de l\'hiver'},
            braisou:{pw:0.85,txt:'la neige éteint un peu son feu'}},
+  soleil: {braisou:{pw:1.4,txt:'le feu est chez lui sur le Soleil'},
+           zapic:{pw:1.1,txt:'l\'air brûlant crépite d\'étincelles'},
+           feuillou:{pw:0.8,txt:'ses feuilles sèchent au soleil'}},
   eau:    {gouttine:{pw:1.3,rg:1.1,txt:'elle est chez elle dans la Cité des Ponts'},
            givrou:{pw:1.15,txt:'il gèle l\'eau des canaux'},
            braisou:{pw:0.8,txt:'l\'eau éteint son feu'}},
@@ -660,7 +664,11 @@ const WORLDS=[
   {id:7,num:6,waves:100,name:'La Cité des Ponts',em:'🌉',theme:'eau',dFrom:140,dStep:0.666,hpK:1,bossK:1.2,foes:'mer',chef:CAPITAINE,
    boss:{armorK:1,art:'boss-dragon-eau',name:'Le Dragon des Eaux',em:'🐲',col:'#2A8FBF'},
    water:[[545,0,780,900],[1160,170,1600,290],[305,500,780,690],[962,480,1100,900]],
-   path:[[-40,128],[905,128],[905,405],[255,405],[255,750],[1155,750],[1155,348],[1390,348]]}
+   path:[[-40,128],[905,128],[905,405],[255,405],[255,750],[1155,750],[1155,348],[1390,348]]},
+  // Monde 7 : le Soleil. 100 vagues ; les gardiens d'eau et de glace (tirs 'splash' et 'ice') ne peuvent pas être joués
+  {id:8,num:7,waves:100,name:'Le Soleil',em:'☀️',theme:'soleil',dFrom:125,dStep:0.666,hpK:1,bossK:1.2,foes:'mer',chef:CAPITAINE,ban:['splash','ice'],
+   boss:{armorK:1,art:'boss-phenix',name:'Le Phénix Grognon',em:'🔥',col:'#F2643A'},
+   path:[[800,-40],[800,193],[255,193],[255,556],[652,556],[652,782],[1198,782],[1198,422],[1390,422]]}
 ];
 // Sens dans lequel regarde chaque image de méchant (1 = vers la droite, -1 = vers la gauche)
 const FOE_FACE={'boss-taupe':-1,'boss-dragon':-1};
@@ -797,6 +805,7 @@ function buildTowers(){
   const pl=P.place[G.world];G.towers=[];
   for(const k in pl){const s=WORLDS[G.world-1].spots[k];if(!s||!P.owned.includes(pl[k]))continue;
     if(s.water&&isElec(pl[k])){delete pl[k];continue;}
+    if(isBanned(pl[k])){delete pl[k];continue;}
     // au-delà du nombre de gardiens permis par le niveau, les derniers rentrent au château
     if(isLeg(pl[k])?G.towers.some(t=>isLeg(t.gid)):regCount()>=teamMax()){delete pl[k];continue;}
     G.towers.push({gid:pl[k],spot:+k,x:s.x,y:s.y,cd:0.3,anim:Math.random()*6,kick:0});}
@@ -942,9 +951,10 @@ function worldWon(){
     <p>${WORLDS[n-1].portal?`Tu as traversé <b>${WORLDS[n-1].name}</b> et chassé les 5 grands boss !`:`Tu as réussi les ${wavesOf(n)} vagues de <b>${WORLDS[n-1].name}</b> et chassé ${esc(WORLDS[n-1].boss.name)} !`}</p>
     ${first&&STONE[n]?`<p class="stonewin">${stoneImg(n,'stbig')}<span>Tu as gagné la <b>${STONE[n].name}</b> ! ${P.owned.includes('prismi')?'Prismi peut maintenant se métamorphoser en <b>'+MORPH[MORPH_ORDER[n]].name+'</b> : ouvre sa fiche.':'Elle servira à <b>Prismi</b>, le gardien qui se métamorphose (à acheter avec tes L$).'}</span></p>`:''}
     ${first&&Object.keys(SUPER).find(k=>SUPER[k]===n)?(()=>{const k=Object.keys(SUPER).find(k=>SUPER[k]===n);return `<p class="stonewin">🌟<span>Tu as gagné la <b>Super ${STONE[MORPH[k].stone].name}</b> ! ${MORPH[k].name} devient <b>Super ${MORPH[k].name}</b> : ses dégâts sont doublés !</span></p>`;})():''}
+    ${first&&n===COPI_WORLD?`<p class="stonewin"><img class="stbig" src="img/g/copi-1.webp" alt=""><span>Un nouveau gardien te rejoint : <b>Copi</b> ! Il imite le gardien de ton choix avec 80 % de sa puissance.</span></p>`:''}
     ${first&&n===5?`<p class="stonewin">👑<span>Le légendaire <b>Ourdor</b>, l'ours à l'armure d'or, rejoint ton équipe ! Et un mystérieux <b>Portail des Rêves</b> vient de s'ouvrir…</span></p>`:''}
     ${first&&WORLDS[n-1].portal?`<p class="stonewin">👑<span>Le légendaire <b>Aiglor</b>, l'aigle d'argent et d'or, rejoint ton équipe !</span></p>`:''}
-    ${next?`<p>Un nouveau monde t'attend : <b>${wImg(next.id)} ${next.name}</b>. Tes gardiens gardent toutes leurs améliorations.</p>`:`<p>Tu as fini les trois mondes : tu fais partie des <b>Grands Gardiens</b> du château ! La princesse Lili te dit merci !</p>`}
+    ${next?`<p>Un nouveau monde t'attend : <b>${wImg(next.id)} ${next.name}</b>. Tes gardiens gardent toutes leurs améliorations.</p>`:`<p>Tu as fini tous les mondes : tu fais partie des <b>Grands Gardiens</b> du château ! La princesse Lili te dit merci. D'autres mondes arrivent bientôt…</p>`}
     <div class="right">${next?`<button class="b-pink" onclick="closeModal();enterWorld(${next.id})">${wImg(next.id)} En route !</button>`:''}<button onclick="showWorlds()">🗺️ Les mondes</button></div>`,'princesse-victoire');
 }
 function defeat(){
@@ -976,6 +986,7 @@ function buyGuard(gid){
   tip('lili-contente',`${GUARD[gid].name} est dans ton équipe ! Fais-le glisser sur un cercle ➕ libre.`,6000);
 }
 function benchTap(gid){
+  if(P.owned.includes(gid)&&isBanned(gid)){banTip(gid);return;}
   if(P.owned.includes(gid)){showGuard(gid);return;}
   const g=GUARD[gid];
   if(SHOP[gid]){
@@ -1000,7 +1011,7 @@ function renderBench(){
   const cnt=`<div class="bcount${full?' full':''}" title="Gardiens sur la map">${ic('equipe')}<br>${nReg}/${teamMax()}${legPlaced()?'<span class="legplus">+👑</span>':''}${canBuy?`<span class="slotplus${P.money>=slotPrice()?' afford':''}">+</span>`:''}</div>`;
   const items=BENCH_ORDER.map(gid=>{
     const own=P.owned.includes(gid);let cls='bi',tag;
-    if(own){cls+=placed.includes(gid)?' placed own':' own';tag=isLeg(gid)?'👑':'★'.repeat(formOf(level(gid),gid))+' '+level(gid);if(isLeg(gid))cls+=' leg';}
+    if(own){cls+=placed.includes(gid)?' placed own':' own';if(isBanned(gid))cls+=' ban';tag=isLeg(gid)?'👑':'★'.repeat(formOf(level(gid),gid))+' '+level(gid);if(isLeg(gid))cls+=' leg';}
     else if(isLeg(gid)){cls+=' lock leg';tag=legTag(gid);}
     else if(gid==='copi'){cls+=' lock';tag='🔒 monde 7';}
     else if(SHOP[gid]){cls+=' shop'+(P.money>=SHOP[gid]?' afford':'');tag=fmt(SHOP[gid])+' L$';}
@@ -1050,6 +1061,8 @@ function gCard(gid,onclick){
 // ---------- Placement et fenêtre d'un gardien ----------
 function bench(){const placed=G.towers.map(t=>t.gid);return P.owned.filter(g=>!placed.includes(g));}
 function towerAtSpot(i){return G.towers.find(t=>t.spot===i);}
+function isBanned(gid,world){const w=WORLDS[(world||G.world)-1];return !!(w&&w.ban&&GUARD[gid]&&w.ban.includes(GUARD[gid].kind));}
+function banTip(gid){tip('lili-explique',`☀️ Il fait bien trop chaud ici ! <b>${GUARD[gid].name}</b> s'évaporerait : les gardiens d'eau et de glace ne peuvent pas jouer sur le Soleil.`,5000);}
 function isElec(gid){return GUARD[gid]&&GUARD[gid].kind==='chain';}
 function waterBlock(gid,spot){const sp=WORLDS[G.world-1].spots[spot];return !!(sp&&sp.water&&isElec(gid));}
 function waterTip(gid){tip('lili-explique',`⚡💧 L'électricité et l'eau, danger ! <b>${GUARD[gid].name}</b> ne peut pas aller sur un emplacement dans l'eau (goutte bleue).`,5000);}
@@ -1058,6 +1071,7 @@ function placeGuard(gid,spot){
   const pl=P.place[G.world];let from=null;for(const k in pl)if(pl[k]===gid)from=k;
   const occ=pl[spot];if(occ===gid){closeModal();return;}
   if(waterBlock(gid,spot)){closeModal();waterTip(gid);return;}
+  if(isBanned(gid)){closeModal();banTip(gid);return;}
   if(from!==null&&occ&&waterBlock(occ,+from)){closeModal();waterTip(occ);return;}
   if(isLeg(gid)&&from===null){const lp=legPlaced();if(lp&&lp!==occ){closeModal();tip('lili-explique',`Un seul gardien légendaire à la fois sur la map : rentre d'abord ${GUARD[lp].name} au château.`,5000);return;}}
   else if(from===null&&(!occ||isLeg(occ))&&regCount()>=teamMax()){closeModal();teamFull();return;}
@@ -1069,7 +1083,7 @@ function placeGuard(gid,spot){
 function chooseForSpot(i){
   const b=bench();
   if(!b.length){tip('lili-explique','Tous tes gardiens sont déjà placés. Touche un gardien pour l\'améliorer ou le déplacer.',4500);return;}
-  let bb=WORLDS[G.world-1].spots[i].water?b.filter(g=>!isElec(g)):b;if(!bb.length){waterTip(b[0]);return;}if(regCount()>=teamMax()){bb=legPlaced()?[]:bb.filter(isLeg);if(!bb.length){teamFull();return;}}
+  let bb=(WORLDS[G.world-1].spots[i].water?b.filter(g=>!isElec(g)):b).filter(g=>!isBanned(g));if(!bb.length){waterTip(b[0]);return;}if(regCount()>=teamMax()){bb=legPlaced()?[]:bb.filter(isLeg);if(!bb.length){teamFull();return;}}
   const b2=bb;if(b2.length===1){placeGuard(b2[0],i);return;}
   openModal(`<h2>Quel gardien places-tu ici ?</h2><div class="cards">${b2.map(g=>`<div class="card" onclick="placeGuard('${g}',${i})">${gIcon(g,56)}<b>${GUARD[g].name}</b><small>niveau ${level(g)}</small></div>`).join('')}</div>
     <div class="right"><button onclick="closeModal()">Annuler</button></div>`);
@@ -1426,8 +1440,8 @@ function chooseStarter(){
     <div class="cards">${STARTERS.map(g=>gCard(g,`pickStarter('${g}')`)).join('')}</div>`,'duo-equipe',true,true);
 }
 function pickStarter(gid){P.starter=gid;P.owned=[gid];save();closeModal();enterWorld(1);}
-const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1,7:1};
-const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9'};
+const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1};
+const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9',8:'#F28C28'};
 function showWorlds(){
   // le Portail des Rêves n'apparaît qu'une fois le monde 5 réussi
   const cards=WORLDS.filter(w=>!w.portal||w.id<=P.unlocked).map(w=>{
@@ -1683,6 +1697,7 @@ const THEMES={
   volcan: {bg1:'#7A5544',bg2:'#5B3D31',road:'#A88468',edge:'#4A3328'},
   marais: {bg1:'#6FA46B',bg2:'#4E7F57',road:'#B9A57A',edge:'#6E6040'},
   futur:  {bg1:'#2E3468',bg2:'#1B1F44',road:'#9FE8F2',edge:'#3D7FB0'},
+  soleil: {bg1:'#F7B548',bg2:'#E98A2E',road:'#6B3B2A',edge:'#3E2018'},
   eau:    {bg1:'#9AD07E',bg2:'#7DBB66',road:'#E8D3A2',edge:'#9C7A4C'},
   reve:   {bg1:'#7B4FC8',bg2:'#E26BB5',road:'#FFE9A8',edge:'#FF9AD5'}
 };
