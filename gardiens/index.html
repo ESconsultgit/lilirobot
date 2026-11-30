@@ -348,7 +348,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 70</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 71</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -413,9 +413,9 @@ const CFG={
   PORTAL_HP:0.12                       // Portail des Rêves : vie de chacun des 5 boss (× BOSS_HP × Chipeur)
 };
 const DIFF={
-  1:{name:'Petit gardien',stars:'⭐',age:'dès 6 ans',hp:0.6,hearts:30,team:8,txt:'méchants plus faibles, 30 cœurs, 8 gardiens sur la map'},
-  2:{name:'Gardien malin',stars:'⭐⭐',age:'dès 8 ans',hp:1,hearts:20,team:6,txt:'réglages normaux, 20 cœurs, 6 gardiens sur la map'},
-  3:{name:'Grand gardien',stars:'⭐⭐⭐',age:'dès 10 ans',hp:1.4,hearts:10,team:5,txt:'méchants plus forts, 10 cœurs, 5 gardiens sur la map'}
+  1:{name:'Petit gardien',stars:'<img class="ic" src="img/ui/etoile2.webp" alt="">',age:'dès 6 ans',hp:0.6,hearts:30,team:8,txt:'méchants plus faibles, 30 cœurs, 8 gardiens sur la map'},
+  2:{name:'Gardien malin',stars:'<img class="ic" src="img/ui/etoile2.webp" alt=""><img class="ic" src="img/ui/etoile2.webp" alt="">',age:'dès 8 ans',hp:1,hearts:20,team:6,txt:'réglages normaux, 20 cœurs, 6 gardiens sur la map'},
+  3:{name:'Grand gardien',stars:'<img class="ic" src="img/ui/etoile2.webp" alt=""><img class="ic" src="img/ui/etoile2.webp" alt=""><img class="ic" src="img/ui/etoile2.webp" alt="">',age:'dès 10 ans',hp:1.4,hearts:10,team:5,txt:'méchants plus forts, 10 cœurs, 5 gardiens sur la map'}
 };
 
 // ---------- Les gardiens ----------
@@ -535,7 +535,7 @@ function biomeTxt(gid,world){const b=biomeOf(gid,world);if(!b)return '';const w=
   const parts=[];if(b.pw)parts.push(`${pc(b.pw)} de puissance`);if(b.rg)parts.push(`${pc(b.rg)} de portée`);
   const good=(b.pw||1)*(b.rg||1)>=1;return `<p class="biome ${good?'up':'down'}">${w.em} <b>${parts.join(' et ')}</b> : ${b.txt}.</p>`;}
 const KIND_G={prism:'prismi',poison:'gloupi',poisonDot:'gloupi',fire:'braisou',burn:'braisou',splash:'gouttine',vine:'feuillou',chain:'zapic',ice:'givrou',wind:'plumo',rock:'rocaillou',star:'etoilette',snipe:'lunette'};
-const TARGETS={first:'🏃 Premier',strong:'💪 Costaud',armor:'🛡️ Armures'};
+const TARGETS={first:'<img class="ic" src="img/ui/premier.webp" alt=""> Premier',strong:'<img class="ic" src="img/ui/force.webp" alt=""> Costaud',armor:'<img class="ic" src="img/ui/bouclier.webp" alt=""> Armures'};
 function armorOn(){return P&&P.diff>=2;}   // niveau ⭐ : pas de barre d'armure (règle simple d'origine)
 function targetOf(gid){return (armorOn()&&P.tgt&&P.tgt[gid])||(GUARD[gid].kind==='snipe'?'strong':'first');}
 // Gardiens à acheter en LiliDollars (les deux premiers gardiens non choisis au départ, et trois autres)
@@ -845,7 +845,7 @@ function showNextWave(){
   const w=G.wave,gs=waveSummary(G.world,w),tot=gs.reduce((a,g)=>a+g.n,0);
   const fly=gs.some(g=>FOES[g.type]&&FOES[g.type].fly),gh=gs.some(g=>FOES[g.type]&&FOES[g.type].ghost),ar=gs.some(g=>g.ap>0);
   const rows=gs.map(g=>{const fi=FOE_INFO[g.type]||FOE_INFO.chipeur,boss=g.type==='boss';
-    const stats=`❤️ ${fmt(g.hp)}${g.ap>0?` · 🛡️ ${fmt(g.ap)}`:''} · 💨 ${speedTxt(g.type)}`;
+    const stats=`${ic('coeur2')} ${fmt(g.hp)}${g.ap>0?` · ${ic('bouclier')} ${fmt(g.ap)}`:''} · 💨 ${speedTxt(g.type)}`;
     const best=fi.best.map(b=>ART[b]?`<img src="img/g/${b}-1.webp" alt="${GUARD[b].name}" title="${GUARD[b].name}">`:GUARD[b].em).join('');
     return `<div class="wf${boss?' boss':''}"><img src="img/f/${g.art}.webp" alt=""><div><div class="nm">${g.name}${boss?` <small>${g.final?'grand boss':'mini-boss'}</small>`:''}</div>
       <div class="st">${stats}<span class="ftxt"><br>${fi.txt}</span></div><div class="best">Bons contre lui : ${best}</div></div><div class="ct">×${g.n}</div></div>`;}).join('');
@@ -906,7 +906,7 @@ function worldWon(){
   if(first&&WORLDS[n-1].portal&&!P.owned.includes('aiglor'))P.owned.push('aiglor');
   applyMorph();save();refreshHUD();pushScore(true);
   const next=WORLDS[n];
-  openModal(`<h2>🎉 Bravo ! Le château est sauvé !</h2>
+  openModal(`<h2>${ic('bravo')} Bravo ! Le château est sauvé !</h2>
     <p>${WORLDS[n-1].portal?`Tu as traversé <b>${WORLDS[n-1].name}</b> et chassé les 5 grands boss !`:`Tu as réussi les ${wavesOf(n)} vagues de <b>${WORLDS[n-1].name}</b> et chassé ${esc(WORLDS[n-1].boss.name)} !`}</p>
     ${first&&STONE[n]?`<p class="stonewin">${stoneImg(n,'stbig')}<span>Tu as gagné la <b>${STONE[n].name}</b> ! ${P.owned.includes('prismi')?'Prismi peut maintenant se métamorphoser en <b>'+MORPH[MORPH_ORDER[n]].name+'</b> : ouvre sa fiche.':'Elle servira à <b>Prismi</b>, le gardien qui se métamorphose (à acheter avec tes L$).'}</span></p>`:''}
     ${first&&Object.keys(SUPER).find(k=>SUPER[k]===n)?(()=>{const k=Object.keys(SUPER).find(k=>SUPER[k]===n);return `<p class="stonewin">🌟<span>Tu as gagné la <b>Super ${STONE[MORPH[k].stone].name}</b> ! ${MORPH[k].name} devient <b>Super ${MORPH[k].name}</b> : ses dégâts sont doublés !</span></p>`;})():''}
@@ -923,7 +923,7 @@ function defeat(){
   openModal(`<h2>Oh non ! Les Chipeurs sont entrés…</h2>
     <p>Ils ont chipé le goûter de la princesse Lili ! Mais pas de panique : <b>tes gardiens gardent toutes leurs améliorations</b> et tes LiliDollars.</p>
     <p>Améliore-les un peu, puis on recommence ${WORLDS[G.world-1].portal?'<b>le combat contre les 5 boss</b>':cp===last?'<b>le combat contre le grand boss</b> (vague '+cp+')':cp===1?'à la <b>vague 1</b>':'à la <b>vague '+cp+'</b> (le dernier point de reprise)'}.</p>
-    <div class="right"><button onclick="showTeam()">🛡️ Équipe</button><button class="b-pink" onclick="closeModal();resetField();refreshHUD()">🔄 On recommence !</button></div>`,'princesse-inquiete');
+    <div class="right"><button onclick="showTeam()">🛡️ Équipe</button><button class="b-pink" onclick="closeModal();resetField();refreshHUD()">${ic('recommencer')} On recommence !</button></div>`,'princesse-inquiete');
 }
 
 // ---------- Nouveaux gardiens : boutique et boss ----------
@@ -991,7 +991,7 @@ function loopFix(el){if(!el._set)return;if(el.scrollTop<el._set*0.5)el.scrollTop
 function renderSideFoes(){
   if(!P||!G.side)return;
   const gs=waveSummary(G.world,G.wave);G.sideFoes=gs;
-  $('benchRtop').innerHTML=`<div class="sbtitle">${G.state==='wave'?'⚔️':ic('longue-vue')} Vague<br>${G.wave}</div>`;
+  $('benchRtop').innerHTML=`<div class="sbtitle">${G.state==='wave'?ic('combat'):ic('longue-vue')} Vague<br>${G.wave}</div>`;
   loopFill($('benchRs'),gs.map((g,i)=>`<div class="fi${g.type==='boss'?' boss':''}" data-f="${i}"><img src="img/f/${g.art}.webp" alt=""><b>${g.n}</b>${g.type==='boss'?`<span class="fbar" data-art="${g.art}"><i class="ap"></i><i class="hp"></i></span>`:''}</div>`).join(''));
 }
 function showFoe(i){
@@ -1083,7 +1083,7 @@ function showGuard(gid,fromTeam,tab){
   }else{
     const rgN=s.rg*(1+CFG.RG*(u.rg+1))/(1+CFG.RG*u.rg);
     const psy=g.kind==='psy',st0=psy?psyStun(gid):0,st1=psy?st0*(1+0.03*(u.pw+1))/(1+0.03*u.pw):0;
-    upPane=`<div class="ups">${psy?card('pw','💤','Sommeil',fr(st0.toFixed(1))+' s',fr(Math.min(PSY_MAX,st1).toFixed(1))+' s',st0>=PSY_MAX):card('pw','💪','Puissance',fmt(s.dmg),fmt(s.dmg*CFG.PW))}${card('rg','🎯','Portée',fmt(s.rg),fmt(rgN))}${psy?'':card('sp','⏱️','Vitesse',fr(s.rate.toFixed(1))+'/s',fr((s.rate*CFG.SP).toFixed(1))+'/s')}${arm&&!psy?card('ca','🔨','Anti-armure','+'+Math.round(CFG.CA*u.ca*100)+' %','+'+Math.round(CFG.CA*(u.ca+1)*100)+' %'):''}</div>`+
+    upPane=`<div class="ups">${psy?card('pw',ic('sommeil'),'Sommeil',fr(st0.toFixed(1))+' s',fr(Math.min(PSY_MAX,st1).toFixed(1))+' s',st0>=PSY_MAX):card('pw',ic('force'),'Puissance',fmt(s.dmg),fmt(s.dmg*CFG.PW))}${card('rg',ic('portee'),'Portée',fmt(s.rg),fmt(rgN))}${psy?'':card('sp','⏱️','Vitesse',fr(s.rate.toFixed(1))+'/s',fr((s.rate*CFG.SP).toFixed(1))+'/s')}${arm&&!psy?card('ca',ic('anti-armure'),'Anti-armure','+'+Math.round(CFG.CA*u.ca*100)+' %','+'+Math.round(CFG.CA*(u.ca+1)*100)+' %'):''}</div>`+
       (arm&&g.kind!=='wind'?`<div class="lab2">CIBLE</div><div class="seg">${Object.keys(TARGETS).map(m=>`<button class="${targetOf(gid)===m?'on':''}" onclick="setTarget('${gid}','${m}',${ft})">${TARGETS[m]}</button>`).join('')}</div>`:'');
     const dps=s.dmg*s.rate*(g.kind==='chain'?1+0.8+0.64:1),cl=v=>v>=1.2?'g':v>=0.9?'m':'r';
     const fl=ULT.includes(gid)&&ultOpen()?[1,2,3,4]:[1,2,3];
@@ -1091,12 +1091,12 @@ function showGuard(gid,fromTeam,tab){
     const am=sp.arm*(1+CFG.CA*u.ca);
     infoPane=evs+(g.kind==='psy'?`<div class="tiles"><div class="tile"><b>${fr(psyStun(gid).toFixed(1))} s</b><small>sommeil</small></div><div class="tile"><b>1</b><small>sort à la fois</small></div><div class="tile"><b>×2</b><small>dégâts voisins</small></div>`:`<div class="tiles"><div class="tile"><b>${fmt(s.dmg)}</b><small>dégâts / tir</small></div><div class="tile"><b>${fr(s.rate.toFixed(1))}</b><small>tirs / s</small></div><div class="tile"><b>${fmt(dps)}</b><small>dégâts / s</small></div>`)+`<div class="tile"><b>${fmt(s.rg)}</b><small>portée</small></div></div>
       <div class="fxline">✨ ${effet(gid,s)}</div>`+
-      (arm&&g.kind!=='psy'?`<div class="eff"><span class="${cl(am)}">🛡️ Armure ×${fr(Math.round(am*100)/100)}</span><span class="${cl(sp.life)}">❤️ Vie ×${fr(sp.life)}</span></div>`:'')+
-      `<p class="pf">👍 <b>Fort :</b> ${sp.fort}<br>👎 <b>Faible :</b> ${sp.faible}</p>`;
+      (arm&&g.kind!=='psy'?`<div class="eff"><span class="${cl(am)}">${ic('bouclier')} Armure ×${fr(Math.round(am*100)/100)}</span><span class="${cl(sp.life)}">${ic('coeur2')} Vie ×${fr(sp.life)}</span></div>`:'')+
+      `<p class="pf">${ic('pouce-haut')} <b>Fort :</b> ${sp.fort}<br>${ic('pouce-bas')} <b>Faible :</b> ${sp.faible}</p>`;
   }
-  const tabs=g.kind==='coin'?'':`<div class="seg tabs"><button data-t="up" onclick="sheetTab('up')">⬆️ Améliorer</button><button data-t="info" onclick="sheetTab('info')">📋 Infos</button></div>`;
+  const tabs=g.kind==='coin'?'':`<div class="seg tabs"><button data-t="up" onclick="sheetTab('up')">${ic('ameliorer')} Améliorer</button><button data-t="info" onclick="sheetTab('info')">${ic('infos')} Infos</button></div>`;
   const foot=`<div class="sh-foot"><span class="money">${ic('argent')} ${fmt(P.money)} L$</span><span class="cost">Une amélioration : <b>${fmt(cost)} L$</b></span></div>`;
-  const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">🏰</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
+  const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
   openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${g.name}</h2><div class="sh-sub"><span class="role">${sp.role}</span><span>${gid==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niv. ${s.lv}</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     ${evo}${biome}${tabs}
     <div class="stk"><div class="pane" data-t="up">${upPane}</div><div class="pane" data-t="info">${infoPane}</div></div>${foot}`,gid,s.form,t&&t.x>W/2?'left':'right');
@@ -1112,13 +1112,13 @@ function morphRow(){
 function showLegend(gid,fromTeam){
   const g=GUARD[gid],sp=SPEC[gid],t=G.towers.find(t=>t.gid===gid);G.sel=t||null;
   const av=ART[gid]?`<img class="sh-av hasbig" src="img/g/${gid}-1.webp" alt="">`:gIcon(gid,48);
-  const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">🏰</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
+  const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
   const bonus=g.leg==='ca'?'🔨 +25 % casse-armure':g.leg==='pw'?'💪 +25 % de dégâts':'🎯 +25 % de portée';
   openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${g.name} <small>👑</small></h2><div class="sh-sub"><span class="role">${sp.role}</span><span>gardien légendaire</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     <div class="legbox"><b>${bonus}</b><span>pour <b>tous les gardiens</b> de la map, tant que ${g.name} y est</span></div>
     <p class="pf">${g.pow}</p>
     <p class="pf">👑 <b>Ne prend pas de place</b> : il s'ajoute même quand toutes tes places sont occupées. <b>Un seul légendaire</b> à la fois sur la map.<br>✨ Il n'évolue pas et ne s'améliore pas : il est déjà au maximum.</p>
-    <p class="pf">👍 <b>Fort :</b> ${sp.fort}</p>`,gid,1,t&&t.x>W/2?'left':'right');
+    <p class="pf">${ic('pouce-haut')} <b>Fort :</b> ${sp.fort}</p>`,gid,1,t&&t.x>W/2?'left':'right');
 }
 function setTarget(gid,m,fromTeam){P.tgt=P.tgt||{};P.tgt[gid]=m;save();showGuard(gid,fromTeam,'up');}
 // Les deux onglets sont dans la page en même temps (l'un caché) : la fenêtre garde la même taille quand on change d'onglet
@@ -1200,8 +1200,8 @@ function progOf(sd){let p=0;for(const n in sd.best){const v=sd.best[n];if(v>0)p=
 // progression : le monde le plus loin et la vague atteinte (vagues réussies + 1), ex. « Monde 5 · vague 28/50 »
 function progTxt(p){if(p<1000)p=Math.floor(p/100)*1000+p%100; // ancien format (monde × 100)
   const n=Math.max(1,Math.floor(p/1000)),v=p%1000,w=WORLDS[n-1],em=w?w.em+' ':'',L=wavesOf(n);
-  if(w&&w.portal)return v>=L?`${em}${w.short} réussi ✅`:`${em}${w.short}`;
-  return v>=L?`${em}${wLabel(n)} · ${L}/${L} ✅`:`${em}${wLabel(n)} · vague ${v+1}/${L}`;}
+  if(w&&w.portal)return v>=L?`${em}${w.short} réussi ${ic('fait')}`:`${em}${w.short}`;
+  return v>=L?`${em}${wLabel(n)} · ${L}/${L} ${ic('fait')}`:`${em}${wLabel(n)} · vague ${v+1}/${L}`;}
 let pushT=0;
 function pushScore(now){
   if(!P||!P.uid||P.dev||/[?&#]dev/.test(location.href)||location.protocol==='file:')return;
@@ -1225,7 +1225,7 @@ let RK={diff:2,by:'prog'};
 function showRank(d,by){
   RK.diff=d||RK.diff||(P?P.diff:2);RK.by=by||RK.by;
   const tabs=[1,2,3].map(x=>`<button class="${x===RK.diff?'sel':''}" onclick="showRank(${x})">${DIFF[x].stars}</button>`).join('');
-  const kinds=[['prog',ic('mondes')+' Le plus loin'],['kills','😠 Chipeurs chassés']].map(([k,l])=>`<button class="${k===RK.by?'sel':''}" onclick="showRank(0,'${k}')">${l}</button>`).join('');
+  const kinds=[['prog',ic('mondes')+' Le plus loin'],['kills',ic('chipeur')+' Chipeurs chassés']].map(([k,l])=>`<button class="${k===RK.by?'sel':''}" onclick="showRank(0,'${k}')">${l}</button>`).join('');
   openModal(`<h2>${ic('classement')} Classement</h2>
     <div class="rk-tabs"><div class="seg">${tabs}</div><div class="seg">${kinds}</div></div>
     <p class="rk-sub">${DIFF[RK.diff].stars} ${DIFF[RK.diff].name}</p>
@@ -1238,7 +1238,7 @@ function showRank(d,by){
     if(!rows.length){$('rkList').innerHTML='<p class="rk-msg">Personne encore à ce niveau. Sois le premier !</p>';return;}
     const med=['🥇','🥈','🥉'];RK.rows=rows;
     $('rkList').innerHTML=rows.map((r,i)=>`<div class="rkr${r.me?' me':''}" onclick="showPlayerCard(${i})"><span class="rkn">${med[i]||i+1}</span><span class="rkp">${avHtml(r.av)} ${esc(r.name)}</span>
-      <span class="rkv">${b0==='kills'?`${fmt(r.kills)} 😠`:progTxt(r.prog)}</span><span class="rkgo">›</span></div>`).join('');
+      <span class="rkv">${b0==='kills'?`${fmt(r.kills)} ${ic('chipeur')}`:progTxt(r.prog)}</span><span class="rkgo">›</span></div>`).join('');
     const me=$('rkList').querySelector('.me');if(me)me.scrollIntoView({block:'center'});
   }).catch(()=>{if($('rkList'))$('rkList').innerHTML='<p class="rk-msg">Pas de connexion : le classement a besoin d\'internet.</p>';});
 }
@@ -1249,14 +1249,14 @@ function showPlayerCard(i){
   if(!Object.keys(best).length&&r.prog){const pp=r.prog<1000?Math.floor(r.prog/100)*1000+r.prog%100:r.prog,n=Math.floor(pp/1000);best={};for(let k=1;k<n;k++)best[k]=wavesOf(k);best[n]=pp%1000;} // fiche envoyée par une ancienne version
   const team=(r.team||[]).filter(t=>GUARD[t.g]).sort((a,b)=>b.l-a.l);
   const worlds=WORLDS.map(w=>{const v=best[w.id]||0,L=wavesOf(w.id),done=v>=L;
-    return `<div class="pw${done?' done':''}${v?'':' none'}" style="--c:${WORLD_COL[w.id]}"><span>${w.em}</span><b>${wLabel(w.id)}</b><small>${done?(w.portal?'réussi ✅':L+'/'+L+' ✅'):v?'vague '+(v+1)+'/'+L:'pas encore'}</small></div>`;}).join('');
+    return `<div class="pw${done?' done':''}${v?'':' none'}" style="--c:${WORLD_COL[w.id]}"><span>${w.em}</span><b>${wLabel(w.id)}</b><small>${done?(w.portal?'réussi '+ic('fait'):L+'/'+L+' '+ic('fait')):v?'vague '+(v+1)+'/'+L:'pas encore'}</small></div>`;}).join('');
   const gimg=t=>{if(!ART[t.g])return `<span class="pgem" style="background:${GUARD[t.g].col}">${GUARD[t.g].em}</span>`;
     const f=t.g==='prismi'?'g/prismi-'+(t.m||'base'):'g/'+t.g+'-'+t.f;return `<img src="img/${f}.webp" alt="">`;};
   const nm=t=>t.g==='prismi'&&t.m&&MORPH[t.m]?MORPH[t.m].name:GUARD[t.g].name;
   const guards=team.length?team.map(t=>`<div class="pg">${gimg(t)}<b>${nm(t)}</b><small>${t.g==='prismi'?'':'★'.repeat(t.f)+' '}niv. ${t.l}</small></div>`).join('')
     :'<p class="rk-msg">Ses gardiens apparaîtront à sa prochaine partie.</p>';
   openModal(`<div class="pc-head">${avHtml(r.av).replace('class="avi"','class="avi big"')}<div><h2>${esc(r.name)}</h2><div class="pc-sub">${DIFF[RK.diff].stars} ${DIFF[RK.diff].name} · ${i+1}<sup>${i?'e':'er'}</sup> du classement</div></div></div>
-    <div class="pc-stats"><span>${progTxt(r.prog)}</span><span>😠 <b>${fmt(r.kills)}</b> Chipeurs chassés</span><span>👑 <b>${fmt(r.bosses)}</b> boss battus</span></div>
+    <div class="pc-stats"><span>${progTxt(r.prog)}</span><span>${ic('chipeur')} <b>${fmt(r.kills)}</b> Chipeurs chassés</span><span>${ic('couronne2')} <b>${fmt(r.bosses)}</b> boss battus</span></div>
     <div class="lab2">MONDES</div><div class="pws">${worlds}</div>
     <div class="lab2">GARDIENS (${team.length})</div><div class="pgs">${guards}</div>
     <div class="right"><button onclick="showRank()">⬅️ Classement</button><button class="b-pink" onclick="${P?'closeModal()':'showWho()'}">OK</button></div>`,null,!P,true);
@@ -1279,7 +1279,7 @@ function farTxt(sv){let w=1,v=0;WORLDS.forEach(x=>{const st=sv.worlds[x.id];if(s
 async function openExport(){
   if(!P)return;save();
   const code=await packSave({v:1,prof:{name:P.name,av:avId(P.av)},save:P}),url=location.origin+location.pathname+'#import='+code;
-  openModal(`<h2>📤 Envoyer ma partie sur un autre téléphone</h2>
+  openModal(`<h2>${ic('envoyer')} Envoyer ma partie sur un autre téléphone</h2>
     <div class="xfer"><div id="qrBox" class="qrbox">⏳</div><div class="xright">
       <p class="small"><b>Android :</b> scanne ce QR code avec l'appareil photo de l'autre téléphone.<br><b>iPhone</b> (ou si ça ne marche pas) : copie le code, envoie-le (message, mail…), puis dans le jeu de l'autre téléphone : « Qui joue ? » → <b>📥 J'ai un code</b>.</p>
       <textarea id="xcode" class="code" readonly>${code}</textarea>
@@ -1292,7 +1292,7 @@ async function openExport(){
 function copyCode(){const ta=$('xcode'),done=()=>{$('copyBtn').textContent='✅ Copié !';};
   try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();try{document.execCommand('copy');done();}catch(e){}});}catch(e){ta.select();try{document.execCommand('copy');done();}catch(e2){}}}
 function openImport(err){
-  openModal(`<h2>📥 Récupérer une partie</h2><p class="small">Colle ici le code reçu depuis l'autre téléphone (⚙️ Menu → 📤 Envoyer ma partie).</p>
+  openModal(`<h2>${ic('recevoir')} Récupérer une partie</h2><p class="small">Colle ici le code reçu depuis l'autre téléphone (⚙️ Menu → 📤 Envoyer ma partie).</p>
     <textarea id="icode" class="code" placeholder="GL1.…"></textarea>${err?`<p class="err"><b>${err}</b></p>`:''}
     <div class="right"><button onclick="showWho()">⬅️ Retour</button><button class="b-pink" onclick="doImport($('icode').value)">Récupérer</button></div>`,null,true);
 }
@@ -1300,7 +1300,7 @@ let pendingImport=null;
 async function doImport(code){
   try{pendingImport=await unpackSave(code);}catch(e){openImport('Ce code ne marche pas. Vérifie qu\'il est complet.');return;}
   const o=pendingImport,sv=o.save,pr=o.prof||{};PROFILES=LS.get(PKEY)||[];
-  openModal(`<h2>📥 Partie trouvée !</h2>
+  openModal(`<h2>${ic('recevoir')} Partie trouvée !</h2>
     <p class="found">${avHtml(pr.av)} <b>${esc(pr.name||'Joueur')}</b> · ${DIFF[sv.diff]?DIFF[sv.diff].stars:''} · ${farTxt(sv)} · ${(sv.owned||[]).length} gardiens · ${fmt(sv.money||0)} L$</p>
     <p class="small">Sur ce téléphone, tu veux la mettre…</p>
     <div class="who"><button class="b-pink" onclick="importAs('new')">➕ Nouveau joueur</button>${PROFILES.map(p=>`<button onclick="importAs('${p.id}')">♻️ Remplacer ${avHtml(p.av)} ${esc(p.name)}</button>`).join('')}</div>
@@ -1321,9 +1321,9 @@ function avHtml(a){return `<img class="avi" src="img/av/${avId(a)}.webp" alt="">
 function migrateAvatars(){let ch=false;PROFILES.forEach(p=>{const n=avId(p.av);if(n!==p.av){p.av=n;ch=true;const sv=LS.get('gardiens-'+p.id);if(sv){sv.av=n;LS.set('gardiens-'+p.id,sv);}}});if(ch)LS.set(PKEY,PROFILES);}
 function showWho(){
   PROFILES=LS.get(PKEY)||[];migrateAvatars();
-  const list=PROFILES.map(p=>`<div class="pl"><button class="go" onclick="selectProfile('${p.id}')">${avHtml(p.av)} ${esc(p.name)}</button><button onclick="editProfile('${p.id}')" title="Changer le prénom ou l'avatar">${ic('modifier')}</button><button onclick="delProfile('${p.id}')" title="Supprimer">🗑️</button></div>`).join('');
+  const list=PROFILES.map(p=>`<div class="pl"><button class="go" onclick="selectProfile('${p.id}')">${avHtml(p.av)} ${esc(p.name)}</button><button onclick="editProfile('${p.id}')" title="Changer le prénom ou l'avatar">${ic('modifier')}</button><button onclick="delProfile('${p.id}')" title="Supprimer">${ic('poubelle')}</button></div>`).join('');
   openModal(`<h2>${ic('chateau')} Les Gardiens de Lili</h2><p><b>Qui joue ?</b></p>
-    <div class="who">${list}<button class="b-pink" onclick="newProfile()">➕ Nouveau joueur</button><button onclick="openImport()">📥 J'ai un code <small>(partie d'un autre téléphone)</small></button><button onclick="showRank()">${ic('classement')} Classement</button></div>`,'princesse-contente',true);
+    <div class="who">${list}<button class="b-pink" onclick="newProfile()">➕ Nouveau joueur</button><button onclick="openImport()">${ic('recevoir')} J'ai un code <small>(partie d'un autre téléphone)</small></button><button onclick="showRank()">${ic('classement')} Classement</button></div>`,'princesse-contente',true);
 }
 let NP={av:AVATARS[0],diff:2};
 function newProfile(){
@@ -1366,7 +1366,7 @@ function saveEdit(){
 function delProfile(id){
   const p=PROFILES.find(p=>p.id===id);if(!p)return;
   openModal(`<h2>Supprimer ${avHtml(p.av)} ${esc(p.name)} ?</h2><p>Sa partie sera perdue pour toujours.</p>
-    <div class="right"><button onclick="showWho()">Non</button><button class="b-red" onclick="reallyDel('${id}')">🗑️ Oui, supprimer</button></div>`,null,true);
+    <div class="right"><button onclick="showWho()">Non</button><button class="b-red" onclick="reallyDel('${id}')">${ic('poubelle')} Oui, supprimer</button></div>`,null,true);
 }
 function reallyDel(id){PROFILES=PROFILES.filter(p=>p.id!==id);LS.set(PKEY,PROFILES);LS.del('gardiens-'+id);showWho();}
 function selectProfile(id){
@@ -1413,14 +1413,14 @@ function showMenu(){
   // le niveau est choisi à la création du joueur et ne se change plus (sinon on triche au classement)
   const D=DIFF[P.diff];
   openModal(`<h2>${ic('menu')} Menu</h2>
-    <p><b>Niveau</b></p><div class="lockdiff">${D.stars} <b>${D.name}</b> <small>— ${D.txt}</small> <span>🔒</span></div>
+    <p><b>Niveau</b></p><div class="lockdiff">${D.stars} <b>${D.name}</b> <small>— ${D.txt}</small> <span><img class="ic" src="img/ui/cadenas.webp" alt=""></span></div>
     <p class="small">Le niveau se choisit quand on crée son joueur et ne change plus. Pour jouer à un autre niveau, crée un nouveau joueur.</p>
     <div class="right" style="justify-content:flex-start">
       <button onclick="showWorlds()">${ic('mondes')} Les mondes</button>
       <button onclick="showRank()">${ic('classement')} Classement</button>
       <button onclick="editMe()">${ic('modifier')} Prénom et avatar</button>
       <button onclick="showWho()">${ic('joueurs')} Changer de joueur</button>
-      <button onclick="openExport()">📤 Envoyer ma partie</button>
+      <button onclick="openExport()">${ic('envoyer')} Envoyer ma partie</button>
       <button onclick="fullscreen()">${ic('plein-ecran')} Plein écran</button>
       <button class="b-pink" onclick="closeModal()">OK</button></div>`,null,false,true);
 }
@@ -1449,7 +1449,7 @@ function refreshHUD(){
   $('sWave').innerHTML=`${ic('vague')}${G.wave}/${wavesOf(G.world)}`;
   $('sWorld').textContent=wd.em;$('sWorld').title=wd.name;
   $('sPlayer').innerHTML=`${avHtml(P.av)} ${esc(P.name)} · ${wd.name}`;
-  $('bWave').innerHTML=G.state==='wave'?'⚔️ En cours':`${ic('play')} Vague ${G.wave}`;
+  $('bWave').innerHTML=G.state==='wave'?ic('combat')+' En cours':`${ic('play')} Vague ${G.wave}`;
   $('bBench').innerHTML=`${ic('equipe')} Gardiens ${regCount()}/${teamMax()}${legPlaced()?' +👑':''}`;
   $('bWave').disabled=G.state!=='idle';
   $('bAuto').className=P.auto?'b-on':'';
@@ -1831,7 +1831,7 @@ function bossUI(){
   box.style.display='flex';
   box.innerHTML=bs.slice(0,5).map(e=>`<div class="bb1"><img src="img/f/${e.art}.webp" alt=""><div><b>${esc(e.name)}</b>
     ${e.apMax>0?`<span class="bbar ap"><i style="width:${Math.max(0,e.ap/e.apMax*100)}%"></i></span>`:''}<span class="bbar hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></span>
-    <small>❤️ ${short(Math.max(0,e.hp))}${e.ap>0?' · 🛡️ '+short(e.ap):''}</small></div></div>`).join('');
+    <small>${ic('coeur2')} ${short(Math.max(0,e.hp))}${e.ap>0?' · '+ic('bouclier')+' '+short(e.ap):''}</small></div></div>`).join('');
 }
 function draw(){
   if(G.anim-bossT>0.15||G.anim<bossT){bossT=G.anim;if(P)bossUI();}
