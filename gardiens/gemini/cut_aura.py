@@ -11,6 +11,7 @@ r,g,b=a[...,0],a[...,1],a[...,2];L=r+g+b
 green=(g-np.maximum(r,b))>15
 if kind=='gold':halo=(r>180)&(g>170)&((r-g)<45)&(b>55)
 elif kind=='ice':halo=(L>420)&(b>=r-5)&(g>=r-15)
+elif kind=='green':halo=(g-np.maximum(r,b))>6
 else:halo=(L>420)&(np.abs(r-b)<40)
 passable=green|halo|((L>380)&(g>=r-12)&(g>b-60))
 lab,n=ndimage.label(passable)
