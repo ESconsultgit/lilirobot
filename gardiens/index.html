@@ -353,7 +353,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 78</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 79</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -630,13 +630,22 @@ const FOES={
   scaph:  {name:'Costaud Scaphandrier',em:'🤿',col:'#B9862E',hp:110,spd:32, rew:9, r:29,armor:true,armorK:0.6,art:'scaph',old:'costaud'},
   chevalier:{name:'Chevalier des Mers',em:'🔱',col:'#2F8F9D',hp:50, spd:48, rew:7, r:23,armor:true,armorK:1.6,art:'chevalier',old:'casque'},
   mouette:{name:'Mouette Masquée',    em:'🐦',col:'#9FB3C8',hp:34, spd:80, rew:5, r:20,fly:true,art:'mouette',old:'volant'},
+  // Chipeurs de feu (monde 7) : même force que les Chipeurs des mers
+  braise: {name:'Chipeur Braise',     em:'🔥',col:'#F2643A',hp:30, spd:58, rew:4, r:21,art:'braise',old:'chipeur'},
+  comete: {name:'Fusée Comète',       em:'☄️',col:'#E8505B',hp:14, spd:125,rew:3, r:17,art:'comete',old:'fusee'},
+  magma:  {name:'Costaud Magma',      em:'🌋',col:'#5A3A30',hp:110,spd:32, rew:9, r:29,armor:true,armorK:0.6,art:'magma',old:'costaud'},
+  forgeron:{name:'Chevalier Forgeron',em:'🔨',col:'#C0392B',hp:50, spd:48, rew:7, r:23,armor:true,armorK:1.6,art:'forgeron',old:'casque'},
+  flamme: {name:'Chauve-souris Flamme',em:'🦇',col:'#E8742E',hp:34, spd:80, rew:5, r:20,fly:true,art:'flamme',old:'volant'},
+  fumee:  {name:'Fantôme Fumée',      em:'💨',col:'#9C8B80',hp:42, spd:60, rew:6, r:20,ghost:true,art:'fumee',old:'fantome'},
   brume:  {name:'Fantôme des Brumes', em:'🌫️',col:'#BFE6F0',hp:42, spd:60, rew:6, r:20,ghost:true,art:'brume',old:'fantome'}
 };
 // [monde, vague] d'apparition de chaque méchant, et son poids dans les vagues
-const INTRO_MER={pirate:4,jetski:2,scaph:1.5,chevalier:2,mouette:2,brume:1.5};
+const INTRO_MER={pirate:4,jetski:2,scaph:1.5,chevalier:2,mouette:2,brume:1.5},INTRO_FEU={braise:4,comete:2,magma:1.5,forgeron:2,flamme:2,fumee:1.5};
+const FOE_SET={mer:INTRO_MER,feu:INTRO_FEU};
 const INTRO={chipeur:[1,1,4],fusee:[1,3,2],costaud:[1,6,1.5],casque:[2,2,2],volant:[2,5,2],fantome:[3,3,1.5]};
 
 // ---------- Les mondes ----------
+const CHEF_VOLCAN={name:'Chef Volcan',em:'🌋',col:'#8E1F1F',art:'chefvolcan',armorK:0.6};
 const CAPITAINE={name:'Capitaine des Chipeurs',em:'🦜',col:'#1E5A8C',art:'capitaine',armorK:0.6};
 const WORLDS=[
   {id:1,name:'La Prairie fleurie',em:'🌸',theme:'prairie',boss:{armorK:0.8,art:'boss-taupe',name:'La Grosse Taupe Grognon',em:'🦫',col:'#8B6B4A'},
@@ -666,7 +675,7 @@ const WORLDS=[
    water:[[545,0,780,900],[1160,170,1600,290],[305,500,780,690],[962,480,1100,900]],
    path:[[-40,128],[905,128],[905,405],[255,405],[255,750],[1155,750],[1155,348],[1390,348]]},
   // Monde 7 : le Soleil. 100 vagues ; les gardiens d'eau et de glace (tirs 'splash' et 'ice') ne peuvent pas être joués
-  {id:8,num:7,waves:100,name:'Le Soleil',em:'☀️',theme:'soleil',dFrom:125,dStep:0.666,hpK:1,bossK:1.2,foes:'mer',chef:CAPITAINE,ban:['splash','ice'],
+  {id:8,num:7,waves:100,name:'Le Soleil',em:'☀️',theme:'soleil',dFrom:125,dStep:0.666,hpK:1,bossK:1.2,foes:'feu',chef:CHEF_VOLCAN,ban:['splash','ice'],
    boss:{armorK:1,art:'boss-phenix',name:'Le Phénix Grognon',em:'🔥',col:'#F2643A'},
    path:[[800,-40],[800,193],[255,193],[255,556],[652,556],[652,782],[1198,782],[1198,422],[1390,422]]}
 ];
@@ -818,9 +827,9 @@ function saveRun(){P.runs[G.world]={wave:G.wave,hearts:G.hearts};save();}
 // ---------- Construction des vagues ----------
 function makeWave(world,w){
   const R=rng(world*1000+w),d=dIndex(world,w),hpM=CFG.HP_BASE*Math.pow(CFG.HP_GROWTH,d)*DIFF[P.diff].hp*(WORLDS[world-1].hpK||1),rw=rewMul(world,w);
-  const mer=WORLDS[world-1].foes==='mer';
-  const pool=mer?Object.keys(INTRO_MER):Object.keys(INTRO).filter(k=>{const[iw,iv]=INTRO[k];return world>iw||(world===iw&&w>=iv);});
-  const wt=k=>mer?INTRO_MER[k]:INTRO[k][2];
+  const FS=FOE_SET[WORLDS[world-1].foes],mer=!!FS;
+  const pool=mer?Object.keys(FS):Object.keys(INTRO).filter(k=>{const[iw,iv]=INTRO[k];return world>iw||(world===iw&&w>=iv);});
+  const wt=k=>mer?FS[k]:INTRO[k][2];
   const pick=()=>{const tot=pool.reduce((a,k)=>a+wt(k),0);let x=R()*tot;for(const k of pool){x-=wt(k);if(x<=0)return k;}return pool[0];};
   const q=[];let t=0;const gap=Math.max(0.35,0.95-w*0.011);
   const mk=(type,extra)=>{const f=FOES[type];return Object.assign({type,hp:f.hp*hpM,rew:Math.max(1,Math.round(f.rew*rw)),t},extra||{});};
@@ -840,7 +849,7 @@ function makeWave(world,w){
     q.push({type:'boss',boss:b,final:fin,hp:FOES.chipeur.hp*hpM*(fin?CFG.BOSS_HP:CFG.MINI_HP),rew:Math.round(40*rw*(fin?3:1)),t});
     t+=2;for(let i=0;i<Math.floor(n/2);i++){q.push(mk(pick()));t+=gap;}
   }else if(w%5===0&&w>=5){
-    n=Math.round(n*1.6);for(let i=0;i<n;i++){q.push(mk(mer?'jetski':'fusee'));t+=gap*0.55;}
+    n=Math.round(n*1.6);for(let i=0;i<n;i++){q.push(mk(mer?Object.keys(FS)[1]:'fusee'));t+=gap*0.55;}
   }else{
     for(let i=0;i<n;i++){const ty=pick();q.push(mk(ty));t+=ty==='costaud'?gap*1.5:gap;}
   }
@@ -859,6 +868,12 @@ const FOE_INFO={
   scaph:{txt:'Très costaud, et son scaphandre est une petite armure.',best:['gloupi','lunette','rocaillou']},
   chevalier:{txt:'Armure très épaisse : casse-la d\'abord !',best:['rocaillou','gouttine','gloupi']},
   mouette:{txt:'Vole au-dessus de l\'eau : pas ralentie, pas repoussée.',best:['lunette','braisou','etoilette']},
+  braise:{txt:'Le Chipeur du Soleil : plus résistant que le Chipeur.',best:['braisou','zapic','lunette']},
+  comete:{txt:'Sur sa comète, il file à toute vitesse !',best:['feuillou','hypnou','zapic']},
+  magma:{txt:'Très costaud, sa carapace de lave est une petite armure.',best:['gloupi','lunette','rocaillou']},
+  forgeron:{txt:'Armure de fer brûlant très épaisse : casse-la d\'abord !',best:['rocaillou','zapic','gloupi']},
+  flamme:{txt:'Vole avec ses ailes de feu : pas ralentie, pas repoussée.',best:['lunette','braisou','etoilette']},
+  fumee:{txt:'Invisible dans la fumée : seule Étoilette la voit. Démasquée, elle devient un Chipeur de feu.',best:['etoilette']},
   brume:{txt:'Invisible dans la brume : seule Étoilette la voit. Démasquée, elle devient un Chipeur des mers.',best:['etoilette']},
   boss:{txt:'Énorme, enlève 5 cœurs s\'il arrive au château.',best:['lunette','braisou','givrou']}
 };
@@ -1515,9 +1530,9 @@ function seenBy(e){return !e.ghost||!!e.revealed;}
 function starSees(e){if(!e.ghost||e.revealed)return false;return G.towers.some(t=>GUARD[t.gid].sees&&Math.hypot(t.x-e.x,t.y-e.y)<=stats(t.gid).rg+e.r);}
 // Fantôme démasqué par Étoilette : il se transforme en vrai méchant.
 // Niveau ⭐ : toujours un simple Chipeur. Niveaux ⭐⭐ et ⭐⭐⭐ : surprise (Chipeur, Fusée, Costaud, Casqué ou Volant).
-const GHOST_INTO=['chipeur','fusee','costaud','casque','volant'],GHOST_INTO_MER=['pirate','jetski','scaph','chevalier','mouette'];
+const GHOST_INTO=['chipeur','fusee','costaud','casque','volant'],GHOST_INTO_MER=['pirate','jetski','scaph','chevalier','mouette'],GHOST_INTO_FEU=['braise','comete','magma','forgeron','flamme'];
 function unmask(e){
-  const gl=WORLDS[G.world-1].foes==='mer'?GHOST_INTO_MER:GHOST_INTO,into=P.diff===1?gl[0]:gl[Math.floor(Math.random()*gl.length)],f=FOES[into],k=e.max/FOES[e.type].hp,frac=e.hp/e.max;
+  const fz=WORLDS[G.world-1].foes,gl=fz==='mer'?GHOST_INTO_MER:fz==='feu'?GHOST_INTO_FEU:GHOST_INTO,into=P.diff===1?gl[0]:gl[Math.floor(Math.random()*gl.length)],f=FOES[into],k=e.max/FOES[e.type].hp,frac=e.hp/e.max;
   burst(e.x,e.y,'#E9E4FF',16);addText(e.x,e.y-34,`Démasqué : ${f.name} !`,'#C2367A',18);
   Object.assign(e,{type:into,art:f.art||into,name:f.name,em:f.em,col:f.col,max:f.hp*k,hp:f.hp*k*frac,spd:f.spd*(0.95+Math.random()*0.1),r:f.r,rew:Math.max(e.rew,Math.round(e.rew*f.rew/FOES[e.type].rew)),
     ghost:false,revealed:true,seen:true,fly:!!f.fly,armor:!armorOn()&&!!f.armor,ap:armorOn()?f.hp*k*(f.armorK||0):0,apMax:armorOn()?f.hp*k*(f.armorK||0):0});
@@ -1830,7 +1845,7 @@ function drawFoe0(e){
     if(e.poisonT>0){ctx.fillStyle='rgba(139,217,74,.35)';ctx.beginPath();ctx.ellipse(e.x,y+h*0.1,w*0.5,h*0.45,0,0,7);ctx.fill();ctx.fillStyle='#8BD94A';for(let j=0;j<3;j++){const ph=(G.anim*1.5+j/3+e.ph*0.1)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.arc(e.x+(j-1)*8,y-h*0.3-ph*20,3,0,7);ctx.fill();}ctx.globalAlpha=1;}
     if(e.stunT>0){ctx.font=`${e.r*0.75}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';for(let j=0;j<3;j++){const a=G.anim*3+j*2.09;ctx.fillText(j?'⭐':'💤',e.x+Math.cos(a)*e.r*0.9,y-h*0.62+Math.sin(a)*e.r*0.3);}}
     if(e.burnT>0){ctx.font=`${e.r*0.8}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔥',e.x+(Math.sin(G.anim*12)*4),y-h*0.45);}
-    if((e.type==='casque'||e.type==='chevalier')&&(armorOn()?e.ap<=0:!e.armor)){ctx.font=`${e.r*0.7}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💥',e.x,y-h*0.42);}
+    if((e.type==='casque'||e.type==='chevalier'||e.type==='forgeron')&&(armorOn()?e.ap<=0:!e.armor)){ctx.font=`${e.r*0.7}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💥',e.x,y-h*0.42);}
     ctx.globalAlpha=1;
     if(!e.ghost||e.seen)lifeBars(e,y-h*0.62-8);
     return;
