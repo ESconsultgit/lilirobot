@@ -214,6 +214,7 @@ textarea.code{width:100%;height:110px;font:13px/1.35 ui-monospace,monospace;bord
 .legbox{background:linear-gradient(135deg,#FFF4C9,#FFE08A);border:2px solid #E8B53A;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;margin:6px 0}.legbox b{font-size:18px}
 .bi.leg .gico{box-shadow:0 0 0 3px #FFD54A,0 0 12px #FFD54A}.legplus{display:block;font-size:11px}
 .stem{display:inline-flex;align-items:center;justify-content:center}.stbig.stem{font-size:38px}
+.ultb{display:flex;align-items:center;gap:8px}.ultbtn{padding:4px 10px;font-size:14px;box-shadow:none}.ultb span{font-weight:800;color:#E0213F}
 .lockdiff{background:#F6F1FC;border-radius:14px;padding:10px 14px;font-size:17px;display:flex;align-items:center;gap:6px}.lockdiff span{margin-left:auto}
 input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid #d9cce9;width:100%}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -340,7 +341,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 65</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 67</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -400,6 +401,7 @@ const CFG={
   CHECKPOINT:25,                     // perdu après cette vague : on reprend à cette vague (avant : vague 1)
   AUTO_DELAY:2.5,                    // secondes entre deux vagues en mode Auto
   BOSS_HEARTS:5,
+  COIN_LV:0.08,                       // Sousou : +8 % de pièces par amélioration (avant 35 %, il rapportait trop)
   BOSS_SOLO:0.3,                      // dernière vague : vie du grand boss seul (× BOSS_HP × Chipeur)
   PORTAL_HP:0.12                       // Portail des Rêves : vie de chacun des 5 boss (× BOSS_HP × Chipeur)
 };
@@ -466,7 +468,7 @@ function applyMorph(){const m=MORPH[curMorph()];GUARD.prismi=Object.assign({name
 function setMorph(m){
   if(!morphOk(m))return;
   if(G.state==='wave'){tip('livia-idee','Prismi ne peut se métamorphoser qu\'entre deux vagues !',4000);return;}
-  P.morph=m;save();applyMorph();
+  P.morph=m;save();applyMorph();buildTowers();
   const t=G.towers.find(t=>t.gid==='prismi');if(t){burst(t.x,t.y,MORPH[m].col,26);addText(t.x,t.y-60,'Métamorphose !',MORPH[m].col,24);}
   refreshHUD();showGuard('prismi',0,'up');
 }
@@ -499,6 +501,9 @@ const BIOME={
            givrou:{pw:1.3,txt:'il fait très froid : la glace est plus forte'},
            lunette:{rg:1.1,txt:'les nuits claires de l\'hiver'},
            braisou:{pw:0.85,txt:'la neige éteint un peu son feu'}},
+  eau:    {gouttine:{pw:1.3,rg:1.1,txt:'elle est chez elle dans la Cité des Ponts'},
+           givrou:{pw:1.15,txt:'il gèle l\'eau des canaux'},
+           braisou:{pw:0.8,txt:'l\'eau éteint son feu'}},
   futur:  {zapic:{pw:1.3,txt:'toute la cité marche à l\'électricité'},
            etoilette:{rg:1.2,txt:'les néons de la cité brillent comme des étoiles'},
            gouttine:{pw:0.85,txt:'l\'eau et les machines ne s\'aiment pas'}},
@@ -543,11 +548,25 @@ function legendGift(g){
     <div class="right"><button class="b-pink" onclick="closeModal()">Merci ${GUARD[g].name} !</button></div>`,'princesse-victoire',true);
 }
 function giftOf(gid){for(const k in BOSS_GIFT)if(BOSS_GIFT[k]===gid){const[w,v]=k.split('-');return{world:+w,wave:+v};}return null;}
-const FORMS=['','bébé','grand','super'];
+const FORMS=['','bébé','grand','super','ultime'];
+// Évolution ultime (4e forme) des 3 gardiens de départ : s'achète quand le gardien est en forme super et que le monde 6
+// est ouvert ; double les dégâts (pas la portée ni la vitesse).
+const ULT=['braisou','gouttine','feuillou'],ULT_PRICE=150e6,ULT_ART={braisou:1,gouttine:1,feuillou:1};
+function ultOpen(){return !!(P&&P.worlds[5]&&P.worlds[5].done);}
+function hasUlt(gid){return !!(P&&P.ult&&P.ult[gid]);}
+function buyUlt(gid){
+  if(!P||!ULT.includes(gid)||hasUlt(gid)||!ultOpen()||formOf(level(gid),gid)<3||P.money<ULT_PRICE)return;
+  P.money-=ULT_PRICE;P.ult=P.ult||{};P.ult[gid]=1;save();refreshHUD();pushScore(true);
+  const t=G.towers.find(t=>t.gid===gid);if(t){burst(t.x,t.y,GUARD[gid].col,50);addText(t.x,t.y-70,'ÉVOLUTION ULTIME !','#E0213F',28);}
+  openModal(`<h2>🌟 ${GUARD[gid].name} atteint sa forme ULTIME !</h2>
+    <div style="text-align:center;margin:10px">${gIcon(gid,130,4)}</div>
+    <p style="text-align:center"><b>Ses dégâts sont doublés !</b></p>
+    <div class="right"><button class="b-pink" onclick="closeModal();showGuard('${gid}')">Waouh !</button></div>`,'princesse-victoire',true);
+}
 // Gardiens qui ont déjà leurs images (img/g/<id>-<forme>.webp) ; les autres restent en ronds de couleur
 const ART={ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
 // chemin de l'image d'un gardien (Prismi : une image par forme de métamorphose)
-function gFile(gid,form){if(gid==='prismi'){const m=curMorph();return 'g/prismi-'+(PRISMI_ART[m]?m:'base');}return 'g/'+gid+'-'+(isLeg(gid)?1:form);}
+function gFile(gid,form){if(gid==='prismi'){const m=curMorph();return 'g/prismi-'+(PRISMI_ART[m]?m:'base');}return 'g/'+gid+'-'+(isLeg(gid)?1:form===4&&!ULT_ART[gid]?3:form);}
 function gImg(gid,form){return ART[gid]?img(gFile(gid,form)):null;}
 
 // ---------- Les méchants ----------
@@ -557,12 +576,21 @@ const FOES={
   costaud:{name:'Costaud',em:'🐻',col:'#7A5230',hp:75,spd:34, rew:7,r:28},
   casque: {name:'Casqué', em:'⛑️',col:'#5E6B7A',hp:35,spd:50, rew:5,r:22,armor:true,armorK:1.2},
   volant: {name:'Volant', em:'🦇',col:'#4A3A7A',hp:24,spd:72, rew:4,r:20,fly:true},
-  fantome:{name:'Fantôme',em:'👻',col:'#C9D3F0',hp:30,spd:58, rew:5,r:20,ghost:true}
+  fantome:{name:'Fantôme',em:'👻',col:'#C9D3F0',hp:30,spd:58, rew:5,r:20,ghost:true},
+  // Chipeurs des mers (monde 6) : évolutions des anciens, plus de vie et d'armure (old = Chipeur d'origine)
+  pirate: {name:'Chipeur Pirate',     em:'🏴‍☠️',col:'#3B6FB0',hp:30, spd:58, rew:4, r:21,art:'pirate',old:'chipeur'},
+  jetski: {name:'Fusée Jet-Ski',      em:'🚤',col:'#E8505B',hp:14, spd:125,rew:3, r:17,art:'jetski',old:'fusee'},
+  scaph:  {name:'Costaud Scaphandrier',em:'🤿',col:'#B9862E',hp:110,spd:32, rew:9, r:29,armor:true,armorK:0.6,art:'scaph',old:'costaud'},
+  chevalier:{name:'Chevalier des Mers',em:'🔱',col:'#2F8F9D',hp:50, spd:48, rew:7, r:23,armor:true,armorK:1.6,art:'chevalier',old:'casque'},
+  mouette:{name:'Mouette Masquée',    em:'🐦',col:'#9FB3C8',hp:34, spd:80, rew:5, r:20,fly:true,art:'mouette',old:'volant'},
+  brume:  {name:'Fantôme des Brumes', em:'🌫️',col:'#BFE6F0',hp:42, spd:60, rew:6, r:20,ghost:true,art:'brume',old:'fantome'}
 };
 // [monde, vague] d'apparition de chaque méchant, et son poids dans les vagues
+const INTRO_MER={pirate:4,jetski:2,scaph:1.5,chevalier:2,mouette:2,brume:1.5};
 const INTRO={chipeur:[1,1,4],fusee:[1,3,2],costaud:[1,6,1.5],casque:[2,2,2],volant:[2,5,2],fantome:[3,3,1.5]};
 
 // ---------- Les mondes ----------
+const CAPITAINE={name:'Capitaine des Chipeurs',em:'🦜',col:'#1E5A8C',art:'capitaine',armorK:0.6};
 const WORLDS=[
   {id:1,name:'La Prairie fleurie',em:'🌸',theme:'prairie',boss:{armorK:0.8,art:'boss-taupe',name:'La Grosse Taupe Grognon',em:'🦫',col:'#8B6B4A'},
    path:[[-40,165],[302,165],[302,705],[658,705],[658,240],[1012,240],[1012,692],[1302,692],[1302,452],[1390,452]]},
@@ -582,7 +610,14 @@ const WORLDS=[
   // sur une route très sinueuse ; il faut déplacer ses gardiens pendant la vague pour les suivre.
   {id:6,num:'✨',portal:true,short:'Portail',waves:1,name:'Le Portail des Rêves',em:'🌈',theme:'reve',cs:0.65,hpK:0.15,
    boss:{name:'Les 5 grands boss',art:'boss-dragon',em:'👑',col:'#B57EDC'},
-   portalAt:[172,116],path:[[172,116],[1480,116],[1480,320],[120,320],[120,530],[1480,530],[1480,760],[960,760]]}
+   portalAt:[172,116],path:[[172,116],[1480,116],[1480,320],[120,320],[120,530],[1480,530],[1480,760],[960,760]]},
+  // Monde 6 : la Cité des Ponts. 100 vagues, nouveaux Chipeurs des mers, eau sur la map : pas de gardien électrique
+  // sur les emplacements dans l'eau (water : rectangles d'eau). dFrom/dStep : difficulté (vie) de la vague 1 et
+  // sa montée par vague ; hpK : réglage final testé avec le joueur automatique.
+  {id:7,num:6,waves:100,name:'La Cité des Ponts',em:'🌉',theme:'eau',dFrom:140,dStep:0.6,hpK:1,bossK:1,foes:'mer',chef:CAPITAINE,
+   boss:{armorK:1,art:'boss-dragon-eau',name:'Le Dragon des Eaux',em:'🐲',col:'#2A8FBF'},
+   water:[[540,0,780,900],[1160,170,1500,290],[300,500,560,690],[960,480,1100,900]],
+   path:[[-40,140],[900,140],[900,420],[260,420],[260,740],[1150,740],[1150,360],[1390,360]]}
 ];
 // Sens dans lequel regarde chaque image de méchant (1 = vers la droite, -1 = vers la gauche)
 const FOE_FACE={'boss-taupe':-1,'boss-dragon':-1};
@@ -643,7 +678,9 @@ function genSpots(Ps,castle){
 const CASTLE={w:280,h:296,gx:0.272,gy:0.82};
 function castleRect(c){const k=c.s||1,w=CASTLE.w*k,h=CASTLE.h*k;return{x:c.x-w*CASTLE.gx,y:c.y-h*CASTLE.gy,w,h};}
 function inCastle(c,x,y,m){const r=castleRect(c);return x>r.x-m&&x<r.x+r.w+m&&y>r.y-m&&y<r.y+r.h+m;}
-WORLDS.forEach(w=>{w.paths=w.paths||[w.path];w.path=w.paths[0];const e=w.path[w.path.length-1];w.castle={x:e[0],y:e[1],s:w.cs||1};w.Ps=w.paths.map(buildPath);w.P=w.Ps[0];w.spots=genSpots(w.Ps,w.castle);});
+WORLDS.forEach(w=>{w.paths=w.paths||[w.path];w.path=w.paths[0];const e=w.path[w.path.length-1];w.castle={x:e[0],y:e[1],s:w.cs||1};w.Ps=w.paths.map(buildPath);w.P=w.Ps[0];w.spots=genSpots(w.Ps,w.castle);
+  // emplacements dans l'eau : pas de gardien électrique
+  if(w.water)w.spots.forEach(sp=>{sp.water=w.water.some(r=>sp.x>=r[0]&&sp.x<=r[2]&&sp.y>=r[1]&&sp.y<=r[3]);});});
 function distPaths(Ps,x,y){let m=1e9;for(const p of Ps)m=Math.min(m,distPath(p,x,y));return m;}
 
 // ---------- Joueurs et sauvegarde ----------
@@ -665,22 +702,22 @@ function level(gid){const u=up(gid);return u.pw+u.rg+u.sp+u.ca;}
 // Niveaux d'évolution de chaque gardien (forme 2 « grand », forme 3 « super ») : chacun évolue à son rythme
 const EVO={ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
 function evoOf(gid){return EVO[gid]||CFG.EVO;}
-function formOf(lv,gid){const e=evoOf(gid);return lv>=e[1]?3:lv>=e[0]?2:1;}
+function formOf(lv,gid){const e=evoOf(gid);return lv>=e[1]?(hasUlt(gid)?4:3):lv>=e[0]?2:1;}
 function stats(gid){
   const g=GUARD[gid],u=up(gid),lv=u.pw+u.rg+u.sp+u.ca,form=formOf(lv,gid),ev=form-1;
-  if(g.kind==='coin')return{lv,form,gold:g.gold*(1+0.35*lv)*(1+0.5*ev)};
+  if(g.kind==='coin')return{lv,form,gold:g.gold*(1+CFG.COIN_LV*lv)*(1+0.5*ev)};
   if(g.kind==='legend')return{lv:0,form:1,dmg:0,rg:0,rate:0,ca:0};
   const bi=biomeOf(gid)||{},LB=legBonus();
   return{lv,form,
-    dmg:g.dmg*Math.pow(CFG.PW,u.pw)*Math.pow(CFG.EVO_DMG,ev)*(bi.pw||1)*LB.pw,
-    rg:g.rg*(1+CFG.RG*u.rg)*Math.pow(CFG.EVO_RG,ev)*(bi.rg||1)*(WORLDS[G.world-1].rgK||1)*LB.rg,
-    rate:g.rate*Math.pow(CFG.SP,u.sp)*Math.pow(CFG.EVO_SP,ev),ca:u.ca+LB.ca};
+    dmg:g.dmg*Math.pow(CFG.PW,u.pw)*Math.pow(CFG.EVO_DMG,Math.min(ev,2))*(form===4?2:1)*(bi.pw||1)*LB.pw,
+    rg:g.rg*(1+CFG.RG*u.rg)*Math.pow(CFG.EVO_RG,Math.min(ev,2))*(bi.rg||1)*(WORLDS[G.world-1].rgK||1)*LB.rg,
+    rate:g.rate*Math.pow(CFG.SP,u.sp)*Math.pow(CFG.EVO_SP,Math.min(ev,2)),ca:u.ca+LB.ca};
 }
 function upCost(gid){return Math.round(CFG.COST_BASE*Math.pow(CFG.COST_GROWTH,level(gid)));}
 function wavesOf(n){return (WORLDS[n-1]&&WORLDS[n-1].waves)||CFG.WAVES;}
 function wNum(n){const w=WORLDS[n-1];return w&&w.num!==undefined?w.num:n;}
 function wLabel(n){const w=WORLDS[n-1];return w&&w.portal?w.short:'Monde '+wNum(n);}
-function dIndex(world,w){return w-1+CFG.WORLD_OFFSET*(world-1);}
+function dIndex(world,w){const wd=WORLDS[world-1];if(wd&&wd.dFrom!==undefined)return wd.dFrom+(w-1)*wd.dStep;return w-1+CFG.WORLD_OFFSET*(world-1);}
 function rewMul(world,w){return Math.pow(CFG.REW_GROWTH,dIndex(world,w));}
 
 // ---------- La partie en cours ----------
@@ -714,6 +751,7 @@ function buySlot(){const pr=slotPrice();if(P.money<pr||teamMax()>=SLOT_MAX[P.dif
 function buildTowers(){
   const pl=P.place[G.world];G.towers=[];
   for(const k in pl){const s=WORLDS[G.world-1].spots[k];if(!s||!P.owned.includes(pl[k]))continue;
+    if(s.water&&isElec(pl[k])){delete pl[k];continue;}
     // au-delà du nombre de gardiens permis par le niveau, les derniers rentrent au château
     if(isLeg(pl[k])?G.towers.some(t=>isLeg(t.gid)):regCount()>=teamMax()){delete pl[k];continue;}
     G.towers.push({gid:pl[k],spot:+k,x:s.x,y:s.y,cd:0.3,anim:Math.random()*6,kick:0});}
@@ -726,11 +764,13 @@ function saveRun(){P.runs[G.world]={wave:G.wave,hearts:G.hearts};save();}
 // ---------- Construction des vagues ----------
 function makeWave(world,w){
   const R=rng(world*1000+w),d=dIndex(world,w),hpM=CFG.HP_BASE*Math.pow(CFG.HP_GROWTH,d)*DIFF[P.diff].hp*(WORLDS[world-1].hpK||1),rw=rewMul(world,w);
-  const pool=Object.keys(INTRO).filter(k=>{const[iw,iv]=INTRO[k];return world>iw||(world===iw&&w>=iv);});
-  const pick=()=>{const tot=pool.reduce((a,k)=>a+INTRO[k][2],0);let x=R()*tot;for(const k of pool){x-=INTRO[k][2];if(x<=0)return k;}return pool[0];};
+  const mer=WORLDS[world-1].foes==='mer';
+  const pool=mer?Object.keys(INTRO_MER):Object.keys(INTRO).filter(k=>{const[iw,iv]=INTRO[k];return world>iw||(world===iw&&w>=iv);});
+  const wt=k=>mer?INTRO_MER[k]:INTRO[k][2];
+  const pick=()=>{const tot=pool.reduce((a,k)=>a+wt(k),0);let x=R()*tot;for(const k of pool){x-=wt(k);if(x<=0)return k;}return pool[0];};
   const q=[];let t=0;const gap=Math.max(0.35,0.95-w*0.011);
   const mk=(type,extra)=>{const f=FOES[type];return Object.assign({type,hp:f.hp*hpM,rew:Math.max(1,Math.round(f.rew*rw)),t},extra||{});};
-  let n=CFG.N_BASE+Math.floor(w*CFG.N_PER);
+  let n=CFG.N_BASE+Math.floor(Math.min(w,60)*CFG.N_PER);
   if(WORLDS[world-1].portal){ // les 5 premiers grands boss arrivent ensemble
     WORLDS.slice(0,5).forEach((wd,i)=>q.push({type:'boss',boss:wd.boss,final:true,hp:FOES.chipeur.hp*hpM*CFG.BOSS_HP*CFG.PORTAL_HP,rew:Math.round(40*rw*3),t:i*2.2}));
     return q;
@@ -740,13 +780,13 @@ function makeWave(world,w){
     return q;
   }
   if(w%10===0){
-    const fin=w===CFG.WAVES,wb=WORLDS[world-1].boss,b=fin?wb:MINIBOSS;
+    const fin=w===wavesOf(world),wb=WORLDS[world-1].boss,b=fin?wb:(WORLDS[world-1].chef||MINIBOSS);
     for(let i=0;i<Math.floor(n/2);i++){q.push(mk(pick()));t+=gap;}
     t+=1.2;
     q.push({type:'boss',boss:b,final:fin,hp:FOES.chipeur.hp*hpM*(fin?CFG.BOSS_HP:CFG.MINI_HP),rew:Math.round(40*rw*(fin?3:1)),t});
     t+=2;for(let i=0;i<Math.floor(n/2);i++){q.push(mk(pick()));t+=gap;}
   }else if(w%5===0&&w>=5){
-    n=Math.round(n*1.6);for(let i=0;i<n;i++){q.push(mk('fusee'));t+=gap*0.55;}
+    n=Math.round(n*1.6);for(let i=0;i<n;i++){q.push(mk(mer?'jetski':'fusee'));t+=gap*0.55;}
   }else{
     for(let i=0;i<n;i++){const ty=pick();q.push(mk(ty));t+=ty==='costaud'?gap*1.5:gap;}
   }
@@ -760,6 +800,12 @@ const FOE_INFO={
   casque:{txt:'Porte une armure : il faut la casser d\'abord.',best:['rocaillou','zapic','gouttine']},
   volant:{txt:'Vole au-dessus du chemin : pas ralenti, pas repoussé.',best:['zapic','lunette','braisou']},
   fantome:{txt:'Invisible : seule Étoilette le voit. Démasqué, il devient un vrai méchant (en ⭐⭐ et ⭐⭐⭐, surprise : peut-être un Costaud ou un Casqué !).',best:['etoilette']},
+  pirate:{txt:'Le Chipeur des mers : plus résistant que le Chipeur.',best:['braisou','gouttine','zapic']},
+  jetski:{txt:'Sur son jet-ski, il file encore plus vite que la Fusée !',best:['givrou','feuillou','hypnou']},
+  scaph:{txt:'Très costaud, et son scaphandre est une petite armure.',best:['gloupi','lunette','rocaillou']},
+  chevalier:{txt:'Armure très épaisse : casse-la d\'abord !',best:['rocaillou','gouttine','gloupi']},
+  mouette:{txt:'Vole au-dessus de l\'eau : pas ralentie, pas repoussée.',best:['lunette','braisou','etoilette']},
+  brume:{txt:'Invisible dans la brume : seule Étoilette la voit. Démasquée, elle devient un Chipeur des mers.',best:['etoilette']},
   boss:{txt:'Énorme, enlève 5 cœurs s\'il arrive au château.',best:['lunette','braisou','givrou']}
 };
 function waveSummary(world,w){
@@ -767,7 +813,7 @@ function waveSummary(world,w){
   for(const e of q){
     const key=e.type==='boss'?'boss-'+(e.final?e.boss.art:'c'):e.type;let gr=groups.find(x=>x.key===key);
     if(!gr){const f=e.type==='boss'?e.boss:FOES[e.type],k=(f&&f.armorK)||0;
-      gr={key,type:e.type,n:0,hp:e.hp,ap:armorOn()?e.hp*k:0,name:e.type==='boss'?e.boss.name:f.name,art:e.type==='boss'?(e.final?e.boss.art:'chef'):e.type,final:e.final,first:e.t};groups.push(gr);}
+      gr={key,type:e.type,n:0,hp:e.hp,ap:armorOn()?e.hp*k:0,name:e.type==='boss'?e.boss.name:f.name,art:e.type==='boss'?(e.final?e.boss.art:(e.boss.art||'chef')):(FOES[e.type].art||e.type),final:e.final,first:e.t};groups.push(gr);}
     gr.n++;
   }
   return groups.sort((a,b)=>(a.type==='boss')-(b.type==='boss')||a.first-b.first);
@@ -783,13 +829,13 @@ function renderNextStrip(){
 function showNextWave(){
   if(!P)return;
   const w=G.wave,gs=waveSummary(G.world,w),tot=gs.reduce((a,g)=>a+g.n,0);
-  const fly=gs.some(g=>g.type==='volant'),gh=gs.some(g=>g.type==='fantome'),ar=gs.some(g=>g.ap>0);
+  const fly=gs.some(g=>FOES[g.type]&&FOES[g.type].fly),gh=gs.some(g=>FOES[g.type]&&FOES[g.type].ghost),ar=gs.some(g=>g.ap>0);
   const rows=gs.map(g=>{const fi=FOE_INFO[g.type]||FOE_INFO.chipeur,boss=g.type==='boss';
     const stats=`❤️ ${fmt(g.hp)}${g.ap>0?` · 🛡️ ${fmt(g.ap)}`:''} · 💨 ${speedTxt(g.type)}`;
     const best=fi.best.map(b=>ART[b]?`<img src="img/g/${b}-1.webp" alt="${GUARD[b].name}" title="${GUARD[b].name}">`:GUARD[b].em).join('');
     return `<div class="wf${boss?' boss':''}"><img src="img/f/${g.art}.webp" alt=""><div><div class="nm">${g.name}${boss?` <small>${g.final?'grand boss':'mini-boss'}</small>`:''}</div>
       <div class="st">${stats}<span class="ftxt"><br>${fi.txt}</span></div><div class="best">Bons contre lui : ${best}</div></div><div class="ct">×${g.n}</div></div>`;}).join('');
-  const tags=[`${tot} méchant${tot>1?'s':''}`,w%10===0?(w===wavesOf(G.world)?'👑 grand boss':'😤 Chef des Chipeurs'):'',w%5===0&&w%10!==0?'💨 ruée de Fusées':'',fly?'🦇 volants':'',gh?'👻 fantômes : il faut Étoilette':'',ar?'🛡️ armures':''].filter(Boolean);
+  const tags=[`${tot} méchant${tot>1?'s':''}`,w%10===0?(w===wavesOf(G.world)?'👑 grand boss':'😤 '+(WORLDS[G.world-1].chef||MINIBOSS).name):'',w%5===0&&w%10!==0?'💨 ruée de Fusées':'',fly?'🦇 volants':'',gh?'👻 fantômes : il faut Étoilette':'',ar?'🛡️ armures':''].filter(Boolean);
   openSheet(`<div class="sh-head"><div class="sh-t"><h2>${ic('longue-vue')} Vague ${w} sur ${wavesOf(G.world)}</h2><div class="sh-sub">${WORLDS[G.world-1].em} ${WORLDS[G.world-1].name}</div></div><button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     <div class="wsum">${tags.map(t=>`<span>${t}</span>`).join('')}</div>
     <div class="wl">${rows}</div>
@@ -809,11 +855,11 @@ function spawn(s){
   if(s.type==='boss'){
     const b=s.boss;if(armorOn()&&b.armorK&&s.final)tipOnce('armorboss','lili-mission',`${b.name} a une armure ! Casse-la d'abord avec Rocaillou ou Zapic.`,7000);
     if(wd.portalAt){G.portalFx=1;burst(wd.portalAt[0],wd.portalAt[1],'#FFD6F5',40);addText(wd.portalAt[0]+170,wd.portalAt[1]+95,b.name+' sort du portail !','#B05AD8',22);}
-    G.enemies.push({type:'boss',appear:wd.portalAt?1:0,art:s.final?b.art:'chef',name:b.name,em:b.em,col:b.col,hp:s.hp,max:s.hp,spd:28,rew:s.rew,r:s.final?46:36,hearts:CFG.BOSS_HEARTS,boss:true,final:!!s.final,ap:armorOn()?s.hp*(b.armorK||0):0,apMax:armorOn()?s.hp*(b.armorK||0):0,dist:0,slowF:1,slowT:0,burn:0,burnT:0,ph:Math.random()*6});
+    G.enemies.push({type:'boss',appear:wd.portalAt?1:0,art:s.final?b.art:(b.art||'chef'),name:b.name,em:b.em,col:b.col,hp:s.hp,max:s.hp,spd:28,rew:s.rew,r:s.final?46:36,hearts:CFG.BOSS_HEARTS,boss:true,final:!!s.final,ap:armorOn()?s.hp*(b.armorK||0):0,apMax:armorOn()?s.hp*(b.armorK||0):0,dist:0,slowF:1,slowT:0,burn:0,burnT:0,ph:Math.random()*6});
     return;
   }
   const f=FOES[s.type];
-  G.enemies.push({type:s.type,art:s.type,name:f.name,em:f.em,col:f.col,hp:s.hp,max:s.hp,spd:f.spd*(0.95+Math.random()*0.1),rew:s.rew,r:f.r,hearts:1,
+  G.enemies.push({type:s.type,art:f.art||s.type,name:f.name,em:f.em,col:f.col,hp:s.hp,max:s.hp,spd:f.spd*(0.95+Math.random()*0.1),rew:s.rew,r:f.r,hearts:1,
     armor:!armorOn()&&!!f.armor,ap:armorOn()?s.hp*(f.armorK||0):0,apMax:armorOn()?s.hp*(f.armorK||0):0,fly:!!f.fly,ghost:!!f.ghost,dist:0,slowF:1,slowT:0,burn:0,burnT:0,ph:Math.random()*6});
   if(f.armor&&!armorOn())tipOnce('armor','lili-idee','Les Casqués ont un casque : tes gardiens leur font moitié moins mal. Rocaillou peut casser leur casque !');
   if(f.armor&&armorOn())tipOnce('armor2','lili-idee','Les Casqués ont une <b>armure</b> (la barre bleue) : il faut la casser avant qu\'ils perdent de la vie. Rocaillou, Zapic et Gouttine cassent bien les armures ; Braisou et Lunette enlèvent bien la vie. Regarde la fiche de chaque gardien !',9000);
@@ -839,8 +885,9 @@ function waveClear(){
   if(P.auto)G.autoT=CFG.AUTO_DELAY;
 }
 function worldWon(){
-  const n=G.world,first=!P.worlds[n].done;P.worlds[n].done=true;statD().best[n]=CFG.WAVES;P.worlds[n].cp=1;delete P.runs[n];
+  const n=G.world,first=!P.worlds[n].done;P.worlds[n].done=true;statD().best[n]=wavesOf(n);P.worlds[n].cp=1;delete P.runs[n];
   if(n<WORLDS.length)P.unlocked=Math.max(P.unlocked,n+1);
+  if(n===5)P.unlocked=Math.max(P.unlocked,7);
   if(first&&n===5&&!P.owned.includes('ourdor'))P.owned.push('ourdor');
   if(first&&WORLDS[n-1].portal&&!P.owned.includes('aiglor'))P.owned.push('aiglor');
   save();refreshHUD();pushScore(true);
@@ -856,11 +903,11 @@ function worldWon(){
 function defeat(){
   // Point de reprise : perdu jusqu'à la vague 25 → vague 1 ; après la vague 25 → vague 25 ;
   // à la dernière vague (le grand boss), on la recommence autant de fois qu'il faut
-  G.state='over';const w=G.wave,last=wavesOf(G.world),cp=w>=last?last:w>CFG.CHECKPOINT?CFG.CHECKPOINT:1;
+  G.state='over';const w=G.wave,last=wavesOf(G.world),cp=w>=last?last:w>CFG.CHECKPOINT?Math.floor((w-1)/CFG.CHECKPOINT)*CFG.CHECKPOINT:1;
   G.wave=cp;G.hearts=maxHearts();saveRun();
   openModal(`<h2>Oh non ! Les Chipeurs sont entrés…</h2>
     <p>Ils ont chipé le goûter de la princesse Lili ! Mais pas de panique : <b>tes gardiens gardent toutes leurs améliorations</b> et tes LiliDollars.</p>
-    <p>Améliore-les un peu, puis on recommence ${WORLDS[G.world-1].portal?'<b>le combat contre les 5 boss</b>':cp===last?'<b>le combat contre le grand boss</b> (vague '+cp+')':cp===1?'à la <b>vague 1</b>':'à la <b>vague '+cp+'</b> (tu avais dépassé la moitié du monde !)'}.</p>
+    <p>Améliore-les un peu, puis on recommence ${WORLDS[G.world-1].portal?'<b>le combat contre les 5 boss</b>':cp===last?'<b>le combat contre le grand boss</b> (vague '+cp+')':cp===1?'à la <b>vague 1</b>':'à la <b>vague '+cp+'</b> (le dernier point de reprise)'}.</p>
     <div class="right"><button onclick="showTeam()">🛡️ Équipe</button><button class="b-pink" onclick="closeModal();resetField();refreshHUD()">🔄 On recommence !</button></div>`,'princesse-inquiete');
 }
 
@@ -954,10 +1001,15 @@ function gCard(gid,onclick){
 // ---------- Placement et fenêtre d'un gardien ----------
 function bench(){const placed=G.towers.map(t=>t.gid);return P.owned.filter(g=>!placed.includes(g));}
 function towerAtSpot(i){return G.towers.find(t=>t.spot===i);}
+function isElec(gid){return GUARD[gid]&&GUARD[gid].kind==='chain';}
+function waterBlock(gid,spot){const sp=WORLDS[G.world-1].spots[spot];return !!(sp&&sp.water&&isElec(gid));}
+function waterTip(gid){tip('lili-explique',`⚡💧 L'électricité et l'eau, danger ! <b>${GUARD[gid].name}</b> ne peut pas aller sur un emplacement dans l'eau (goutte bleue).`,5000);}
 function placeGuard(gid,spot){
   if(!P||!P.owned.includes(gid)||!WORLDS[G.world-1].spots[spot])return;
   const pl=P.place[G.world];let from=null;for(const k in pl)if(pl[k]===gid)from=k;
   const occ=pl[spot];if(occ===gid){closeModal();return;}
+  if(waterBlock(gid,spot)){closeModal();waterTip(gid);return;}
+  if(from!==null&&occ&&waterBlock(occ,+from)){closeModal();waterTip(occ);return;}
   if(isLeg(gid)&&from===null){const lp=legPlaced();if(lp&&lp!==occ){closeModal();tip('lili-explique',`Un seul gardien légendaire à la fois sur la map : rentre d'abord ${GUARD[lp].name} au château.`,5000);return;}}
   else if(from===null&&(!occ||isLeg(occ))&&regCount()>=teamMax()){closeModal();teamFull();return;}
   if(from!==null){delete pl[from];if(occ)pl[from]=occ;}
@@ -967,7 +1019,7 @@ function placeGuard(gid,spot){
 function chooseForSpot(i){
   const b=bench();
   if(!b.length){tip('lili-explique','Tous tes gardiens sont déjà placés. Touche un gardien pour l\'améliorer ou le déplacer.',4500);return;}
-  let bb=b;if(regCount()>=teamMax()){bb=legPlaced()?[]:b.filter(isLeg);if(!bb.length){teamFull();return;}}
+  let bb=WORLDS[G.world-1].spots[i].water?b.filter(g=>!isElec(g)):b;if(!bb.length){waterTip(b[0]);return;}if(regCount()>=teamMax()){bb=legPlaced()?[]:bb.filter(isLeg);if(!bb.length){teamFull();return;}}
   const b2=bb;if(b2.length===1){placeGuard(b2[0],i);return;}
   openModal(`<h2>Quel gardien places-tu ici ?</h2><div class="cards">${b2.map(g=>`<div class="card" onclick="placeGuard('${g}',${i})">${gIcon(g,56)}<b>${GUARD[g].name}</b><small>niveau ${level(g)}</small></div>`).join('')}</div>
     <div class="right"><button onclick="closeModal()">Annuler</button></div>`);
@@ -1001,7 +1053,8 @@ function showGuard(gid,fromTeam,tab){
   // en-tête : image, nom, forme, niveau, rôle ; puis progression vers l'évolution suivante
   const av=ART[gid]?`<img class="sh-av hasbig" src="img/${gFile(gid,s.form)}.webp" alt="">`:gIcon(gid,48);
   const evo=gid==='prismi'?morphRow():s.form<3?(()=>{const a=s.form===1?0:ev[0],b=ev[s.form-1];return `<div class="evobar"><div class="evotrack"><i style="width:${Math.min(100,(s.lv-a)/(b-a)*100)}%"></i></div><span>Évolution au <b>niv. ${b}</b></span></div>`;})()
-    :`<div class="evobar"><div class="evotrack"><i style="width:100%"></i></div><span><b>Forme finale</b> 🌟</span></div>`;
+    :s.form===3&&ULT.includes(gid)&&ultOpen()?`<div class="evobar ultb"><button class="b-pink ultbtn" ${P.money>=ULT_PRICE?'':'disabled'} onclick="buyUlt('${gid}')">🌟 Évolution ULTIME · ${fmt(ULT_PRICE)} L$</button><span>dégâts ×2</span></div>`
+    :`<div class="evobar"><div class="evotrack"><i style="width:100%"></i></div><span><b>Forme ${s.form===4?'ULTIME':'finale'}</b> 🌟</span></div>`;
   const rk=WORLDS[G.world-1].rgK,rkChip=rk&&g.kind!=='coin'?`<div><span class="chip down">${WORLDS[G.world-1].em} <b>portée ÷ ${Math.round(1/rk)}</b>&nbsp;: tout est très serré dans ce monde</span></div>`:'';
   const bi=biomeOf(gid),biome=rkChip+(bi?(()=>{const pc=v=>(v>1?'+':'−')+Math.round(Math.abs(v-1)*100)+' %',p=[];if(bi.pw)p.push(pc(bi.pw)+' puissance');if(bi.rg)p.push(pc(bi.rg)+' portée');
     return `<div><span class="chip ${(bi.pw||1)*(bi.rg||1)>=1?'up':'down'}">${WORLDS[G.world-1].em} <b>${p.join(', ')}</b>&nbsp;: ${bi.txt}</span></div>`;})():'');
@@ -1018,7 +1071,8 @@ function showGuard(gid,fromTeam,tab){
     upPane=`<div class="ups">${psy?card('pw','💤','Sommeil',fr(st0.toFixed(1))+' s',fr(Math.min(PSY_MAX,st1).toFixed(1))+' s',st0>=PSY_MAX):card('pw','💪','Puissance',fmt(s.dmg),fmt(s.dmg*CFG.PW))}${card('rg','🎯','Portée',fmt(s.rg),fmt(rgN))}${psy?'':card('sp','⏱️','Vitesse',fr(s.rate.toFixed(1))+'/s',fr((s.rate*CFG.SP).toFixed(1))+'/s')}${arm&&!psy?card('ca','🔨','Anti-armure','+'+Math.round(CFG.CA*u.ca*100)+' %','+'+Math.round(CFG.CA*(u.ca+1)*100)+' %'):''}</div>`+
       (arm&&g.kind!=='wind'?`<div class="lab2">CIBLE</div><div class="seg">${Object.keys(TARGETS).map(m=>`<button class="${targetOf(gid)===m?'on':''}" onclick="setTarget('${gid}','${m}',${ft})">${TARGETS[m]}</button>`).join('')}</div>`:'');
     const dps=s.dmg*s.rate*(g.kind==='chain'?1+0.8+0.64:1),cl=v=>v>=1.2?'g':v>=0.9?'m':'r';
-    const evs=gid==='prismi'?'':ART[gid]?`<div class="evos">${[1,2,3].map(f=>`<div class="evo${f===s.form?' on':''}"><img src="img/g/${gid}-${f}.webp" alt=""><b>${FORMS[f]}</b><small>${f===1?'départ':'niv. '+ev[f-2]}</small></div>`).join('<span class="arr">➜</span>')}</div>`:'';
+    const fl=ULT.includes(gid)&&ultOpen()?[1,2,3,4]:[1,2,3];
+    const evs=gid==='prismi'?'':ART[gid]?`<div class="evos">${fl.map(f=>`<div class="evo${f===s.form?' on':''}"><img src="img/${gFile(gid,f)}.webp" alt=""><b>${FORMS[f]}</b><small>${f===1?'départ':f===4?fmt(ULT_PRICE)+' L$':'niv. '+ev[f-2]}</small></div>`).join('<span class="arr">➜</span>')}</div>`:'';
     const am=sp.arm*(1+CFG.CA*u.ca);
     infoPane=evs+(g.kind==='psy'?`<div class="tiles"><div class="tile"><b>${fr(psyStun(gid).toFixed(1))} s</b><small>sommeil</small></div><div class="tile"><b>1</b><small>sort à la fois</small></div><div class="tile"><b>×2</b><small>dégâts voisins</small></div>`:`<div class="tiles"><div class="tile"><b>${fmt(s.dmg)}</b><small>dégâts / tir</small></div><div class="tile"><b>${fr(s.rate.toFixed(1))}</b><small>tirs / s</small></div><div class="tile"><b>${fmt(dps)}</b><small>dégâts / s</small></div>`)+`<div class="tile"><b>${fmt(s.rg)}</b><small>portée</small></div></div>
       <div class="fxline">✨ ${effet(gid,s)}</div>`+
@@ -1122,16 +1176,17 @@ function initStats(){
   if(!P.uid)P.uid=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,20);
   if(!P.st){ // parties d'avant le classement : on reprend leur progression dans le niveau actuel
     const b=statD().best;
-    WORLDS.forEach(w=>{const n=w.id,r=P.runs[n],st=P.worlds[n];let v=st&&st.done?CFG.WAVES:0;
+    WORLDS.forEach(w=>{const n=w.id,r=P.runs[n],st=P.worlds[n];let v=st&&st.done?wavesOf(n):0;
       if(r)v=Math.max(v,r.wave-1);if(st&&st.cp>1)v=Math.max(v,st.cp-1);if(v>0)b[n]=v;});
   }
   save();
 }
-function progOf(sd){let p=0;for(const n in sd.best){const v=sd.best[n];if(v>0)p=Math.max(p,n*100+v);}return p;}
+function progOf(sd){let p=0;for(const n in sd.best){const v=sd.best[n];if(v>0)p=Math.max(p,n*1000+v);}return p;}
 // progression : le monde le plus loin et la vague atteinte (vagues réussies + 1), ex. « Monde 5 · vague 28/50 »
-function progTxt(p){const n=Math.max(1,Math.floor(p/100)),v=p%100,w=WORLDS[n-1],em=w?w.em+' ':'';
-  if(w&&w.portal)return v>=CFG.WAVES?`${em}${w.short} réussi ✅`:`${em}${w.short}`;
-  return v>=CFG.WAVES?`${em}${wLabel(n)} · 50/50 ✅`:`${em}${wLabel(n)} · vague ${v+1}/${CFG.WAVES}`;}
+function progTxt(p){if(p<1000)p=Math.floor(p/100)*1000+p%100; // ancien format (monde × 100)
+  const n=Math.max(1,Math.floor(p/1000)),v=p%1000,w=WORLDS[n-1],em=w?w.em+' ':'',L=wavesOf(n);
+  if(w&&w.portal)return v>=L?`${em}${w.short} réussi ✅`:`${em}${w.short}`;
+  return v>=L?`${em}${wLabel(n)} · ${L}/${L} ✅`:`${em}${wLabel(n)} · vague ${v+1}/${L}`;}
 let pushT=0;
 function pushScore(now){
   if(!P||!P.uid||P.dev||/[?&#]dev/.test(location.href)||location.protocol==='file:')return;
@@ -1176,10 +1231,10 @@ function showRank(d,by){
 function showPlayerCard(i){
   const r=(RK.rows||[])[i];if(!r)return;
   let best=r.best||{};
-  if(!Object.keys(best).length&&r.prog){const n=Math.floor(r.prog/100);best={};for(let k=1;k<n;k++)best[k]=CFG.WAVES;best[n]=r.prog%100;} // fiche envoyée par une ancienne version
+  if(!Object.keys(best).length&&r.prog){const pp=r.prog<1000?Math.floor(r.prog/100)*1000+r.prog%100:r.prog,n=Math.floor(pp/1000);best={};for(let k=1;k<n;k++)best[k]=wavesOf(k);best[n]=pp%1000;} // fiche envoyée par une ancienne version
   const team=(r.team||[]).filter(t=>GUARD[t.g]).sort((a,b)=>b.l-a.l);
-  const worlds=WORLDS.map(w=>{const v=best[w.id]||0,done=v>=CFG.WAVES;
-    return `<div class="pw${done?' done':''}${v?'':' none'}" style="--c:${WORLD_COL[w.id]}"><span>${w.em}</span><b>${wLabel(w.id)}</b><small>${done?(w.portal?'réussi ✅':'50/50 ✅'):v?'vague '+(v+1)+'/50':'pas encore'}</small></div>`;}).join('');
+  const worlds=WORLDS.map(w=>{const v=best[w.id]||0,L=wavesOf(w.id),done=v>=L;
+    return `<div class="pw${done?' done':''}${v?'':' none'}" style="--c:${WORLD_COL[w.id]}"><span>${w.em}</span><b>${wLabel(w.id)}</b><small>${done?(w.portal?'réussi ✅':L+'/'+L+' ✅'):v?'vague '+(v+1)+'/'+L:'pas encore'}</small></div>`;}).join('');
   const gimg=t=>{if(!ART[t.g])return `<span class="pgem" style="background:${GUARD[t.g].col}">${GUARD[t.g].em}</span>`;
     const f=t.g==='prismi'?'g/prismi-'+(t.m||'base'):'g/'+t.g+'-'+t.f;return `<img src="img/${f}.webp" alt="">`;};
   const nm=t=>t.g==='prismi'&&t.m&&MORPH[t.m]?MORPH[t.m].name:GUARD[t.g].name;
@@ -1203,9 +1258,9 @@ async function unpackSave(code){code=String(code||'').trim();const h=code.indexO
   else if(kind==='GL0.')txt=new TextDecoder().decode(data);else throw new Error('code');
   const o=JSON.parse(txt);if(!o||!o.save||!o.save.worlds||!o.save.owned)throw new Error('code');return o;}
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
-function farTxt(sv){let w=1,v=0;WORLDS.forEach(x=>{const st=sv.worlds[x.id];if(st&&st.done){w=x.id;v=CFG.WAVES;}});
-  const r=sv.runs||{};for(const k in r){if(+k>w||(+k===w&&v<CFG.WAVES)){w=+k;v=r[k].wave;}}
-  return v>=CFG.WAVES?`${wLabel(w)} réussi`:`${wLabel(w)} · vague ${Math.max(1,v)}`;}
+function farTxt(sv){let w=1,v=0;WORLDS.forEach(x=>{const st=sv.worlds[x.id];if(st&&st.done){w=x.id;v=wavesOf(x.id);}});
+  const r=sv.runs||{};for(const k in r){if(+k>w||(+k===w&&v<wavesOf(w))){w=+k;v=r[k].wave;}}
+  return v>=wavesOf(w)?`${wLabel(w)} réussi`:`${wLabel(w)} · vague ${Math.max(1,v)}`;}
 async function openExport(){
   if(!P)return;save();
   const code=await packSave({v:1,prof:{name:P.name,av:avId(P.av)},save:P}),url=location.origin+location.pathname+'#import='+code;
@@ -1306,7 +1361,7 @@ function selectProfile(id){
   for(const g in s.up||{})for(const k in CFG.MAX){if(s.up[g][k]>CFG.MAX[k])s.up[g][k]=CFG.MAX[k];}
   PID=id;P=s;LS.set('gardiens-last',id);
   WORLDS.forEach(w=>{P.worlds[w.id]=P.worlds[w.id]||{cp:1,done:false};P.place[w.id]=P.place[w.id]||{};});
-  WORLDS.forEach(w=>{if(P.worlds[w.id].done&&w.id<WORLDS.length)P.unlocked=Math.max(P.unlocked,w.id+1);});
+  WORLDS.forEach(w=>{if(P.worlds[w.id].done&&w.id<WORLDS.length)P.unlocked=Math.max(P.unlocked,w.id+1);});if(P.worlds[5].done)P.unlocked=Math.max(P.unlocked,7);
   initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});applyMorph();pushScore(true);
   if(P.sealBroken===1){P.sealBroken=2;save();openModal(`<h2>🔒 Partie modifiée</h2><p>Cette partie a été modifiée en dehors du jeu. Tu peux continuer à jouer, mais elle <b>ne compte plus pour le classement</b>.</p>
     <div class="right"><button class="b-pink" onclick="reselect()">OK</button></div>`,'princesse-inquiete',true);return;}
@@ -1321,7 +1376,7 @@ function chooseStarter(){
 }
 function pickStarter(gid){P.starter=gid;P.owned=[gid];save();closeModal();enterWorld(1);}
 const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1};
-const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0'};
+const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9'};
 function showWorlds(){
   // le Portail des Rêves n'apparaît qu'une fois le monde 5 réussi
   const cards=WORLDS.filter(w=>!w.portal||w.id<=P.unlocked).map(w=>{
@@ -1395,11 +1450,11 @@ function seenBy(e){return !e.ghost||!!e.revealed;}
 function starSees(e){if(!e.ghost||e.revealed)return false;return G.towers.some(t=>GUARD[t.gid].sees&&Math.hypot(t.x-e.x,t.y-e.y)<=stats(t.gid).rg+e.r);}
 // Fantôme démasqué par Étoilette : il se transforme en vrai méchant.
 // Niveau ⭐ : toujours un simple Chipeur. Niveaux ⭐⭐ et ⭐⭐⭐ : surprise (Chipeur, Fusée, Costaud, Casqué ou Volant).
-const GHOST_INTO=['chipeur','fusee','costaud','casque','volant'];
+const GHOST_INTO=['chipeur','fusee','costaud','casque','volant'],GHOST_INTO_MER=['pirate','jetski','scaph','chevalier','mouette'];
 function unmask(e){
-  const into=P.diff===1?'chipeur':GHOST_INTO[Math.floor(Math.random()*GHOST_INTO.length)],f=FOES[into],k=e.max/FOES.fantome.hp,frac=e.hp/e.max;
+  const gl=WORLDS[G.world-1].foes==='mer'?GHOST_INTO_MER:GHOST_INTO,into=P.diff===1?gl[0]:gl[Math.floor(Math.random()*gl.length)],f=FOES[into],k=e.max/FOES[e.type].hp,frac=e.hp/e.max;
   burst(e.x,e.y,'#E9E4FF',16);addText(e.x,e.y-34,`Démasqué : ${f.name} !`,'#C2367A',18);
-  Object.assign(e,{type:into,art:into,name:f.name,em:f.em,col:f.col,max:f.hp*k,hp:f.hp*k*frac,spd:f.spd*(0.95+Math.random()*0.1),r:f.r,rew:Math.max(e.rew,Math.round(e.rew*f.rew/FOES.fantome.rew)),
+  Object.assign(e,{type:into,art:f.art||into,name:f.name,em:f.em,col:f.col,max:f.hp*k,hp:f.hp*k*frac,spd:f.spd*(0.95+Math.random()*0.1),r:f.r,rew:Math.max(e.rew,Math.round(e.rew*f.rew/FOES[e.type].rew)),
     ghost:false,revealed:true,seen:true,fly:!!f.fly,armor:!armorOn()&&!!f.armor,ap:armorOn()?f.hp*k*(f.armorK||0):0,apMax:armorOn()?f.hp*k*(f.armorK||0):0});
 }
 // Poison de Gloupi : dégâts par seconde pendant 4 s, s'ajoute jusqu'à 3 fois, passe sous l'armure
@@ -1577,6 +1632,7 @@ const THEMES={
   volcan: {bg1:'#7A5544',bg2:'#5B3D31',road:'#A88468',edge:'#4A3328'},
   marais: {bg1:'#6FA46B',bg2:'#4E7F57',road:'#B9A57A',edge:'#6E6040'},
   futur:  {bg1:'#2E3468',bg2:'#1B1F44',road:'#9FE8F2',edge:'#3D7FB0'},
+  eau:    {bg1:'#9AD07E',bg2:'#7DBB66',road:'#E8D3A2',edge:'#9C7A4C'},
   reve:   {bg1:'#7B4FC8',bg2:'#E26BB5',road:'#FFE9A8',edge:'#FF9AD5'}
 };
 function buildBg(){
@@ -1590,9 +1646,12 @@ function buildBg(){
   const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,th.bg1);gr.addColorStop(1,th.bg2);x.fillStyle=gr;x.fillRect(0,0,W,H);
   const R=rng(wd.id*77);
   const free=(px,py,m)=>distPaths(wd.Ps,px,py)>m&&wd.spots.every(s=>Math.hypot(s.x-px,s.y-py)>46)&&!inCastle(wd.castle,px,py,10);
+  // eau (dessinée par le code en attendant le fond Gemini)
+  if(wd.water){x.fillStyle='#2F7FC0';for(const r of wd.water){x.beginPath();x.roundRect(r[0],r[1],r[2]-r[0],r[3]-r[1],30);x.fill();}
+    x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;for(const r of wd.water)for(let yy=r[1]+20;yy<r[3];yy+=40){x.beginPath();x.moveTo(r[0]+20,yy);x.quadraticCurveTo((r[0]+r[2])/2,yy-8,r[2]-20,yy);x.stroke();}}
   // décor
   for(let i=0;i<900;i++){
-    const px=R()*W,py=R()*H;if(!free(px,py,46))continue;const k=R();
+    const px=R()*W,py=R()*H;if(!free(px,py,46))continue;if(wd.water&&wd.water.some(r=>px>=r[0]&&px<=r[2]&&py>=r[1]&&py<=r[3]))continue;const k=R();
     if(wd.theme==='prairie'){
       if(k<0.06){tree(x,px,py,'#3E8E3A','#2C6B2A');}
       else if(k<0.16){x.fillStyle='#6FB04A';x.beginPath();x.arc(px,py,14,0,7);x.arc(px+12,py+4,11,0,7);x.fill();}
@@ -1601,6 +1660,9 @@ function buildBg(){
       if(k<0.1)pine(x,px,py);
       else if(k<0.2){x.fillStyle='#FFFFFF';x.beginPath();x.ellipse(px,py,22,10,0,0,7);x.fill();}
       else{x.fillStyle='rgba(160,190,220,.45)';x.beginPath();x.arc(px,py,3,0,7);x.fill();}
+    }else if(wd.theme==='eau'){
+      if(k<0.05){x.fillStyle='#4E8A3E';x.beginPath();x.arc(px,py,14,0,7);x.fill();}
+      else{x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(px,py,6,2,0,0,7);x.fill();}
     }else if(wd.theme==='reve'){
       x.fillStyle=['#FFD6F5','#B5F2FF','#FFF3A8','#C9B6FF','#A8FFD0'][Math.floor(R()*5)];x.globalAlpha=0.55;x.beginPath();x.arc(px,py,k<0.1?22:5,0,7);x.fill();x.globalAlpha=1;
     }else if(wd.theme==='futur'){
@@ -1662,7 +1724,7 @@ function drawGuard(t,sel){
   ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(t.x,t.y+r*0.8,r*0.9,r*0.3,0,0,7);ctx.fill();
   const im=gImg(t.gid,s.form);
   if(im&&im.complete&&im.naturalWidth){
-    const hh=isLeg(t.gid)?116:[0,74,90,106][s.form],ww=hh*im.naturalWidth/im.naturalHeight,base=t.y+r*0.8;
+    const hh=isLeg(t.gid)?116:[0,74,90,106,120][s.form],ww=hh*im.naturalWidth/im.naturalHeight,base=t.y+r*0.8;
     const gr=ctx.createRadialGradient(t.x,base-hh*0.45,hh*0.1,t.x,base-hh*0.45,hh*0.62);
     // gardien boosté par Hypnou (×2) : halo rouge qui pulse
     const boost=t.psy>1&&g.kind!=='coin',pu=boost?0.75+0.25*Math.sin(G.anim*6):1;
@@ -1701,7 +1763,7 @@ function drawFoe0(e){
     if(e.poisonT>0){ctx.fillStyle='rgba(139,217,74,.35)';ctx.beginPath();ctx.ellipse(e.x,y+h*0.1,w*0.5,h*0.45,0,0,7);ctx.fill();ctx.fillStyle='#8BD94A';for(let j=0;j<3;j++){const ph=(G.anim*1.5+j/3+e.ph*0.1)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.arc(e.x+(j-1)*8,y-h*0.3-ph*20,3,0,7);ctx.fill();}ctx.globalAlpha=1;}
     if(e.stunT>0){ctx.font=`${e.r*0.75}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';for(let j=0;j<3;j++){const a=G.anim*3+j*2.09;ctx.fillText(j?'⭐':'💤',e.x+Math.cos(a)*e.r*0.9,y-h*0.62+Math.sin(a)*e.r*0.3);}}
     if(e.burnT>0){ctx.font=`${e.r*0.8}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔥',e.x+(Math.sin(G.anim*12)*4),y-h*0.45);}
-    if(e.type==='casque'&&(armorOn()?e.ap<=0:!e.armor)){ctx.font=`${e.r*0.7}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💥',e.x,y-h*0.42);}
+    if((e.type==='casque'||e.type==='chevalier')&&(armorOn()?e.ap<=0:!e.armor)){ctx.font=`${e.r*0.7}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💥',e.x,y-h*0.42);}
     ctx.globalAlpha=1;
     if(!e.ghost||e.seen)lifeBars(e,y-h*0.62-8);
     return;
@@ -1754,6 +1816,8 @@ function draw(){
     const pulse=((DR&&DR.active)||!G.towers.length)?Math.sin(G.anim*4)*4:0;
     // sur la neige, les cercles blancs ne se voient pas : cercles sombres
     const dark=wd.theme==='neige';
+    if(s.water){ctx.fillStyle='rgba(30,110,200,.45)';ctx.strokeStyle='rgba(220,245,255,.95)';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(s.x,s.y,30+pulse,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💧',s.x,s.y);return;}
     ctx.fillStyle=dark?'rgba(20,24,40,.55)':'rgba(255,255,255,.28)';ctx.strokeStyle=dark?'rgba(20,24,40,.95)':'rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.setLineDash(dark?[]:[8,6]);
     ctx.beginPath();ctx.arc(s.x,s.y,30+pulse,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
     ctx.font='800 30px "Baloo 2",sans-serif';ctx.fillStyle='rgba(255,255,255,.95)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',s.x,s.y+2);});
@@ -1913,7 +1977,7 @@ function pick(o,k,v,el){const t=o==='NP'?NP:EP;t[k]=v;[...el.parentNode.children
 function reselect(){selectProfile(PID);}
 function editMe(){editProfile(PID,'menu');}
 // seules les fonctions des boutons sont visibles de l'extérieur
-Object.assign(window,{pickStarter,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
+Object.assign(window,{pickStarter,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
 // pour les tests en local uniquement (fichier ouvert depuis l'ordinateur)
 if(location.protocol==='file:')window.__T=()=>({P,G,GUARD,WORLDS,SPEC,DIFF,CFG,PID});
 if(location.protocol==='file:')window.__E=src=>eval(src);
