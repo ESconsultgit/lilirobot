@@ -353,7 +353,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 77</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 78</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -571,8 +571,8 @@ function legendGift(g){
     <p>Il <b>ne prend pas de place</b> : tu peux le poser sur la map même quand toutes tes places sont occupées (un seul légendaire à la fois).</p>
     <div class="right"><button class="b-pink" onclick="closeModal()">Merci ${GUARD[g].name} !</button></div>`,'princesse-victoire',true);
 }
-// Copi : imite un autre gardien (P.copyOf) avec 80 % de sa puissance. Gagné en réussissant le monde 7 (id 8).
-const COPI_K=0.8,COPI_WORLD=8;
+// Copi : imite un autre gardien (P.copyOf) avec 80 % de sa puissance. Gagné en réussissant le monde 6 (id 7).
+const COPI_K=0.8,COPI_WORLD=7;
 function copiTarget(){const t=P&&P.copyOf;return t&&t!=='copi'&&GUARD[t]&&P.owned.includes(t)&&!isLeg(t)?t:null;}
 function applyCopy(){const t=copiTarget(),b=t?GUARD[t]:null;
   GUARD.copi=Object.assign({},b||{kind:'copy',dmg:0,rg:0,rate:0},{name:t?'Copi ('+b.name+')':'Copi',em:'☁️',col:b?b.col:'#E8E4F5',elem:'Imitation',pow:'Il imite un autre gardien : il prend ses pouvoirs, à 80 % de sa puissance.'+(t?' Il imite '+b.name+'.':' Touche-le pour choisir qui il imite.')});
@@ -997,7 +997,7 @@ function benchTap(gid){
       <div class="right"><button onclick="closeModal()">Plus tard</button><button class="b-pink" ${ok?'':'disabled'} onclick="buyGuard('${gid}')">Acheter</button></div>`,null,false,true);
     return;
   }
-  if(gid==='copi'){tip('lili-mission','<b>Copi</b> imite les autres gardiens ! Réussis le monde 7 pour le gagner.',6000);return;}
+  if(gid==='copi'){tip('lili-mission','<b>Copi</b> imite les autres gardiens ! Réussis le monde 6 (la Cité des Ponts) pour le gagner.',6000);return;}
   if(isLeg(gid)){tip('lili-mission',`<b>${g.name}</b> est un gardien légendaire ! ${legHow(gid)}`,6000);return;}
   const gf=giftOf(gid);
   if(gf)tip('lili-idee',`${g.name} est prisonnier du Chef des Chipeurs ! Bats-le à la vague ${gf.wave} du monde ${gf.world} pour le libérer.`,5500);
@@ -1013,7 +1013,7 @@ function renderBench(){
     const own=P.owned.includes(gid);let cls='bi',tag;
     if(own){cls+=placed.includes(gid)?' placed own':' own';if(isBanned(gid))cls+=' ban';tag=isLeg(gid)?'👑':'★'.repeat(formOf(level(gid),gid))+' '+level(gid);if(isLeg(gid))cls+=' leg';}
     else if(isLeg(gid)){cls+=' lock leg';tag=legTag(gid);}
-    else if(gid==='copi'){cls+=' lock';tag='🔒 monde 7';}
+    else if(gid==='copi'){cls+=' lock';tag='🔒 monde 6';}
     else if(SHOP[gid]){cls+=' shop'+(P.money>=SHOP[gid]?' afford':'');tag=fmt(SHOP[gid])+' L$';}
     else{const gf=giftOf(gid);cls+=' lock';tag='🔒 '+gf.world+'-'+gf.wave;}
     const bi=biomeOf(gid),bb=bi?((bi.pw||1)*(bi.rg||1)>=1?'<i class="bb up" title="Bonus de la map">▲</i>':'<i class="bb down" title="Malus de la map">▼</i>'):'';
@@ -1427,7 +1427,7 @@ function selectProfile(id){
   PID=id;P=s;LS.set('gardiens-last',id);
   WORLDS.forEach(w=>{P.worlds[w.id]=P.worlds[w.id]||{cp:1,done:false};P.place[w.id]=P.place[w.id]||{};});
   WORLDS.forEach(w=>{if(P.worlds[w.id].done&&w.id<WORLDS.length)P.unlocked=Math.max(P.unlocked,w.id+1);});if(P.worlds[5].done)P.unlocked=Math.max(P.unlocked,7);
-  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});applyMorph();pushScore(true);
+  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');applyMorph();pushScore(true);
   if(P.sealBroken===1){P.sealBroken=2;save();openModal(`<h2>🔒 Partie modifiée</h2><p>Cette partie a été modifiée en dehors du jeu. Tu peux continuer à jouer, mais elle <b>ne compte plus pour le classement</b>.</p>
     <div class="right"><button class="b-pink" onclick="reselect()">OK</button></div>`,'princesse-inquiete',true);return;}
   if(!P.starter){chooseStarter();return;}
