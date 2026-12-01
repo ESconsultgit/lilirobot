@@ -61,7 +61,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $stB=$db->prepare('UPDATE scores SET best=?,team=? WHERE uid=? AND diff=?');
   foreach(array_slice((array)($in['rows']??[]),0,3) as $r){
     $d=(int)($r['diff']??0);if($d<1||$d>3)continue;
-    $prog=max(0,min(9999,(int)($r['prog']??0)));if($prog>0&&$prog<1000)$prog=intdiv($prog,100)*1000+$prog%100; // ancien format monde×100
+    $prog=max(0,min(99999,(int)($r['prog']??0)));if($prog>0&&$prog<1000)$prog=intdiv($prog,100)*1000+$prog%100; // ancien format monde×100
     $best=[];foreach((array)($r['best']??[]) as $w=>$v){$w=(int)$w;if($w>=1&&$w<=9)$best[$w]=max(0,min(100,(int)$v));}
     $kills=max(0,min(50000000,(int)($r['kills']??0)));
     $bosses=max(0,min(10000,(int)($r['bosses']??0)));
