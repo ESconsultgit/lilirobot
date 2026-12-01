@@ -338,6 +338,16 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
 #rotate{position:fixed;inset:0;background:linear-gradient(135deg,#F3ECFF,#FBE1EE);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;font-family:'Baloo 2';font-size:22px;font-weight:700}
 #rotate img{width:150px}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+#gal{position:fixed;inset:0;z-index:60;display:none;overflow:auto;background:radial-gradient(circle at 50% 30%,#4a3482,#1c1236);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 20px max(14px,env(safe-area-inset-left))}
+#gal.on{display:block}#gal h2{margin:0 0 4px;font-size:26px;color:#FFE27A}#gal .gx{position:fixed;top:10px;right:14px;z-index:2;font-size:22px;width:46px;height:46px;border-radius:50%}
+.gr{margin:14px 0 6px}.gr h3{margin:0 0 6px;font-size:20px}.gr h3 small{opacity:.7;font-weight:600;font-size:14px}
+.gfs{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.gfs figure{flex:0 0 auto;margin:0;text-align:center;background:rgba(255,255,255,.08);border-radius:18px;padding:8px 10px;cursor:pointer}
+.gfs img{height:min(34vh,240px);width:auto;max-width:70vw;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.gfs figure.no img{filter:brightness(0) opacity(.45)}.gfs figure.no{cursor:default}
+.gfs figcaption{font-size:14px;font-weight:700;margin-top:4px}
+#galBig{position:fixed;inset:0;z-index:61;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(15,8,30,.94);color:#fff;cursor:pointer}
+#galBig.on{display:flex}#galBig img{max-width:94vw;max-height:84vh;object-fit:contain;filter:drop-shadow(0 6px 24px rgba(255,220,120,.35))}#galBig b{font-size:24px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -354,7 +364,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 84</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 85</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -568,16 +578,16 @@ function dragoChoice(){
   if(!P||dragoOwned()||!(P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done))return;
   const c=g=>`<div class="card drc" onclick="pickDrago('${g}')"><img src="img/g/${g}-3.webp" alt="" style="width:120px;height:120px;object-fit:contain"><b>${GUARD[g].name}</b><small>${GUARD[g].elem}</small><small>${GUARD[g].pow}</small></div>`;
   openModal(`<h2>🐉 Un dragon te rejoint !</h2>
-    <p>Pour te remercier d'avoir sauvé le Soleil, un bébé dragon veut protéger le château. <b>Choisis-le bien : tu ne pourras plus changer !</b> Il arrive aussi entraîné que ${GUARD[P.starter].name}.</p>
+    <p>Pour te remercier d'avoir sauvé le Soleil, un bébé dragon veut protéger le château. <b>Choisis-le bien : tu ne pourras plus changer !</b> Il arrive tout petit : à toi de l'améliorer pour qu'il devienne un dragon légendaire !</p>
     <div class="cards">${c('dragofeu')}${c('dragopoison')}</div>
     `,'princesse-victoire',true);
 }
 function pickDrago(g){
   if(!isDrago(g)||dragoOwned()||!(P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done))return;
-  const s=up(P.starter);P.up[g]={pw:s.pw,rg:s.rg,sp:s.sp,ca:s.ca};P.owned.push(g);
+  P.up[g]={pw:0,rg:0,sp:0,ca:0};P.dragoV2=1;P.owned.push(g);
   save();refreshHUD();renderBench();pushScore(true);closeModal();
   openModal(`<h2>🐉 ${GUARD[g].name} rejoint ton équipe !</h2><div style="text-align:center;margin:10px">${gIcon(g,130)}</div>
-    <p style="text-align:center">Fais-le glisser sur la map comme les autres gardiens. Améliore-le pour qu'il grandisse !</p>
+    <p style="text-align:center">Fais-le glisser sur la map comme les autres gardiens. Améliore-le : il grandit au niveau 60 et devient légendaire au niveau 130 !</p>
     <div class="right"><button class="b-pink" onclick="closeModal()">Super !</button></div>`,'princesse-victoire',true);
 }
 const LEGEND=['ourdor','pingoroi','aiglor'],LEG_KILLS=10000;
@@ -1475,7 +1485,7 @@ function selectProfile(id){
   PID=id;P=s;LS.set('gardiens-last',id);
   WORLDS.forEach(w=>{P.worlds[w.id]=P.worlds[w.id]||{cp:1,done:false};P.place[w.id]=P.place[w.id]||{};});
   WORLDS.forEach(w=>{if(P.worlds[w.id].done&&w.id<WORLDS.length)P.unlocked=Math.max(P.unlocked,w.id+1);});if(P.worlds[5].done)P.unlocked=Math.max(P.unlocked,7);
-  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');applyMorph();pushScore(true);if(!dragoOwned()&&P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done)setTimeout(dragoChoice,1200);
+  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');{const d=dragoOwned();if(d&&!P.dragoV2){P.up[d]={pw:0,rg:0,sp:0,ca:0};P.dragoV2=1;save();}}applyMorph();pushScore(true);if(!dragoOwned()&&P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done)setTimeout(dragoChoice,1200);
   if(P.sealBroken===1){P.sealBroken=2;save();openModal(`<h2>🔒 Partie modifiée</h2><p>Cette partie a été modifiée en dehors du jeu. Tu peux continuer à jouer, mais elle <b>ne compte plus pour le classement</b>.</p>
     <div class="right"><button class="b-pink" onclick="reselect()">OK</button></div>`,'princesse-inquiete',true);return;}
   if(!P.starter){chooseStarter();return;}
@@ -1507,6 +1517,20 @@ function showWorlds(){
   const wc=document.querySelector('.wcards'),cd=wc&&wc.children[Math.min(P.unlocked,WORLDS.length)-1];
   if(wc&&cd&&cd.offsetLeft+cd.offsetWidth>wc.clientWidth)wc.scrollLeft=cd.offsetLeft-wc.offsetLeft-12;
 }
+// Galerie : les images des gardiens en grand (formes atteintes en couleur, les autres en ombre)
+function galForms(gid){
+  if(gid==='prismi')return MORPH_ORDER.filter(morphOk).flatMap(m=>{const a=[{f:'g/prismi-'+(PRISMI_FILE[m]||m),t:MORPH[m].name,ok:1}];if(PRISMI_SUPER_ART[m]&&superOk(m))a.push({f:'g/prismi-'+m+'-super',t:'Super '+MORPH[m].name,ok:1});return a;});
+  if(isLeg(gid)||gid==='copi')return[{f:gFile(gid,1),t:'Légendaire',ok:1}].map(x=>(gid==='copi'&&(x.t='Imitateur'),x));
+  const cur=formOf(level(gid),gid),T=['Petit','Grand','Super','Ultime'],n=ULT_ART[gid]?4:3;
+  return Array.from({length:n},(_,i)=>({f:'g/'+gid+'-'+(i+1),t:isDrago(gid)&&i===2?'Légendaire':T[i],ok:i+1<=cur}));
+}
+function showGal(){
+  closeModal();let el=$('gal');if(!el){el=document.createElement('div');el.id='gal';document.body.appendChild(el);const b=document.createElement('div');b.id='galBig';b.onclick=()=>b.classList.remove('on');document.body.appendChild(b);}
+  const rows=benchList().filter(g=>P.owned.includes(g)&&ART[g]).map(g=>`<div class="gr"><h3>${GUARD[g].name} <small>${GUARD[g].elem}</small></h3><div class="gfs">${galForms(g).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(GUARD[g].name)} — ${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`).join('');
+  el.innerHTML=`<button class="gx" onclick="$('gal').classList.remove('on')" aria-label="Fermer">✕</button><h2>🖼️ Mes gardiens en grand</h2><p class="small">Touche une image pour la voir en plein écran. Les formes en ombre arrivent quand tu améliores ton gardien.</p>${rows}`;
+  el.classList.add('on');el.scrollTop=0;
+}
+function galBig(f,t){const b=$('galBig');b.innerHTML=`<img src="img/${f}.webp" alt=""><b>${t}</b>`;b.classList.add('on');}
 function showMenu(){
   // le niveau est choisi à la création du joueur et ne se change plus (sinon on triche au classement)
   const D=DIFF[P.diff];
@@ -1516,6 +1540,7 @@ function showMenu(){
     <div class="right" style="justify-content:flex-start">
       <button onclick="showWorlds()">${ic('mondes')} Les mondes</button>
       <button onclick="showRank()">${ic('classement')} Classement</button>
+      <button onclick="showGal()">🖼️ Évolutions</button>
       <button onclick="editMe()">${ic('modifier')} Prénom et avatar</button>
       <button onclick="showWho()">${ic('joueurs')} Changer de joueur</button>
       <button onclick="openExport()">${ic('envoyer')} Envoyer ma partie</button>
@@ -2113,7 +2138,7 @@ function pick(o,k,v,el){const t=o==='NP'?NP:EP;t[k]=v;[...el.parentNode.children
 function reselect(){selectProfile(PID);}
 function editMe(){editProfile(PID,'menu');}
 // seules les fonctions des boutons sont visibles de l'extérieur
-Object.assign(window,{pickDrago,pickStarter,setCopy,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
+Object.assign(window,{showGal,galBig,pickDrago,pickStarter,setCopy,buyUlt,$,buyGuard,buySlot,buyUp,closeGift,closeModal,copyCode,createProfile,delProfile,devMoney,devSkip,devWin,doImport,editProfile,enterWorld,fullscreen,importAs,newProfile,openExport,openImport,placeGuard,reallyDel,refreshHUD,resetField,saveEdit,selectProfile,setMorph,setTarget,sheetTab,showGuard,showMenu,showNextWave,showPlayerCard,showRank,showTeam,showWho,showWorlds,startWave,unplace,pick,reselect,editMe});
 // pour les tests en local uniquement (fichier ouvert depuis l'ordinateur)
 if(location.protocol==='file:')window.__T=()=>({P,G,GUARD,WORLDS,SPEC,DIFF,CFG,PID});
 if(location.protocol==='file:')window.__E=src=>eval(src);
