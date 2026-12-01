@@ -348,6 +348,14 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
 .gfs figcaption{font-size:14px;font-weight:700;margin-top:4px}
 #galBig{position:fixed;inset:0;z-index:9001;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(15,8,30,.94);color:#fff;cursor:pointer}
 #galBig.on{display:flex}#galBig img{max-width:94vw;max-height:84vh;object-fit:contain;filter:drop-shadow(0 6px 24px rgba(255,220,120,.35))}#galBig b{font-size:24px;margin-top:6px}
+/* Équipe en plein écran (liste, fiche du gardien et ses onglets) */
+#modal.full{padding:0}#modal.full .box{max-width:none;width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left))}
+#modal.full .team{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#sheetM.full{justify-content:center;padding:0!important;background:radial-gradient(circle at 25% 45%,#fff6dc,#f1e8fa 70%)}
+#sheetM.full .sheetWrap{width:100%;height:100%;flex-direction:row;align-items:center}
+#sheetM.full .bigG{display:block!important;width:min(36vw,460px);max-height:92dvh;object-fit:contain;margin:0 0 0 max(8px,env(safe-area-inset-left));animation:bob 2.4s ease-in-out infinite}
+#sheetM.full .box.sheet{width:auto;flex:1;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:-6px 0 24px rgba(42,31,61,.12);padding:14px max(18px,env(safe-area-inset-right)) 12px 18px}
+.stk{grid-template-columns:minmax(0,1fr)}.stk>.pane{min-width:0}#sheetM.full .box.sheet{min-width:0}.sheet .gfs figure{background:#F1ECF7}.sheet .gfs figcaption{color:var(--ink)}.sheet .gfs img{height:min(42dvh,320px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}.sheet .gfs figure.no img{filter:brightness(0) opacity(.3)}
 </style>
 </head>
 <body>
@@ -364,7 +372,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 86</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 87</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -1202,13 +1210,17 @@ function showGuard(gid,fromTeam,tab){
       (arm&&g.kind!=='psy'?`<div class="eff"><span class="${cl(am)}">${ic('bouclier')} Armure ×${fr(Math.round(am*100)/100)}</span><span class="${cl(sp.life)}">${ic('coeur2')} Vie ×${fr(sp.life)}</span></div>`:'')+
       `<p class="pf">${ic('pouce-haut')} <b>Fort :</b> ${sp.fort}<br>${ic('pouce-bas')} <b>Faible :</b> ${sp.faible}</p>`;
   }
-  const evoB=ART[gid]?`<button onclick="showGal('${gid}')">✨ Évolution</button>`:'';
-  const tabs=g.kind==='coin'?(evoB?`<div class="seg tabs">${evoB}</div>`:''):`<div class="seg tabs"><button data-t="up" onclick="sheetTab('up')">${ic('ameliorer')} Améliorer</button><button data-t="info" onclick="sheetTab('info')">${ic('infos')} Infos</button>${evoB}</div>`;
+  const evoB=!ART[gid]?'':fromTeam?`<button data-t="evo" onclick="sheetTab('evo')">✨ Évolution</button>`:`<button onclick="showGal('${gid}')">✨ Évolution</button>`;
+  if(!fromTeam&&G.sheetTab==='evo')G.sheetTab='up';
+  const upB=`<button data-t="up" onclick="sheetTab('up')">${ic('ameliorer')} Améliorer</button>`;
+  const tabs=g.kind==='coin'?(evoB?`<div class="seg tabs">${fromTeam?upB:''}${evoB}</div>`:''):`<div class="seg tabs">${upB}<button data-t="info" onclick="sheetTab('info')">${ic('infos')} Infos</button>${evoB}</div>`;
+  const evoPane=fromTeam&&ART[gid]?`<div class="pane" data-t="evo"><div class="gfs">${galForms(gid).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(g.name)} — ${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`:'';
   const foot=`<div class="sh-foot"><span class="money">${ic('argent')} ${fmt(P.money)} L$</span><span class="cost">Une amélioration : <b>${fmt(cost)} L$</b></span></div>`;
-  const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
+  const tools=(fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'')+(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:'');
   openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${g.name}</h2><div class="sh-sub"><span class="role">${sp.role}</span><span>${gid==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niv. ${s.lv}</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     ${evo}${biome}${tabs}
-    <div class="stk"><div class="pane" data-t="up">${upPane}</div><div class="pane" data-t="info">${infoPane}</div></div>${foot}`,gid,s.form,t&&t.x>W/2?'left':'right');
+    <div class="stk"><div class="pane" data-t="up">${upPane}</div><div class="pane" data-t="info">${infoPane}</div>${evoPane}</div>${foot}`,gid,s.form,t&&t.x>W/2?'left':'right');
+  $('sheetM').classList.toggle('full',!!fromTeam);if(fromTeam&&gid==='prismi')$('bigG').src='img/'+gFile('prismi')+'.webp';
   sheetTab(G.sheetTab);
 }
 // Prismi : les 5 formes, celles dont on a la pierre se choisissent d'un toucher
@@ -1221,13 +1233,14 @@ function morphRow(){
 function showLegend(gid,fromTeam){
   const g=GUARD[gid],sp=SPEC[gid],t=G.towers.find(t=>t.gid===gid);G.sel=t||null;
   const av=ART[gid]?`<img class="sh-av hasbig" src="img/g/${gid}-1.webp" alt="">`:gIcon(gid,48);
-  const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
+  const tools=(fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'')+(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:'');
   const bonus=g.leg==='ca'?'🔨 +25 % casse-armure':g.leg==='pw'?'💪 +25 % de dégâts':'🎯 +25 % de portée';
   openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${g.name} <small>👑</small></h2><div class="sh-sub"><span class="role">${sp.role}</span><span>gardien légendaire</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     <div class="legbox"><b>${bonus}</b><span>pour <b>tous les gardiens</b> de la map, tant que ${g.name} y est</span></div>
     <p class="pf">${g.pow}</p>
     <p class="pf">👑 <b>Ne prend pas de place</b> : il s'ajoute même quand toutes tes places sont occupées. <b>Un seul légendaire</b> à la fois sur la map.<br>✨ Il n'évolue pas et ne s'améliore pas : il est déjà au maximum.</p>
     <p class="pf">${ic('pouce-haut')} <b>Fort :</b> ${sp.fort}</p>`,gid,1,t&&t.x>W/2?'left':'right');
+  $('sheetM').classList.toggle('full',!!fromTeam);
 }
 function setTarget(gid,m,fromTeam){P.tgt=P.tgt||{};P.tgt[gid]=m;save();showGuard(gid,fromTeam,'up');}
 // Les deux onglets sont dans la page en même temps (l'un caché) : la fenêtre garde la même taille quand on change d'onglet
@@ -1253,19 +1266,20 @@ function buyUp(gid,k,fromTeam){
 function unplace(gid){const pl=P.place[G.world];for(const k in pl)if(pl[k]===gid)delete pl[k];save();buildTowers();G.sel=null;closeModal();}
 function showTeam(){
   const list=P.owned.map(g=>{const s=stats(g),placed=G.towers.some(t=>t.gid===g);
-    return `<div class="card" onclick="showGuard('${g}',1)">${gIcon(g,52)}<b>${GUARD[g].name}</b><small>${g==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niveau ${s.lv}</small><small>${placed?'✅ sur la map':'🏰 au château'}</small></div>`;}).join('');
+    return `<div class="card" onclick="showGuard('${g}',1)">${gIcon(g,84)}<b>${GUARD[g].name}</b><small>${g==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niveau ${s.lv}</small><small>${placed?'✅ sur la map':'🏰 au château'}</small></div>`;}).join('');
   const nb=Object.keys(GUARD).length;
   openModal(`<h2>${ic('equipe')} Ton équipe (${P.owned.length}/${nb})</h2>
     <p>Touche un gardien pour l'améliorer. Les améliorations restent pour toujours, même si tu perds.</p>
     <div class="team">${list}</div>
     <p style="opacity:.75">${P.owned.length<nb?'Les autres gardiens s\'achètent avec des LiliDollars ou sont libérés en battant le Chef des Chipeurs (bouton 🛡️ Gardiens).':'Tu as tous les gardiens !'}</p>
     <div class="right"><button class="b-pink" onclick="closeModal()">OK</button></div>`,null,false,true);
+  $('modal').classList.add('full');
 }
 
 // ---------- Fenêtres ----------
 let modalOpen=false;
 function openModal(html,image,noClose,wide){
-  $('mbox').className='box'+(wide?' wide':'');
+  $('mbox').className='box'+(wide?' wide':'');$('modal').classList.remove('full');
   $('mbox').innerHTML=image?`<div class="hasimg"><img src="img/${image}.webp" alt=""><div>${html}</div></div>`:html;
   $('sheetM').style.display='none';$('modal').style.display='flex';modalOpen=true;$('modal').dataset.noclose=noClose?1:'';
 }
