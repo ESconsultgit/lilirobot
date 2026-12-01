@@ -338,15 +338,15 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
 #rotate{position:fixed;inset:0;background:linear-gradient(135deg,#F3ECFF,#FBE1EE);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;font-family:'Baloo 2';font-size:22px;font-weight:700}
 #rotate img{width:150px}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
-#gal{position:fixed;inset:0;z-index:60;display:none;overflow:auto;background:radial-gradient(circle at 50% 30%,#4a3482,#1c1236);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 20px max(14px,env(safe-area-inset-left))}
+#gal{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;background:radial-gradient(circle at 50% 30%,#4a3482,#1c1236);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 20px max(14px,env(safe-area-inset-left))}
 #gal.on{display:block}#gal h2{margin:0 0 4px;font-size:26px;color:#FFE27A}#gal .gx{position:fixed;top:10px;right:14px;z-index:2;font-size:22px;width:46px;height:46px;border-radius:50%}
 .gr{margin:14px 0 6px}.gr h3{margin:0 0 6px;font-size:20px}.gr h3 small{opacity:.7;font-weight:600;font-size:14px}
 .gfs{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
 .gfs figure{flex:0 0 auto;margin:0;text-align:center;background:rgba(255,255,255,.08);border-radius:18px;padding:8px 10px;cursor:pointer}
 .gfs img{height:min(34vh,240px);width:auto;max-width:70vw;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
-.gfs figure.no img{filter:brightness(0) opacity(.45)}.gfs figure.no{cursor:default}
+.one .gfs img{height:min(60vh,420px)}.one .gr h3{display:none}.gfs figure.no img{filter:brightness(0) opacity(.45)}.gfs figure.no{cursor:default}
 .gfs figcaption{font-size:14px;font-weight:700;margin-top:4px}
-#galBig{position:fixed;inset:0;z-index:61;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(15,8,30,.94);color:#fff;cursor:pointer}
+#galBig{position:fixed;inset:0;z-index:9001;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(15,8,30,.94);color:#fff;cursor:pointer}
 #galBig.on{display:flex}#galBig img{max-width:94vw;max-height:84vh;object-fit:contain;filter:drop-shadow(0 6px 24px rgba(255,220,120,.35))}#galBig b{font-size:24px;margin-top:6px}
 </style>
 </head>
@@ -364,7 +364,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 85</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 86</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -1202,7 +1202,8 @@ function showGuard(gid,fromTeam,tab){
       (arm&&g.kind!=='psy'?`<div class="eff"><span class="${cl(am)}">${ic('bouclier')} Armure ×${fr(Math.round(am*100)/100)}</span><span class="${cl(sp.life)}">${ic('coeur2')} Vie ×${fr(sp.life)}</span></div>`:'')+
       `<p class="pf">${ic('pouce-haut')} <b>Fort :</b> ${sp.fort}<br>${ic('pouce-bas')} <b>Faible :</b> ${sp.faible}</p>`;
   }
-  const tabs=g.kind==='coin'?'':`<div class="seg tabs"><button data-t="up" onclick="sheetTab('up')">${ic('ameliorer')} Améliorer</button><button data-t="info" onclick="sheetTab('info')">${ic('infos')} Infos</button></div>`;
+  const evoB=ART[gid]?`<button onclick="showGal('${gid}')">✨ Évolution</button>`:'';
+  const tabs=g.kind==='coin'?(evoB?`<div class="seg tabs">${evoB}</div>`:''):`<div class="seg tabs"><button data-t="up" onclick="sheetTab('up')">${ic('ameliorer')} Améliorer</button><button data-t="info" onclick="sheetTab('info')">${ic('infos')} Infos</button>${evoB}</div>`;
   const foot=`<div class="sh-foot"><span class="money">${ic('argent')} ${fmt(P.money)} L$</span><span class="cost">Une amélioration : <b>${fmt(cost)} L$</b></span></div>`;
   const tools=(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'');
   openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${g.name}</h2><div class="sh-sub"><span class="role">${sp.role}</span><span>${gid==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niv. ${s.lv}</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
@@ -1524,11 +1525,11 @@ function galForms(gid){
   const cur=formOf(level(gid),gid),T=['Petit','Grand','Super','Ultime'],n=ULT_ART[gid]?4:3;
   return Array.from({length:n},(_,i)=>({f:'g/'+gid+'-'+(i+1),t:isDrago(gid)&&i===2?'Légendaire':T[i],ok:i+1<=cur}));
 }
-function showGal(){
-  closeModal();let el=$('gal');if(!el){el=document.createElement('div');el.id='gal';document.body.appendChild(el);const b=document.createElement('div');b.id='galBig';b.onclick=()=>b.classList.remove('on');document.body.appendChild(b);}
-  const rows=benchList().filter(g=>P.owned.includes(g)&&ART[g]).map(g=>`<div class="gr"><h3>${GUARD[g].name} <small>${GUARD[g].elem}</small></h3><div class="gfs">${galForms(g).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(GUARD[g].name)} — ${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`).join('');
-  el.innerHTML=`<button class="gx" onclick="$('gal').classList.remove('on')" aria-label="Fermer">✕</button><h2>🖼️ Mes gardiens en grand</h2><p class="small">Touche une image pour la voir en plein écran. Les formes en ombre arrivent quand tu améliores ton gardien.</p>${rows}`;
-  el.classList.add('on');el.scrollTop=0;
+function showGal(one){
+  let el=$('gal');if(!el){el=document.createElement('div');el.id='gal';document.body.appendChild(el);const b=document.createElement('div');b.id='galBig';b.onclick=()=>b.classList.remove('on');document.body.appendChild(b);}
+  const rows=(one?[one]:benchList().filter(g=>P.owned.includes(g)&&ART[g])).map(g=>`<div class="gr"><h3>${GUARD[g].name} <small>${GUARD[g].elem}</small></h3><div class="gfs">${galForms(g).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(GUARD[g].name)} — ${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`).join('');
+  el.innerHTML=`<button class="gx" onclick="$('gal').classList.remove('on')" aria-label="Fermer">✕</button><h2>✨ Les évolutions${one?' de '+GUARD[one].name:''}</h2><p class="small">Touche une image pour la voir en plein écran. Les formes en ombre arrivent quand tu améliores ton gardien.</p>${rows}`;
+  el.classList.toggle('one',!!one);el.classList.add('on');el.scrollTop=0;
 }
 function galBig(f,t){const b=$('galBig');b.innerHTML=`<img src="img/${f}.webp" alt=""><b>${t}</b>`;b.classList.add('on');}
 function showMenu(){
@@ -1540,7 +1541,6 @@ function showMenu(){
     <div class="right" style="justify-content:flex-start">
       <button onclick="showWorlds()">${ic('mondes')} Les mondes</button>
       <button onclick="showRank()">${ic('classement')} Classement</button>
-      <button onclick="showGal()">🖼️ Évolutions</button>
       <button onclick="editMe()">${ic('modifier')} Prénom et avatar</button>
       <button onclick="showWho()">${ic('joueurs')} Changer de joueur</button>
       <button onclick="openExport()">${ic('envoyer')} Envoyer ma partie</button>
