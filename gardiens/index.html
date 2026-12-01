@@ -372,7 +372,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 89</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 90</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -457,7 +457,7 @@ const GUARD={
   hypnou:   {name:'Hypnou',   em:'🌀',col:'#B57EDC',elem:'Psy',        pow:'Endort un méchant quelques secondes (il s\'arrête) et double les dégâts des gardiens autour de lui. Il ne tire pas.',kind:'psy',dmg:0,rg:190,rate:0.4,stun:3},
   dragofeu:   {name:'Flamigon', em:'🐉',col:'#E8502A',elem:'Feu (dragon)',pow:'Un dragon qui crache de grosses flammes sur un méchant et le fait brûler.',kind:'fire',dmg:35,rg:165,rate:1.0},
   dragopoison:{name:'Toxigon',  em:'🐲',col:'#7CC63A',elem:'Poison (dragon)',pow:'Un dragon qui crache un nuage de poison : il touche plusieurs méchants et le poison passe sous l\'armure.',kind:'poison',dmg:15,rg:155,rate:1.1,splash:60,poison:0.45},
-  glandou:  {name:'Glandou',  em:'🌰',col:'#8A6A3A',elem:'Plante',     pow:'Ses longues lianes attrapent les Chipeurs et les ralentissent beaucoup.',kind:'vine',dmg:16,rg:165,rate:1.0,slow:0.45,slowT:1.8},
+  glandou:  {name:'Chênou',  em:'🌰',col:'#8A6A3A',elem:'Plante',     pow:'Ses longues lianes attrapent les Chipeurs et les ralentissent beaucoup.',kind:'vine',dmg:16,rg:165,rate:1.0,slow:0.45,slowT:1.8},
   // Gardiens légendaires : ils n'évoluent pas, ne font pas de dégâts, ne comptent pas dans les places
   // (un seul légendaire à la fois sur la map) et renforcent TOUS les gardiens de la map
   ourdor:   {name:'Ourdor',   em:'🐻',col:'#E8B53A',elem:'Légendaire', pow:'Gardien légendaire : il ne fait pas de dégâts, mais tous les gardiens de la map cassent les armures 25 % plus fort.',kind:'legend',leg:'ca',dmg:0,rg:0,rate:0},
@@ -646,6 +646,15 @@ function showCopi(){
 }
 function giftOf(gid){for(const k in BOSS_GIFT)if(BOSS_GIFT[k]===gid){const[w,v]=k.split('-');return{world:+w,wave:+v};}return null;}
 const FORMS=['','bébé','grand','super','ultime'];
+// Nom de chaque forme d'évolution (forme 1 = nom de base)
+const FNAME={
+  braisou:['Braisou','Flammèche','Brasier','Volcanor'],gouttine:['Gouttine','Ruisseline','Cascadine','Océanine'],
+  feuillou:['Feuillou','Lianou','Sylvor','Jungleroi'],zapic:['Zapic','Éclairou','Tonnerror'],givrou:['Givrou','Glaçou','Blizzardor'],
+  plumo:['Plumo','Bourrasque','Tornador'],rocaillou:['Rocaillou','Rochor','Montagnor'],etoilette:['Étoilette','Comète','Galaxia'],
+  lunette:['Lunette','Croissante','Pleine-Lune'],gloupi:['Gloupi','Gloupox','Toxigloup'],hypnou:['Hypnou','Spiralou','Hypnotor'],
+  sousou:['Sousou','Tirelirou','Trésorou'],glandou:['Chênou','Chênado','Chênor le Grand'],
+  dragofeu:['Flamigon','Pyragon','Infernagon'],dragopoison:['Toxigon','Venigon','Toxidragon']};
+function gName(gid,f){const a=FNAME[gid];return a&&a[(f||1)-1]||GUARD[gid].name;}
 // Évolution ultime (4e forme) des 3 gardiens de départ : s'achète quand le gardien est en forme super et que le monde 6
 // est ouvert ; double les dégâts (pas la portée ni la vitesse).
 const ULT=['braisou','gouttine','feuillou'],ULT_PRICE=150e6,ULT_ART={braisou:1,gouttine:1,feuillou:1};
@@ -1229,7 +1238,7 @@ function showGuard(gid,fromTeam,tab){
       (arm&&g.kind!=='wind'?`<div class="lab2">CIBLE</div><div class="seg">${Object.keys(TARGETS).map(m=>`<button class="${targetOf(gid)===m?'on':''}" onclick="setTarget('${gid}','${m}',${ft})">${TARGETS[m]}</button>`).join('')}</div>`:'');
     const dps=s.dmg*s.rate*(g.kind==='chain'?1+0.8+0.64:1),cl=v=>v>=1.2?'g':v>=0.9?'m':'r';
     const fl=ULT.includes(gid)&&ultOpen()?[1,2,3,4]:[1,2,3];
-    const evs=gid==='prismi'?'':ART[gid]?`<div class="evos">${fl.map(f=>`<div class="evo${f===s.form?' on':''}"><img src="img/${gFile(gid,f)}.webp" alt=""><b>${FORMS[f]}</b><small>${f===1?'départ':f===4?fmt(ULT_PRICE)+' L$':'niv. '+ev[f-2]}</small></div>`).join('<span class="arr">➜</span>')}</div>`:'';
+    const evs=gid==='prismi'?'':ART[gid]?`<div class="evos">${fl.map(f=>`<div class="evo${f===s.form?' on':''}"><img src="img/${gFile(gid,f)}.webp" alt=""><b>${gName(gid,f)}</b><small>${f===1?'départ':f===4?fmt(ULT_PRICE)+' L$':'niv. '+ev[f-2]}</small></div>`).join('<span class="arr">➜</span>')}</div>`:'';
     const am=sp.arm*(1+CFG.CA*u.ca);
     infoPane=evs+(g.kind==='psy'?`<div class="tiles"><div class="tile"><b>${fr(psyStun(gid).toFixed(1))} s</b><small>sommeil</small></div><div class="tile"><b>1</b><small>sort à la fois</small></div><div class="tile"><b>×2</b><small>dégâts voisins</small></div>`:`<div class="tiles"><div class="tile"><b>${fmt(s.dmg)}</b><small>dégâts / tir</small></div><div class="tile"><b>${fr(s.rate.toFixed(1))}</b><small>tirs / s</small></div><div class="tile"><b>${fmt(dps)}</b><small>dégâts / s</small></div>`)+`<div class="tile"><b>${fmt(s.rg)}</b><small>portée</small></div></div>
       <div class="fxline">✨ ${effet(gid,s)}</div>`+
@@ -1240,10 +1249,10 @@ function showGuard(gid,fromTeam,tab){
   if(!fromTeam&&G.sheetTab==='evo')G.sheetTab='up';
   const upB=`<button data-t="up" onclick="sheetTab('up')">${ic('ameliorer')} Améliorer</button>`;
   const tabs=g.kind==='coin'?(evoB?`<div class="seg tabs">${fromTeam?upB:''}${evoB}</div>`:''):`<div class="seg tabs">${upB}<button data-t="info" onclick="sheetTab('info')">${ic('infos')} Infos</button>${evoB}</div>`;
-  const evoPane=fromTeam&&ART[gid]?`<div class="pane" data-t="evo"><div class="gfs">${galForms(gid).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(g.name)} — ${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`:'';
+  const evoPane=fromTeam&&ART[gid]?`<div class="pane" data-t="evo"><div class="gfs">${galForms(gid).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`:'';
   const foot=`<div class="sh-foot"><span class="money">${ic('argent')} ${fmt(P.money)} L$</span><span class="cost">Une amélioration : <b>${fmt(cost)} L$</b></span></div>`;
   const tools=(fromTeam?`<button class="sh-x" onclick="showTeam()" title="Équipe" aria-label="Retour à l'équipe">⬅️</button>`:'')+(t?`<button class="sh-x" onclick="unplace('${gid}')" title="Rentrer au château" aria-label="Rentrer au château">${ic('rentrer')}</button>`:'');
-  openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${g.name}</h2><div class="sh-sub"><span class="role">${sp.role}</span><span>${gid==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niv. ${s.lv}</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
+  openSheet(`<div class="sh-head">${av}<div class="sh-t"><h2>${gName(gid,s.form)}</h2><div class="sh-sub"><span class="role">${sp.role}</span><span>${gid==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niv. ${s.lv}</span></div></div>${tools}<button class="sh-x" onclick="closeModal()" aria-label="Fermer">✕</button></div>
     ${evo}${biome}${tabs}
     <div class="stk"><div class="pane" data-t="up">${upPane}</div><div class="pane" data-t="info">${infoPane}</div>${evoPane}</div>${foot}`,gid,s.form,t&&t.x>W/2?'left':'right');
   $('sheetM').classList.toggle('full',!!fromTeam);if(fromTeam&&gid==='prismi')$('bigG').src='img/'+gFile('prismi')+'.webp';
@@ -1281,9 +1290,9 @@ function buyUp(gid,k,fromTeam){
   const f1=formOf(level(gid),gid);
   if(f1>f0){
     const t=G.towers.find(t=>t.gid===gid);if(t)burst(t.x,t.y,GUARD[gid].col,24);
-    openModal(`<div style="text-align:center"><h2>✨ Waouh ! ${GUARD[gid].name} évolue ! ✨</h2>
+    openModal(`<div style="text-align:center"><h2>✨ Waouh ! ${gName(gid,f0)} évolue ! ✨</h2>
       <div style="margin:14px">${gIcon(gid,110,f1)}</div>
-      <p>Il est devenu un <b>${GUARD[gid].name} ${FORMS[f1]}</b> : beaucoup plus fort !</p>
+      <p>${gName(gid,f0)} devient <b>${gName(gid,f1)}</b> : beaucoup plus fort !</p>
       <div class="right" style="justify-content:center"><button class="b-pink" onclick="showGuard('${gid}',${fromTeam})">Super !</button></div></div>`,null);
     return;
   }
@@ -1292,7 +1301,7 @@ function buyUp(gid,k,fromTeam){
 function unplace(gid){const pl=P.place[G.world];for(const k in pl)if(pl[k]===gid)delete pl[k];save();buildTowers();G.sel=null;closeModal();}
 function showTeam(){
   const list=P.owned.map(g=>{const s=stats(g),placed=G.towers.some(t=>t.gid===g);
-    return `<div class="card" onclick="showGuard('${g}',1)">${gIcon(g,84)}<b>${GUARD[g].name}</b><small>${g==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niveau ${s.lv}</small><small>${placed?'✅ sur la map':'🏰 au château'}</small></div>`;}).join('');
+    return `<div class="card" onclick="showGuard('${g}',1)">${gIcon(g,84)}<b>${gName(g,s.form)}</b><small>${g==='prismi'?MORPH[curMorph()].elem:FORMS[s.form]} · niveau ${s.lv}</small><small>${placed?'✅ sur la map':'🏰 au château'}</small></div>`;}).join('');
   const nb=Object.keys(GUARD).length;
   openModal(`<h2>${ic('equipe')} Ton équipe (${P.owned.length}/${nb})</h2>
     <p>Touche un gardien pour l'améliorer. Les améliorations restent pour toujours, même si tu perds.</p>
@@ -1563,11 +1572,11 @@ function galForms(gid){
   if(gid==='prismi')return MORPH_ORDER.filter(morphOk).flatMap(m=>{const a=[{f:'g/prismi-'+(PRISMI_FILE[m]||m),t:MORPH[m].name,ok:1}];if(PRISMI_SUPER_ART[m]&&superOk(m))a.push({f:'g/prismi-'+m+'-super',t:'Super '+MORPH[m].name,ok:1});return a;});
   if(isLeg(gid)||gid==='copi')return[{f:gFile(gid,1),t:'Légendaire',ok:1}].map(x=>(gid==='copi'&&(x.t='Imitateur'),x));
   const cur=formOf(level(gid),gid),T=['Petit','Grand','Super','Ultime'],n=ULT_ART[gid]?4:3;
-  return Array.from({length:n},(_,i)=>({f:'g/'+gid+'-'+(i+1),t:isDrago(gid)&&i===2?'Légendaire':T[i],ok:i+1<=cur}));
+  return Array.from({length:n},(_,i)=>({f:'g/'+gid+'-'+(i+1),t:gName(gid,i+1)+' · '+(isDrago(gid)&&i===2?'légendaire':T[i].toLowerCase()),ok:i+1<=cur}));
 }
 function showGal(one){
   let el=$('gal');if(!el){el=document.createElement('div');el.id='gal';document.body.appendChild(el);const b=document.createElement('div');b.id='galBig';b.onclick=()=>b.classList.remove('on');document.body.appendChild(b);}
-  const rows=(one?[one]:benchList().filter(g=>P.owned.includes(g)&&ART[g])).map(g=>`<div class="gr"><h3>${GUARD[g].name} <small>${GUARD[g].elem}</small></h3><div class="gfs">${galForms(g).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(GUARD[g].name)} — ${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`).join('');
+  const rows=(one?[one]:benchList().filter(g=>P.owned.includes(g)&&ART[g])).map(g=>`<div class="gr"><h3>${GUARD[g].name} <small>${GUARD[g].elem}</small></h3><div class="gfs">${galForms(g).map(x=>`<figure class="${x.ok?'':'no'}" ${x.ok?`onclick="galBig('${x.f}','${esc(x.t)}')"`:''}><img src="img/${x.f}.webp" alt="" loading="lazy"><figcaption>${x.ok?x.t:'? '+x.t}</figcaption></figure>`).join('')}</div></div>`).join('');
   el.innerHTML=`<button class="gx" onclick="$('gal').classList.remove('on')" aria-label="Fermer">✕</button><h2>✨ Les évolutions${one?' de '+GUARD[one].name:''}</h2><p class="small">Touche une image pour la voir en plein écran. Les formes en ombre arrivent quand tu améliores ton gardien.</p>${rows}`;
   el.classList.toggle('one',!!one);el.classList.add('on');el.scrollTop=0;
 }
@@ -2055,7 +2064,7 @@ function draw(){
     else if(f.k==='bolt'){ctx.strokeStyle='#FFF27A';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(f.x1,f.y1);const n=5;for(let i=1;i<n;i++){ctx.lineTo(f.x1+(f.x2-f.x1)*i/n+(Math.random()-0.5)*18,f.y1+(f.y2-f.y1)*i/n+(Math.random()-0.5)*18);}ctx.lineTo(f.x2,f.y2);ctx.stroke();}
     ctx.globalAlpha=1;}
   for(const x of G.texts){ctx.globalAlpha=Math.min(1,2*(1-x.t/x.life));ctx.font=`800 ${x.size}px "Baloo 2",sans-serif`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.strokeText(x.txt,x.x,x.y);ctx.fillStyle=x.col;ctx.fillText(x.txt,x.x,x.y);ctx.globalAlpha=1;}
-  if(G.paused){ctx.fillStyle='rgba(42,31,61,.35)';ctx.fillRect(0,0,W,H);ctx.font='800 64px "Baloo 2",sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('⏸ Pause',W/2,H/2);}
+  if(G.paused){ctx.fillStyle='rgba(42,31,61,.35)';ctx.fillRect(0,0,W,H);ctx.font='800 64px "Baloo 2",sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('⏸ Pause',W/2,H/2);ctx.font='700 30px "Baloo 2",sans-serif';ctx.fillText('Touche l\'écran pour reprendre ▶',W/2,H/2+52);}
 }
 
 // ---------- Toucher la map, glisser-déposer ----------
@@ -2066,6 +2075,7 @@ function dragStart(e,gid){DR={gid,pid:e.pointerId,sx:e.clientX,sy:e.clientY,acti
 function sheetOpen(){return $('sheetM').style.display==='flex';}
 // La fiche se ferme avec ✕ ou en touchant un endroit vide de la map (jamais en touchant un gardien ou un méchant)
 cv.addEventListener('pointerdown',e=>{
+  if(P&&G.paused&&!modalOpen){G.paused=false;refreshHUD();return;}
   if(!P||(modalOpen&&!sheetOpen()))return;
   const p=toMap(e.clientX,e.clientY);if(!p)return;
   const t=G.towers.find(t=>Math.hypot(t.x-p.x,t.y-p.y)<46);
