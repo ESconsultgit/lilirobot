@@ -372,7 +372,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 88</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 89</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -661,7 +661,7 @@ function buyUlt(gid){
     <div class="right"><button class="b-pink" onclick="closeModal();showGuard('${gid}')">Waouh !</button></div>`,'princesse-victoire',true);
 }
 // Gardiens qui ont déjà leurs images (img/g/<id>-<forme>.webp) ; les autres restent en ronds de couleur
-const ART={dragofeu:1,dragopoison:1,copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
+const ART={glandou:1,dragofeu:1,dragopoison:1,copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
 // chemin de l'image d'un gardien (Prismi : une image par forme de métamorphose)
 function gFile(gid,form){if(gid==='copi')return 'g/copi-1';if(gid==='prismi'){const m=curMorph();return PRISMI_ART[m]?prismiFile(m):'g/prismi-base';}return 'g/'+gid+'-'+(isLeg(gid)?1:form===4&&!ULT_ART[gid]?3:form);}
 function gImg(gid,form){return ART[gid]?img(gFile(gid,form)):null;}

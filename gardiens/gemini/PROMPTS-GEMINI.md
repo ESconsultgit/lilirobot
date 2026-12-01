@@ -465,3 +465,6 @@ STYLE: cute 2D cartoon illustration for a children's mobile game, clean dark out
 ## Le dragon (gagné en réussissant le monde 7) — Flamigon (feu) / Toxigon (poison)
 
 Fond bleu #0000FF, les deux versions côte à côte, 3 prompts (bébé → jeune → légendaire), chaque prompt joint l'image précédente. Sources : `sources/dragon-1.jpg`, `dragon-2.jpg`, `dragon-3.jpg`. Découpe : `python3 cut.py sources/dragon-N.jpg blue 2 320 ../img/g/dragofeu-N.webp ../img/g/dragopoison-N.webp` (380 pour la forme 3).
+
+## Monde 8 — la Jungle Carnivore
+Map : `guide-map-9.png` (boucle avec pont), source `sources/map-9.jpg`. Boss Carnivora : `sources/boss-carnivora.jpg` (fond bleu). Chipeurs de la jungle : `sources/chipeurs-plante.jpg` (7, fond bleu, `cut_blobs.py`) + Golem `sources/chipeurs-plante-golem.jpg`. Glandou : `sources/glandou.jpg` (fond magenta ; un « arbre façon Groot » a été refusé par Gemini, d'où le gland → chêne).
