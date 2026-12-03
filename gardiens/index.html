@@ -387,7 +387,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 102</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 103</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -449,6 +449,7 @@ const CFG={
   BOSS_HEARTS:5,
   COIN_LV:0.08,                       // Sousou : +8 % de pièces par amélioration (avant 35 %, il rapportait trop)
   BOSS_SOLO:0.3,                      // dernière vague : vie du grand boss seul (× BOSS_HP × Chipeur)
+  DUO_HP:3.5, EMP_HP:9,               // Portail du Chaos : vie de chaque boss du duo / de l'Empereur (× BOSS_SOLO)
   PORTAL_HP:0.12                       // Portail des Rêves : vie de chacun des 5 boss (× BOSS_HP × Chipeur)
 };
 const DIFF={
@@ -807,7 +808,11 @@ const WORLDS=[
   // Monde 10 : l'Orage Électrique, le monde final. Chemin en éclairs ; les gardiens d'eau (tirs 'splash') ne peuvent pas être joués
   {id:11,num:10,waves:100,name:'L\'Orage Électrique',em:'⚡',theme:'orage',dFrom:134,dStep:0.666,hpK:1,bossK:2.6,foes:'elec',chef:CHEF_VOLT,ban:['splash'],
    boss:{armorK:2,art:'boss-hamster',name:'Voltax, le hamster de l\'orage',em:'🐹',col:'#E8C22A'},
-   path:[[-40,170],[760,170],[430,470],[1120,470],[800,770],[1240,770],[1240,422],[1390,422]]}
+   path:[[-40,170],[760,170],[430,470],[1120,470],[800,770],[1240,770],[1240,422],[1390,422]]},
+  // Le Portail du Chaos : les 10 grands boss 2 par 2 (vagues 1 à 5), puis le super boss mystère (vague 6)
+  {id:12,num:'🌀',portal:true,duo:true,short:'Chaos',waves:6,name:'Le Portail du Chaos',em:'🌀',theme:'chaos',cs:0.65,dFrom:188,dStep:1,hpK:1,
+   boss:{armorK:2.5,art:'boss-empereur',name:'L\'Empereur des Chipeurs',em:'👑',col:'#5A2A8A'},
+   portalAt:[172,116],path:[[172,116],[1480,116],[1480,320],[120,320],[120,530],[1480,530],[1480,760],[960,760]]}
 ];
 // Sens dans lequel regarde chaque image de méchant (1 = vers la droite, -1 = vers la gauche)
 const FOE_FACE={'boss-taupe':-1,'boss-dragon':-1};
@@ -965,6 +970,12 @@ function makeWave(world,w){
   const q=[];let t=0;const gap=Math.max(0.35,0.95-w*0.011);
   const mk=(type,extra)=>{const f=FOES[type];return Object.assign({type,hp:f.hp*hpM,rew:Math.max(1,Math.round(f.rew*rw)),t},extra||{});};
   let n=CFG.N_BASE+Math.floor(Math.min(w,60)*CFG.N_PER);
+  if(WORLDS[world-1].duo){ // Portail du Chaos : 2 grands boss par vague, puis l'Empereur tout seul
+    const BW=WORLDS.filter(x=>!x.portal),wd=WORLDS[world-1];
+    if(w>=wavesOf(world)){q.push({type:'boss',boss:wd.boss,final:true,mystery:true,hp:FOES.chipeur.hp*hpM*CFG.BOSS_HP*CFG.BOSS_SOLO*CFG.EMP_HP,rew:Math.round(40*rw*6),t:0});return q;}
+    BW.slice(2*w-2,2*w).forEach((b,i)=>q.push({type:'boss',boss:b.boss,final:true,hp:FOES.chipeur.hp*hpM*CFG.BOSS_HP*CFG.BOSS_SOLO*CFG.DUO_HP*Math.sqrt(b.bossK||1),rew:Math.round(40*rw*3),t:i*3}));
+    return q;
+  }
   if(WORLDS[world-1].portal){ // les 5 premiers grands boss arrivent ensemble
     WORLDS.slice(0,5).forEach((wd,i)=>q.push({type:'boss',boss:wd.boss,final:true,hp:FOES.chipeur.hp*hpM*CFG.BOSS_HP*CFG.PORTAL_HP,rew:Math.round(40*rw*3),t:i*2.2}));
     return q;
@@ -1032,9 +1043,9 @@ const FOE_INFO={
 function waveSummary(world,w){
   const q=makeWave(world,w),groups=[];
   for(const e of q){
-    const key=e.type==='boss'?'boss-'+(e.final?e.boss.art:'c'):e.type;let gr=groups.find(x=>x.key===key);
+    const key=e.type==='boss'?'boss-'+(e.final?e.boss.art:'c'):e.type,mys=e.mystery&&!(P.seenEmp);let gr=groups.find(x=>x.key===key);
     if(!gr){const f=e.type==='boss'?e.boss:FOES[e.type],k=(f&&f.armorK)||0;
-      gr={key,type:e.type,n:0,hp:e.hp,ap:armorOn()?e.hp*k:0,name:e.type==='boss'?e.boss.name:f.name,art:e.type==='boss'?(e.final?e.boss.art:(e.boss.art||'chef')):(FOES[e.type].art||e.type),final:e.final,first:e.t};groups.push(gr);}
+      gr={key,type:e.type,n:0,hp:e.hp,ap:armorOn()?e.hp*k:0,name:e.type==='boss'?(mys?'??? Le boss mystère':e.boss.name):f.name,art:e.type==='boss'?(e.final?(mys?'boss-mystere':e.boss.art):(e.boss.art||'chef')):(FOES[e.type].art||e.type),final:e.final,first:e.t};groups.push(gr);}
     gr.n++;
   }
   return groups.sort((a,b)=>(a.type==='boss')-(b.type==='boss')||a.first-b.first);
@@ -1067,7 +1078,8 @@ function startWave(){
   if(G.state!=='idle')return;
   if(!G.towers.length){tip('lili-explique','Place d\'abord un gardien : touche un cercle ➕ près du chemin !',5000);return;}
   G.queue=makeWave(G.world,G.wave);G.t=0;G.state='wave';G.lostHeart=false;
-  if(WORLDS[G.world-1].portal)tip('princesse-inquiete','Les 5 grands boss arrivent ensemble ! Déplace tes gardiens pendant la vague pour les suivre sur la route.',7000);
+  if(WORLDS[G.world-1].duo)tip('princesse-inquiete',G.wave===wavesOf(G.world)?'Le boss mystère sort du portail… attention !':'Deux grands boss sortent du portail ! Déplace tes gardiens pour les suivre sur la route.',7000);
+  else if(WORLDS[G.world-1].portal)tip('princesse-inquiete','Les 5 grands boss arrivent ensemble ! Déplace tes gardiens pendant la vague pour les suivre sur la route.',7000);
   else if(G.wave%10===0)tip('princesse-inquiete',G.wave===wavesOf(G.world)?`Attention ! ${WORLDS[G.world-1].boss.name} arrive tout seul : s'il atteint le château, la vague est perdue !`:'Attention, le Chef des Chipeurs arrive avec cette vague !',5000);
   hideTipSoon();refreshHUD();
 }
@@ -1075,6 +1087,7 @@ function spawn(s){
   const wd=WORLDS[G.world-1];
   if(s.type==='boss'){
     const b=s.boss;if(armorOn()&&b.armorK&&s.final)tipOnce('armorboss','lili-mission',`${b.name} a une armure ! Casse-la d'abord avec Rocaillou ou Zapic.`,7000);
+    if(s.mystery&&!P.seenEmp){P.seenEmp=1;save();}
     if(wd.portalAt){G.portalFx=1;burst(wd.portalAt[0],wd.portalAt[1],'#FFD6F5',40);addText(wd.portalAt[0]+170,wd.portalAt[1]+95,b.name+' sort du portail !','#B05AD8',22);}
     G.enemies.push({type:'boss',appear:wd.portalAt?1:0,art:s.final?b.art:(b.art||'chef'),name:b.name,em:b.em,col:b.col,hp:s.hp,max:s.hp,spd:28,rew:s.rew,r:s.final?46:36,hearts:CFG.BOSS_HEARTS,boss:true,final:!!s.final,ap:armorOn()?s.hp*(b.armorK||0):0,apMax:armorOn()?s.hp*(b.armorK||0):0,dist:0,slowF:1,slowT:0,burn:0,burnT:0,ph:Math.random()*6});
     return;
@@ -1111,16 +1124,16 @@ function worldWon(){
   if(n===5)P.unlocked=Math.max(P.unlocked,7);
   if(first&&n===5&&!P.owned.includes('ourdor'))P.owned.push('ourdor');
   if(n===COPI_WORLD&&!P.owned.includes('copi'))P.owned.push('copi');
-  if(first&&WORLDS[n-1].portal&&!P.owned.includes('aiglor'))P.owned.push('aiglor');
+  if(first&&WORLDS[n-1].portal&&!WORLDS[n-1].duo&&!P.owned.includes('aiglor'))P.owned.push('aiglor');
   applyMorph();save();refreshHUD();pushScore(true);
   const next=WORLDS[n];
   openModal(`<h2>${ic('bravo')} Bravo ! Le château est sauvé !</h2>
-    <p>${WORLDS[n-1].portal?`Tu as traversé <b>${WORLDS[n-1].name}</b> et chassé les 5 grands boss !`:`Tu as réussi les ${wavesOf(n)} vagues de <b>${WORLDS[n-1].name}</b> et chassé ${esc(WORLDS[n-1].boss.name)} !`}</p>
+    <p>${WORLDS[n-1].duo?`Tu as vaincu les 10 grands boss et <b>${WORLDS[n-1].boss.name}</b> ! Le royaume de la princesse Lili est sauvé pour toujours !`:WORLDS[n-1].portal?`Tu as traversé <b>${WORLDS[n-1].name}</b> et chassé les 5 grands boss !`:`Tu as réussi les ${wavesOf(n)} vagues de <b>${WORLDS[n-1].name}</b> et chassé ${esc(WORLDS[n-1].boss.name)} !`}</p>
     ${first&&STONE[n]?`<p class="stonewin">${stoneImg(n,'stbig')}<span>Tu as gagné la <b>${STONE[n].name}</b> ! ${P.owned.includes('prismi')?'Prismi peut maintenant se métamorphoser en <b>'+MORPH[MORPH_ORDER[n]].name+'</b> : ouvre sa fiche.':'Elle servira à <b>Prismi</b>, le gardien qui se métamorphose (à acheter avec tes L$).'}</span></p>`:''}
     ${first&&Object.keys(SUPER).find(k=>SUPER[k]===n)?(()=>{const k=Object.keys(SUPER).find(k=>SUPER[k]===n);return `<p class="stonewin">🌟<span>Tu as gagné la <b>Super ${STONE[MORPH[k].stone].name}</b> ! ${MORPH[k].name} devient <b>Super ${MORPH[k].name}</b> : ses dégâts sont doublés !</span></p>`;})():''}
     ${first&&n===COPI_WORLD?`<p class="stonewin"><img class="stbig" src="img/g/copi-1.webp" alt=""><span>Un nouveau gardien te rejoint : <b>Copi</b> ! Il imite le gardien de ton choix avec 80 % de sa puissance.</span></p>`:''}
     ${first&&n===5?`<p class="stonewin">👑<span>Le légendaire <b>Ourdor</b>, l'ours à l'armure d'or, rejoint ton équipe ! Et un mystérieux <b>Portail des Rêves</b> vient de s'ouvrir…</span></p>`:''}
-    ${first&&WORLDS[n-1].portal?`<p class="stonewin">👑<span>Le légendaire <b>Aiglor</b>, l'aigle d'argent et d'or, rejoint ton équipe !</span></p>`:''}
+    ${first&&WORLDS[n-1].portal&&!WORLDS[n-1].duo?`<p class="stonewin">👑<span>Le légendaire <b>Aiglor</b>, l'aigle d'argent et d'or, rejoint ton équipe !</span></p>`:''}
     ${next?`<p>Un nouveau monde t'attend : <b>${wImg(next.id)} ${next.name}</b>. Tes gardiens gardent toutes leurs améliorations.</p>`:`<p>Tu as fini tous les mondes : tu fais partie des <b>Grands Gardiens</b> du château ! La princesse Lili te dit merci. D'autres mondes arrivent bientôt…</p>`}
     <div class="right">${next?`<button class="b-pink" onclick="closeModal();enterWorld(${next.id})">${wImg(next.id)} En route !</button>`:''}<button onclick="showWorlds()">🗺️ Les mondes</button></div>`,'princesse-victoire');
   if(n===DRAGO_WORLD&&!dragoOwned())setTimeout(dragoChoice,600);
@@ -1128,11 +1141,11 @@ function worldWon(){
 function defeat(){
   // Points de reprise tous les 25 : une fois la vague 25 (50, 75) atteinte, on ne retombe jamais en dessous ;
   // à la dernière vague (le grand boss), on la recommence autant de fois qu'il faut
-  G.state='over';const w=G.wave,last=wavesOf(G.world),cp=w>=last?last:w>=CFG.CHECKPOINT?Math.floor(w/CFG.CHECKPOINT)*CFG.CHECKPOINT:1; // palier atteint = gardé (25, 50, 75)
+  G.state='over';const w=G.wave,last=wavesOf(G.world),cp=WORLDS[G.world-1].duo?w:w>=last?last:w>=CFG.CHECKPOINT?Math.floor(w/CFG.CHECKPOINT)*CFG.CHECKPOINT:1; // palier atteint = gardé (25, 50, 75)
   G.wave=cp;G.hearts=maxHearts();saveRun();
   openModal(`<h2>Oh non ! Les Chipeurs sont entrés…</h2>
     <p>Ils ont chipé le goûter de la princesse Lili ! Mais pas de panique : <b>tes gardiens gardent toutes leurs améliorations</b> et tes LiliDollars.</p>
-    <p>Améliore-les un peu, puis on recommence ${WORLDS[G.world-1].portal?'<b>le combat contre les 5 boss</b>':cp===last?'<b>le combat contre le grand boss</b> (vague '+cp+')':cp===1?'à la <b>vague 1</b>':'à la <b>vague '+cp+'</b> (le dernier point de reprise)'}.</p>
+    <p>Améliore-les un peu, puis on recommence ${WORLDS[G.world-1].duo?(cp===last?'<b>le combat contre le boss mystère</b>':'à la <b>vague '+cp+'</b> du portail'):WORLDS[G.world-1].portal?'<b>le combat contre les 5 boss</b>':cp===last?'<b>le combat contre le grand boss</b> (vague '+cp+')':cp===1?'à la <b>vague 1</b>':'à la <b>vague '+cp+'</b> (le dernier point de reprise)'}.</p>
     <div class="right"><button onclick="showTeam()">🛡️ Équipe</button><button class="b-pink" onclick="closeModal();resetField();refreshHUD()">${ic('recommencer')} On recommence !</button></div>`,'princesse-inquiete');
 }
 
@@ -1623,8 +1636,8 @@ function chooseStarter(){
     <div class="cards">${STARTERS.map(g=>gCard(g,`pickStarter('${g}')`)).join('')}</div>`,'duo-equipe',true,true);
 }
 function pickStarter(gid){P.starter=gid;P.owned=[gid];save();closeModal();enterWorld(1);}
-const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1};
-const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9',8:'#F28C28',9:'#3E9B4F',10:'#8A3FB8',11:'#E8B21A'};
+const MINI_OK={12:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1};
+const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9',8:'#F28C28',9:'#3E9B4F',10:'#8A3FB8',11:'#E8B21A',12:'#5A2A8A'};
 // Monde déjà réussi : on choisit d'où recommencer (début, un palier ou juste le boss)
 function startPoints(n){const N=wavesOf(n),a=[1];for(let w=25;w<N;w+=25)a.push(w);a.push(N);return a;}
 function worldStart(n){
@@ -1646,7 +1659,7 @@ function showWorlds(){
     const n=w.id,st=P.worlds[n],lock=n>P.unlocked,run=P.runs[n],cur=run?run.wave:st.cp,done=st.done&&!run;
     const pct=done?100:Math.round((cur-1)/wavesOf(n)*100);
     const badge=lock?'':st.done?'<img class="wmedal" src="img/ui/medaille.webp" alt="Réussi">':'';
-    const info=lock?'Réussis le monde d\'avant pour l\'ouvrir':done?'Réussi ! Rejoue pour gagner des L$':w.portal?'Une seule vague : les 5 grands boss !':`Vague <b>${cur}</b> sur ${wavesOf(n)}`;
+    const info=lock?'Réussis le monde d\'avant pour l\'ouvrir':done?'Réussi ! Rejoue pour gagner des L$':w.duo?'Les 10 grands boss 2 par 2, puis un boss mystère !':w.portal?'Une seule vague : les 5 grands boss !':`Vague <b>${cur}</b> sur ${wavesOf(n)}`;
     return `<div class="wcard${lock?' locked':''}${done?' done':''}" style="--c:${WORLD_COL[n]||'#7A4FC8'}" ${lock?'':done&&!w.portal?`onclick="worldStart(${n})"`:`onclick="closeModal();enterWorld(${n})"`}>
       <div class="wimg${w.portal&&!MINI_OK[n]?' portal':''}" style="background-image:url(img/map-${n}-mini.webp)"><span class="wnum">${wNum(n)}</span>${badge}${lock?'<span class="wlock"><img src="img/ui/cadenas.webp" alt="Verrouillé"></span>':''}${w.portal?`<span class="wb5">${WORLDS.slice(0,5).map(x=>`<img src="img/f/${x.boss.art}.webp" alt="">`).join('')}</span>`:''}<img class="wboss${w.portal?' hide':''}${(FOE_FACE[w.boss.art]||1)>0?' flip':''}" src="img/f/${w.boss.art}.webp" alt="${w.boss.name}" title="${w.boss.name}"></div>
       <div class="winfo"><b>${w.name}</b>${lock?'':`<div class="wbar"><i style="width:${pct}%"></i></div>`}<small>${info}</small></div></div>`;
@@ -1919,6 +1932,7 @@ const THEMES={
   marais: {bg1:'#6FA46B',bg2:'#4E7F57',road:'#B9A57A',edge:'#6E6040'},
   futur:  {bg1:'#2E3468',bg2:'#1B1F44',road:'#9FE8F2',edge:'#3D7FB0'},
   soleil: {bg1:'#F7B548',bg2:'#E98A2E',road:'#6B3B2A',edge:'#3E2018'},
+  chaos:  {bg1:'#2A1A4A',bg2:'#140A2A',road:'#F2C84A',edge:'#B08A2A'},
   orage:  {bg1:'#4A3A6A',bg2:'#2E2448',road:'#5A5068',edge:'#F2E04A'},
   poison: {bg1:'#4A4F5A',bg2:'#33363F',road:'#5A5F6A',edge:'#E8C22A'},
   jungle: {bg1:'#5E9E4A',bg2:'#3F7A35',road:'#B8955E',edge:'#5A3F22'},
