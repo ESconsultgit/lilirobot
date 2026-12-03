@@ -356,7 +356,16 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
 #sheetM.full .bigG{display:block!important;width:min(36vw,460px);max-height:92dvh;object-fit:contain;margin:0 0 0 max(8px,env(safe-area-inset-left));animation:bob 2.4s ease-in-out infinite}
 #sheetM.full .box.sheet{width:auto;flex:1;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:-6px 0 24px rgba(42,31,61,.12);padding:14px max(18px,env(safe-area-inset-right)) 12px 18px}
 .stk{grid-template-columns:minmax(0,1fr)}.stk>.pane{min-width:0}#sheetM.full .box.sheet{min-width:0}.sheet .gfs figure{background:#F1ECF7}.sheet .gfs figcaption{color:var(--ink)}.sheet .gfs img{height:min(42dvh,320px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}.sheet .gfs figure.no img{filter:brightness(0) opacity(.3)}
-.wstart{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.wstart button{flex:1 1 160px;font-size:18px;padding:14px}
+.scards{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px}
+.scard{flex:1 1 0;min-width:118px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 0 rgba(42,31,61,.12),0 6px 16px rgba(42,31,61,.12);border:3px solid var(--c);cursor:pointer;transition:transform .12s}
+.scard:active{transform:scale(.96)}.scard .simg{height:112px;background-size:cover;background-position:center;position:relative}
+.scard .spct{position:absolute;right:8px;bottom:6px;background:var(--c);color:#fff;font-weight:800;border-radius:12px;padding:2px 10px;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.scard .sinfo{padding:8px 10px 10px}.scard .sinfo b{display:block;font-size:17px}.scard .sinfo small{opacity:.7}
+.scard .wbar{height:8px;border-radius:5px;background:#EEE6F6;margin:5px 0;overflow:hidden}.scard .wbar i{display:block;height:100%;background:var(--c)}
+.scard.boss{background:radial-gradient(circle at 50% 35%,#5a3a8a,#24163e);color:#fff;border-color:#FFD24A}
+.scard.boss .simg{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,210,74,.45),transparent 70%)}
+.scard.boss .simg img{height:118px;margin-top:6px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:bob 2.4s ease-in-out infinite}
+.scard.boss .sinfo b{color:#FFD24A}.scard.boss .sinfo small{opacity:.85}
 </style>
 </head>
 <body>
@@ -373,7 +382,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 94</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 95</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -1580,9 +1589,15 @@ const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'
 function startPoints(n){const N=wavesOf(n),a=[1];for(let w=25;w<N;w+=25)a.push(w);a.push(N);return a;}
 function worldStart(n){
   const w=WORLDS[n-1],N=wavesOf(n);if(!P.worlds[n]||!P.worlds[n].done){closeModal();enterWorld(n);return;}
-  openModal(`<h2>${wImg(n)} ${w.name}</h2><p>Tu as déjà sauvé ce monde ! D'où veux-tu recommencer ?</p>
-    <div class="wstart">${startPoints(n).map(v=>`<button class="${v===N?'b-pink':''}" onclick="startAt(${n},${v})">${v===1?'🏁 Depuis le début':v===N?`👑 Juste le boss (${w.boss.name})`:'🚩 Vague '+v}</button>`).join('')}</div>
-    <div class="right"><button onclick="showWorlds()">⬅️ Retour</button></div>`,null,false,true);
+  const col=WORLD_COL[n]||'#7A4FC8';
+  const card=v=>{
+    if(v===N)return `<div class="scard boss" style="--c:${col}" onclick="startAt(${n},${v})"><div class="simg"><img src="img/f/${w.boss.art}.webp" alt=""></div><div class="sinfo"><b>👑 Le boss</b><small>${w.boss.name.split(',')[0]}</small></div></div>`;
+    const pct=v===1?0:Math.round(v/N*100);
+    return `<div class="scard" style="--c:${col}" onclick="startAt(${n},${v})"><div class="simg" style="background-image:url(img/map-${n}-mini.webp)">${v===1?'':`<span class="spct">${pct} %</span>`}</div><div class="sinfo"><b>${v===1?'🏁 Le début':'🚩 Vague '+v}</b><div class="wbar"><i style="width:${pct}%"></i></div></div></div>`;
+  };
+  openModal(`<h2>${wImg(n)} ${w.name} <img class="wmedal" style="position:static;width:30px;vertical-align:middle" src="img/ui/medaille.webp" alt=""></h2><p class="small">Tu as déjà sauvé ce monde ! D'où veux-tu recommencer ?</p>
+    <div class="scards">${startPoints(n).map(card).join('')}</div>
+    <div class="right"><button onclick="showWorlds()">⬅️ Les mondes</button></div>`,null,false,true);
 }
 function startAt(n,v){if(!P.worlds[n]||!P.worlds[n].done||!startPoints(n).includes(v))return;closeModal();delete P.runs[n];enterWorld(n);G.wave=v;G.hearts=maxHearts();saveRun();refreshHUD();}
 function showWorlds(){
