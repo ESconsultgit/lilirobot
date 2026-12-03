@@ -387,7 +387,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 99</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 100</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -1868,7 +1868,7 @@ function impact(p){
 // ---------- Dessin ----------
 const cv=$('cv'),ctx=cv.getContext('2d');let K=1,BG=null;
 function resize(){
-  const st=$('cvWrap'),sw=st.clientWidth,sh=st.clientHeight;
+  const st=$('cvWrap'),cs=getComputedStyle(st),sw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),sh=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   // les gardiens et les méchants restent toujours sur les côtés (tablettes, Z Fold ouvert) : jamais par-dessus la map
   // écran presque carré (Z Fold ouvert, tablette 4:3) : gardiens en haut, méchants en bas, la map garde toute la largeur
   const sideW=Math.max(64,Math.min(120,sw*0.08)),vb=(sh-sw*9/16)/2,tb=vb>=84,BH=tb?Math.min(130,vb):0;
@@ -1880,7 +1880,7 @@ function resize(){
   G.tb=tb;G.side=tb||band>=58;G.band=tb?0:band;G.sideIcon=tb?Math.max(30,Math.min(56,BH-52)):Math.max(26,Math.min(44,band-16));
   document.querySelector('.app').classList.toggle('side',G.side);document.querySelector('.app').classList.toggle('tb',tb);
   if(tb){const L=$('benchL'),R=$('benchR');L.style.left=R.style.left=cv.offsetLeft+'px';L.style.width=R.style.width=cw+'px';L.style.height=R.style.height=BH+'px';L.style.bottom=R.style.bottom='auto';L.style.top=cv.offsetTop-BH+'px';R.style.top=cv.offsetTop+ch+'px';}
-  else if(G.side){const L=$('benchL'),R=$('benchR');L.style.left=cv.offsetLeft-band+'px';L.style.width=band+'px';R.style.left=cv.offsetLeft+cw+'px';R.style.width=band+'px';L.style.top=R.style.top=cv.offsetTop+'px';L.style.bottom=R.style.bottom='auto';L.style.height=R.style.height=ch+'px';}
+  else if(G.side){const L=$('benchL'),R=$('benchR'),bl=Math.max(0,cv.offsetLeft),br=Math.max(0,st.clientWidth-cv.offsetLeft-cw);L.style.left=cv.offsetLeft-bl+'px';L.style.width=bl+'px';R.style.left=cv.offsetLeft+cw+'px';R.style.width=br+'px';G.sideIcon=Math.max(26,Math.min(44,Math.min(bl,br)-16));L.style.top=R.style.top=cv.offsetTop+'px';L.style.bottom=R.style.bottom='auto';L.style.height=R.style.height=ch+'px';}
   if(P){renderBench();renderSideFoes();}
   const o=$('ov');o.style.left=cv.offsetLeft+'px';o.style.top=cv.offsetTop+'px';o.style.width=cw+'px';o.style.height=ch+'px';
 }
