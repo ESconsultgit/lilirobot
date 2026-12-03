@@ -471,3 +471,6 @@ Map : `guide-map-9.png` (boucle avec pont), source `sources/map-9.jpg`. Boss Car
 
 ## Monde 9 — le Labo Toxique
 Map : `guide-map-10.png` (chemin en serpent), source `sources/map-10.jpg`. Boss Venomos : `sources/boss-serpent.jpg` (2e essai ; le 1er avait un fond beige et pas de piques). Chipeurs toxiques + Golem : `sources/chipeurs-poison.jpg` (découpe par zones, le fantôme touchait la massue du Golem).
+
+## Monde 10 — l'Orage Électrique (final)
+Map : `guide-map-11.png` (chemin en éclairs), source `sources/map-11.jpg`. Boss Voltax : `sources/boss-hamster.jpg` (fond magenta). Chipeurs de l'orage + Golem Batterie : `sources/chipeurs-elec.jpg` (fond vert, découpe par zones avec masques).
