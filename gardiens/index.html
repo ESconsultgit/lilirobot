@@ -387,7 +387,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 98</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 99</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -666,6 +666,8 @@ function showCopi(){
     <div class="morphs copis">${list}</div>
     ${s&&GUARD[cur].kind!=='coin'&&GUARD[cur].kind!=='psy'?`<div class="tiles"><div class="tile"><b>${fmt(s.dmg)}</b><small>dégâts / tir</small></div><div class="tile"><b>${String(s.rate.toFixed(1)).replace('.',',')}</b><small>tirs / s</small></div><div class="tile"><b>${fmt(s.rg)}</b><small>portée</small></div></div>`:''}`,'copi',1,t&&t.x>W/2?'left':'right');
 }
+// Gardiens à libérer déjà mérités (vague dépassée avant que le gardien existe) : on les donne au chargement
+function catchUpGifts(){if(!P)return;if(modalOpen){clearTimeout(G.cugT);G.cugT=setTimeout(catchUpGifts,2000);return;}const bd=statD().best||{};for(const k in BOSS_GIFT){const g=BOSS_GIFT[k],[w,v]=k.split('-').map(Number);if(!P.owned.includes(g)&&((P.worlds[w]&&P.worlds[w].done)||(bd[w]||0)>=v||(G.world===w&&G.wave>v))){bossGift(g);return;}}}
 function giftOf(gid){for(const k in BOSS_GIFT)if(BOSS_GIFT[k]===gid){const[w,v]=k.split('-');return{world:+w,wave:+v};}return null;}
 const FORMS=['','bébé','grand','super','ultime'];
 // Nom de chaque forme d'évolution (forme 1 = nom de base)
@@ -902,6 +904,7 @@ function enterWorld(n){
   G.wave=r?r.wave:P.worlds[n].cp;G.hearts=r?r.hearts:maxHearts();
   resetField();buildTowers();buildBg();save();refreshHUD();
   if(!G.towers.length)benchOpen(true);
+  setTimeout(catchUpGifts,600);
   if(!P.tips.place)setTimeout(()=>tipOnce('place','lili-explique',`Fais glisser ${GUARD[P.starter].name} depuis la liste des gardiens jusqu'à un cercle ➕ près du chemin. Il attaquera les Chipeurs tout seul !`,10000),400);
   else if(P.auto)G.autoT=CFG.AUTO_DELAY;
 }
@@ -1580,7 +1583,7 @@ function selectProfile(id){
   PID=id;P=s;LS.set('gardiens-last',id);
   WORLDS.forEach(w=>{P.worlds[w.id]=P.worlds[w.id]||{cp:1,done:false};P.place[w.id]=P.place[w.id]||{};});
   WORLDS.forEach(w=>{if(P.worlds[w.id].done&&w.id<WORLDS.length)P.unlocked=Math.max(P.unlocked,w.id+1);});if(P.worlds[5].done)P.unlocked=Math.max(P.unlocked,7);
-  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');{const d=dragoOwned();if(d&&!P.dragoV2){P.up[d]={pw:0,rg:0,sp:0,ca:0};P.dragoV2=1;save();}}applyMorph();pushScore(true);if(!dragoOwned()&&P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done)setTimeout(dragoChoice,1200);
+  initStats();LEGEND.forEach(g=>{if(!P.owned.includes(g)&&legReady(g))P.owned.push(g);});if(P.worlds[COPI_WORLD]&&P.worlds[COPI_WORLD].done&&!P.owned.includes('copi'))P.owned.push('copi');{const d=dragoOwned();if(d&&!P.dragoV2){P.up[d]={pw:0,rg:0,sp:0,ca:0};P.dragoV2=1;save();}}applyMorph();pushScore(true);setTimeout(catchUpGifts,900);if(!dragoOwned()&&P.worlds[DRAGO_WORLD]&&P.worlds[DRAGO_WORLD].done)setTimeout(dragoChoice,1200);
   if(P.sealBroken===1){P.sealBroken=2;save();openModal(`<h2>🔒 Partie modifiée</h2><p>Cette partie a été modifiée en dehors du jeu. Tu peux continuer à jouer, mais elle <b>ne compte plus pour le classement</b>.</p>
     <div class="right"><button class="b-pink" onclick="reselect()">OK</button></div>`,'princesse-inquiete',true);return;}
   if(!P.starter){chooseStarter();return;}
