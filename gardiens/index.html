@@ -382,7 +382,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 95</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 96</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -1852,7 +1852,9 @@ function impact(p){
 const cv=$('cv'),ctx=cv.getContext('2d');let K=1,BG=null;
 function resize(){
   const st=$('cvWrap'),sw=st.clientWidth,sh=st.clientHeight;
-  let cw=Math.min(sw,sh*16/9),ch=cw*9/16;
+  // les gardiens et les méchants restent toujours sur les côtés (tablettes, Z Fold ouvert) : jamais par-dessus la map
+  const sideW=Math.max(64,Math.min(120,sw*0.08));
+  let cw=Math.min(sw-2*sideW,sh*16/9),ch=cw*9/16;
   const dpr=Math.min(3,window.devicePixelRatio||1);
   cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
   K=cv.width/W;buildBg();
