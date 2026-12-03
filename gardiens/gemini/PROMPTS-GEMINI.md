@@ -468,3 +468,6 @@ Fond bleu #0000FF, les deux versions côte à côte, 3 prompts (bébé → jeune
 
 ## Monde 8 — la Jungle Carnivore
 Map : `guide-map-9.png` (boucle avec pont), source `sources/map-9.jpg`. Boss Carnivora : `sources/boss-carnivora.jpg` (fond bleu). Chipeurs de la jungle : `sources/chipeurs-plante.jpg` (7, fond bleu, `cut_blobs.py`) + Golem `sources/chipeurs-plante-golem.jpg`. Glandou : `sources/glandou.jpg` (fond magenta ; un « arbre façon Groot » a été refusé par Gemini, d'où le gland → chêne).
+
+## Monde 9 — le Labo Toxique
+Map : `guide-map-10.png` (chemin en serpent), source `sources/map-10.jpg`. Boss Venomos : `sources/boss-serpent.jpg` (2e essai ; le 1er avait un fond beige et pas de piques). Chipeurs toxiques + Golem : `sources/chipeurs-poison.jpg` (découpe par zones, le fantôme touchait la massue du Golem).

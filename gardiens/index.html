@@ -373,7 +373,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 93</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 94</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -557,6 +557,10 @@ const BIOME={
   futur:  {zapic:{pw:1.3,txt:'toute la cité marche à l\'électricité'},
            etoilette:{rg:1.2,txt:'les néons de la cité brillent comme des étoiles'},
            gouttine:{pw:0.85,txt:'l\'eau et les machines ne s\'aiment pas'}},
+  poison: {gloupi:{pw:1.3,txt:'le poison est partout dans le labo'},
+           dragopoison:{pw:1.2,txt:'le dragon de poison adore les fumées toxiques'},
+           feuillou:{pw:0.85,txt:'le poison fane ses feuilles'},
+           glandou:{pw:0.85,txt:'le poison fane ses feuilles'}},
   marais: {gloupi:{pw:1.3,txt:'le marais est plein de gelée et de bulles'},
            feuillou:{rg:1.15,txt:'les roseaux et les lianes poussent partout'},
            zapic:{pw:1.15,txt:'l\'eau du marais conduit l\'électricité'},
@@ -705,16 +709,26 @@ const FOES={
   feuille:{name:'Lutin Feuille',      em:'🍃',col:'#8BC34A',hp:36, spd:80, rew:5, r:20,fly:true,art:'feuille',old:'volant'},
   pollen: {name:'Fantôme Pollen',     em:'✨',col:'#E8E6B0',hp:44, spd:60, rew:6, r:20,ghost:true,art:'pollen',old:'fantome'},
   golem:  {name:'Golem de Pierre',    em:'🗿',col:'#7D8580',hp:300,spd:24, rew:24,r:36,armor:true,armorK:2.6,art:'golem',old:'costaud'},
+  // Chipeurs du labo toxique (monde 9)
+  tox:     {name:'Chipeur Toxique',    em:'🧪',col:'#9BCB3C',hp:34, spd:58, rew:4, r:21,art:'tox',old:'chipeur'},
+  fiole:   {name:'Fusée Fiole',        em:'⚗️',col:'#B0306A',hp:16, spd:128,rew:3, r:17,art:'fiole',old:'fusee'},
+  baril:   {name:'Costaud Baril',      em:'🛢️',col:'#8A5A2A',hp:125,spd:32, rew:9, r:29,armor:true,armorK:0.7,art:'baril',old:'costaud'},
+  hazmat:  {name:'Chevalier Danger',   em:'⚠️',col:'#E8C22A',hp:56, spd:48, rew:7, r:23,armor:true,armorK:1.6,art:'hazmat',old:'casque'},
+  ailetox: {name:'Lutin Ailé',         em:'🦇',col:'#A8D840',hp:38, spd:80, rew:5, r:20,fly:true,art:'ailetox',old:'volant'},
+  gaztox:  {name:'Fantôme Gaz',        em:'💨',col:'#B8E86A',hp:46, spd:60, rew:6, r:20,ghost:true,art:'gaztox',old:'fantome'},
+  golemtox:{name:'Golem Toxique',      em:'🛢️',col:'#5A4A3A',hp:310,spd:24, rew:24,r:36,armor:true,armorK:2.6,art:'golemtox',old:'costaud'},
   brume:  {name:'Fantôme des Brumes', em:'🌫️',col:'#BFE6F0',hp:42, spd:60, rew:6, r:20,ghost:true,art:'brume',old:'fantome'}
 };
 // [monde, vague] d'apparition de chaque méchant, et son poids dans les vagues
 const INTRO_MER={pirate:4,jetski:2,scaph:1.5,chevalier:2,mouette:2,brume:1.5},INTRO_FEU={braise:4,comete:2,magma:1.5,forgeron:2,flamme:2,fumee:1.5};
 const INTRO_PLANTE={liane:4,graine:2,mousse:1.5,ecorce:2,feuille:2,pollen:1.5,golem:0.35};
-const FOE_SET={mer:INTRO_MER,feu:INTRO_FEU,plante:INTRO_PLANTE};
+const INTRO_POISON={tox:4,fiole:2,baril:1.5,hazmat:2,ailetox:2,gaztox:1.5,golemtox:0.4};
+const FOE_SET={mer:INTRO_MER,feu:INTRO_FEU,plante:INTRO_PLANTE,poison:INTRO_POISON};
 const INTRO={chipeur:[1,1,4],fusee:[1,3,2],costaud:[1,6,1.5],casque:[2,2,2],volant:[2,5,2],fantome:[3,3,1.5]};
 
 // ---------- Les mondes ----------
 const CHEF_VOLCAN={name:'Chef Volcan',em:'🌋',col:'#8E1F1F',art:'chefvolcan',armorK:0.6};
+const CHEF_CHIMISTE={name:'Savant Fou des Chipeurs',em:'🧪',col:'#7A2A6A',art:'chefchimiste',armorK:0.6};
 const CHEF_JUNGLE={name:'Chef de la Jungle',em:'🌿',col:'#2E6B2A',art:'chefjungle',armorK:0.6};
 const CAPITAINE={name:'Capitaine des Chipeurs',em:'🦜',col:'#1E5A8C',art:'capitaine',armorK:0.6};
 const WORLDS=[
@@ -751,7 +765,11 @@ const WORLDS=[
   // Monde 8 : la Jungle Carnivore. Le chemin fait une boucle (pont) ; plantes +20 % de vitesse de tir, les autres −10 %
   {id:9,num:8,waves:100,name:'La Jungle Carnivore',em:'🌿',theme:'jungle',dFrom:130,dStep:0.666,hpK:1,bossK:1.56,foes:'plante',chef:CHEF_JUNGLE,
    boss:{armorK:3,art:'boss-plante',name:'Carnivora, la plante à 3 têtes',em:'🌱',col:'#3E8E3A'},
-   path:[[-40,560],[1000,560],[1000,170],[560,170],[560,760],[1180,760],[1180,422],[1390,422]]}
+   path:[[-40,560],[1000,560],[1000,170],[560,170],[560,760],[1180,760],[1180,422],[1390,422]]},
+  // Monde 9 : le Labo Toxique. Le chemin ondule comme un serpent ; boss Venomos
+  {id:10,num:9,waves:100,name:'Le Labo Toxique',em:'☣️',theme:'poison',dFrom:140,dStep:0.666,hpK:1,bossK:2.2,foes:'poison',chef:CHEF_CHIMISTE,
+   boss:{armorK:2,art:'boss-serpent',name:'Venomos, le serpent toxique',em:'🐍',col:'#7A3A9A'},
+   path:[[-40,130],[1180,130],[1180,300],[240,300],[240,520],[1000,520],[1000,770],[1230,770],[1230,422],[1390,422]]}
 ];
 // Sens dans lequel regarde chaque image de méchant (1 = vers la droite, -1 = vers la gauche)
 const FOE_FACE={'boss-taupe':-1,'boss-dragon':-1};
@@ -956,6 +974,13 @@ const FOE_INFO={
   feuille:{txt:'Vole sur ses ailes de feuilles : pas ralenti, pas repoussé.',best:['lunette','braisou','etoilette']},
   pollen:{txt:'Invisible dans son nuage de pollen : seule Étoilette le voit. Démasqué, il devient un Chipeur de la jungle.',best:['etoilette']},
   golem:{txt:'Rare et énorme : une armure de pierre gigantesque. Casse-la avec Rocaillou, Zapic ou Gloupi !',best:['rocaillou','gloupi','zapic']},
+  tox:{txt:'Le Chipeur du labo toxique.',best:['braisou','zapic','lunette']},
+  fiole:{txt:'Sur sa fiole qui bout, il file à toute vitesse !',best:['glandou','feuillou','hypnou']},
+  baril:{txt:'Très costaud, caché dans un baril rouillé : une petite armure.',best:['gloupi','lunette','rocaillou']},
+  hazmat:{txt:'Armure rayée jaune et noir très épaisse : casse-la d\'abord !',best:['rocaillou','zapic','gloupi']},
+  ailetox:{txt:'Vole sur ses ailes : pas ralenti, pas repoussé.',best:['lunette','braisou','etoilette']},
+  gaztox:{txt:'Invisible dans son nuage de gaz : seule Étoilette le voit. Démasqué, il devient un Chipeur toxique.',best:['etoilette']},
+  golemtox:{txt:'Rare et énorme : fait de barils et de métal, son armure est gigantesque. Casse-la avec Rocaillou, Zapic ou Gloupi !',best:['rocaillou','gloupi','zapic']},
   boss:{txt:'Énorme, enlève 5 cœurs s\'il arrive au château.',best:['lunette','braisou','givrou']}
 };
 function waveSummary(world,w){
@@ -1550,7 +1575,7 @@ function chooseStarter(){
 }
 function pickStarter(gid){P.starter=gid;P.owned=[gid];save();closeModal();enterWorld(1);}
 const MINI_OK={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1};
-const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9',8:'#F28C28',9:'#3E9B4F'};
+const WORLD_COL={1:'#6DBE5B',2:'#6FA8DC',3:'#E2683A',4:'#3FA38A',5:'#3C5BD6',6:'#C04FD0',7:'#1E8FC9',8:'#F28C28',9:'#3E9B4F',10:'#8A3FB8'};
 // Monde déjà réussi : on choisit d'où recommencer (début, un palier ou juste le boss)
 function startPoints(n){const N=wavesOf(n),a=[1];for(let w=25;w<N;w+=25)a.push(w);a.push(N);return a;}
 function worldStart(n){
@@ -1647,9 +1672,9 @@ function seenBy(e){return !e.ghost||!!e.revealed;}
 function starSees(e){if(!e.ghost||e.revealed)return false;return G.towers.some(t=>GUARD[t.gid].sees&&Math.hypot(t.x-e.x,t.y-e.y)<=stats(t.gid).rg+e.r);}
 // Fantôme démasqué par Étoilette : il se transforme en vrai méchant.
 // Niveau ⭐ : toujours un simple Chipeur. Niveaux ⭐⭐ et ⭐⭐⭐ : surprise (Chipeur, Fusée, Costaud, Casqué ou Volant).
-const GHOST_INTO=['chipeur','fusee','costaud','casque','volant'],GHOST_INTO_MER=['pirate','jetski','scaph','chevalier','mouette'],GHOST_INTO_FEU=['braise','comete','magma','forgeron','flamme'],GHOST_INTO_PLANTE=['liane','graine','mousse','ecorce','feuille'];
+const GHOST_INTO=['chipeur','fusee','costaud','casque','volant'],GHOST_INTO_MER=['pirate','jetski','scaph','chevalier','mouette'],GHOST_INTO_FEU=['braise','comete','magma','forgeron','flamme'],GHOST_INTO_PLANTE=['liane','graine','mousse','ecorce','feuille'],GHOST_INTO_POISON=['tox','fiole','baril','hazmat','ailetox'];
 function unmask(e){
-  const fz=WORLDS[G.world-1].foes,gl=fz==='mer'?GHOST_INTO_MER:fz==='feu'?GHOST_INTO_FEU:fz==='plante'?GHOST_INTO_PLANTE:GHOST_INTO,into=P.diff===1?gl[0]:gl[Math.floor(Math.random()*gl.length)],f=FOES[into],k=e.max/FOES[e.type].hp,frac=e.hp/e.max;
+  const fz=WORLDS[G.world-1].foes,gl=fz==='mer'?GHOST_INTO_MER:fz==='feu'?GHOST_INTO_FEU:fz==='plante'?GHOST_INTO_PLANTE:fz==='poison'?GHOST_INTO_POISON:GHOST_INTO,into=P.diff===1?gl[0]:gl[Math.floor(Math.random()*gl.length)],f=FOES[into],k=e.max/FOES[e.type].hp,frac=e.hp/e.max;
   burst(e.x,e.y,'#E9E4FF',16);addText(e.x,e.y-34,`Démasqué : ${f.name} !`,'#C2367A',18);
   Object.assign(e,{type:into,art:f.art||into,name:f.name,em:f.em,col:f.col,max:f.hp*k,hp:f.hp*k*frac,spd:f.spd*(0.95+Math.random()*0.1),r:f.r,rew:Math.max(e.rew,Math.round(e.rew*f.rew/FOES[e.type].rew)),
     ghost:false,revealed:true,seen:true,fly:!!f.fly,armor:!armorOn()&&!!f.armor,ap:armorOn()?f.hp*k*(f.armorK||0):0,apMax:armorOn()?f.hp*k*(f.armorK||0):0});
@@ -1830,6 +1855,7 @@ const THEMES={
   marais: {bg1:'#6FA46B',bg2:'#4E7F57',road:'#B9A57A',edge:'#6E6040'},
   futur:  {bg1:'#2E3468',bg2:'#1B1F44',road:'#9FE8F2',edge:'#3D7FB0'},
   soleil: {bg1:'#F7B548',bg2:'#E98A2E',road:'#6B3B2A',edge:'#3E2018'},
+  poison: {bg1:'#4A4F5A',bg2:'#33363F',road:'#5A5F6A',edge:'#E8C22A'},
   jungle: {bg1:'#5E9E4A',bg2:'#3F7A35',road:'#B8955E',edge:'#5A3F22'},
   eau:    {bg1:'#9AD07E',bg2:'#7DBB66',road:'#E8D3A2',edge:'#9C7A4C'},
   reve:   {bg1:'#7B4FC8',bg2:'#E26BB5',road:'#FFE9A8',edge:'#FF9AD5'}
