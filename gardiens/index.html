@@ -387,7 +387,7 @@ input.txt{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border
         <button id="bMore" class="fab" aria-label="Boutons">☰</button>
         <div id="moreList">
           <div id="sPlayer"></div>
-          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 97</div>
+          <div id="sVer" style="font-size:11px;text-align:center;opacity:.6">version 98</div>
           <button id="bAuto"><img class="ic" src="img/ui/auto.webp" alt=""> Auto</button>
           <button id="bSpeed"><img class="ic" src="img/ui/vitesse.webp" alt=""> ×1</button>
           <button id="bPause"><img class="ic" src="img/ui/pause.webp" alt=""> Pause</button>
@@ -472,6 +472,7 @@ const GUARD={
   hypnou:   {name:'Hypnou',   em:'🌀',col:'#B57EDC',elem:'Psy',        pow:'Endort un méchant quelques secondes (il s\'arrête) et double les dégâts des gardiens autour de lui. Il ne tire pas.',kind:'psy',dmg:0,rg:190,rate:0.4,stun:3},
   dragofeu:   {name:'Flamigon', em:'🐉',col:'#E8502A',elem:'Feu (dragon)',pow:'Un dragon qui crache de grosses flammes sur un méchant et le fait brûler.',kind:'fire',dmg:35,rg:165,rate:1.0},
   dragopoison:{name:'Toxigon',  em:'🐲',col:'#7CC63A',elem:'Poison (dragon)',pow:'Un dragon qui crache un nuage de poison : il touche plusieurs méchants et le poison passe sous l\'armure.',kind:'poison',dmg:15,rg:155,rate:1.1,splash:60,poison:0.45},
+  grenou:   {name:'Psychéroa',em:'🐸',col:'#7CD63A',elem:'Poison-Plante',pow:'Un gros coup de langue empoisonné, une seule fois par Chipeur : il reste malade (il perd de la vie toutes les 2 s) et ralenti de 30 % jusqu\'au bout.',kind:'frog',dmg:50,rg:160,rate:0.8,frogDot:0.12,frogSlow:0.3},
   glandou:  {name:'Chênou',  em:'🌰',col:'#8A6A3A',elem:'Plante',     pow:'Ses longues lianes attrapent les Chipeurs et les ralentissent beaucoup.',kind:'vine',dmg:16,rg:165,rate:1.0,slow:0.45,slowT:1.8},
   // Gardiens légendaires : ils n'évoluent pas, ne font pas de dégâts, ne comptent pas dans les places
   // (un seul légendaire à la fois sur la map) et renforcent TOUS les gardiens de la map
@@ -543,6 +544,7 @@ const SPEC={
   lunette:  {arm:1.0,life:1.25,role:'🌙 Tire de très loin',fort:'les boss et les Costauds',faible:'les groupes (un seul méchant à la fois), tire lentement',astuce:'Choisis sa cible : « le plus costaud » pour les boss, « les armures » contre les Casqués.'},
   dragofeu:   {arm:0.6,life:1.5, role:'🐉 Dragon de feu : énormes dégâts sur la vie',fort:'les boss et les gros Chipeurs, une fois l\'armure cassée',faible:'les armures, et les Chipeurs de feu du Soleil',astuce:'Place-le après un gardien qui casse les armures. Il évolue en grand dragon puis en dragon légendaire.'},
   dragopoison:{arm:0.35,life:1.1, role:'🐲 Dragon de poison : poison en zone',fort:'les groupes et les boss : le poison passe sous l\'armure et s\'accumule',faible:'les Fusées, trop rapides pour le poison',astuce:'Place-le au début du chemin, là où les Chipeurs arrivent groupés. Il évolue en grand dragon puis en dragon légendaire.'},
+  grenou:   {arm:0.5,life:1.3, role:'🐸 Empoisonne et ralentit pour toujours',fort:'les groupes de Chipeurs au début du chemin : chacun reste malade et lent',faible:'les boss seuls (il ne les touche qu\'une fois)',astuce:'Mets-le au tout début de la map : chaque Chipeur reçoit un gros coup, reste ralenti de 30 % et perd de la vie toutes les 2 s jusqu\'au château. Plante et poison : plus fort dans la Jungle et dans le Labo.'},
   glandou:  {arm:0.7,life:1.0, role:'🌰 Ralentit beaucoup avec ses lianes',fort:'les Fusées et les Chipeurs rapides : ses lianes les freinent',faible:'les volants (ils passent au-dessus des lianes)',astuce:'Place-le au début du chemin : plus les Chipeurs sont lents, plus tes autres gardiens tirent dessus. Dans la jungle, il tire 20 % plus vite !'},
   gloupi:   {arm:0.3,life:1.0, role:'🧪 Poison qui passe sous l\'armure',fort:'les Costauds, les Casqués et les boss : le poison ronge leur vie même avec une armure, et il s\'accumule',faible:'les Fusées (elles passent avant que le poison agisse), petits dégâts directs',astuce:'Place-le au début du chemin : plus un méchant reste empoisonné longtemps, plus il perd de vie. Le poison s\'ajoute à chaque tir (jusqu\'à 3 fois).'},
   hypnou:   {arm:0,life:0,     role:'🌀 Soutien : endort et double les dégâts',fort:'tous les méchants qui marchent ou volent : il les arrête net ; et il rend ses voisins deux fois plus forts',faible:'il ne fait aucun dégât lui-même ; les boss ne dorment que 40 % du temps',astuce:'Place-le au milieu de tes meilleurs gardiens : tous ceux qui sont dans son cercle font ×2 de dégâts (ils brillent en rouge). Il n\'endort qu\'un méchant à la fois : règle sa cible sur « Costaud » pour arrêter les gros.'},
@@ -573,6 +575,7 @@ const BIOME={
            gouttine:{pw:0.85,txt:'l\'eau et les machines ne s\'aiment pas'}},
   poison: {gloupi:{pw:1.3,txt:'le poison est partout dans le labo'},
            dragopoison:{pw:1.2,txt:'le dragon de poison adore les fumées toxiques'},
+           grenou:{pw:1.2,txt:'le poison de la grenouille est chez lui dans le labo'},
            feuillou:{pw:0.85,txt:'le poison fane ses feuilles'},
            glandou:{pw:0.85,txt:'le poison fane ses feuilles'}},
   marais: {gloupi:{pw:1.3,txt:'le marais est plein de gelée et de bulles'},
@@ -584,22 +587,22 @@ const BIOME={
            givrou:{pw:0.75,txt:'la glace fond près de la lave'},
            gouttine:{rg:0.85,txt:'l\'eau s\'évapore avec la chaleur'}}
 };
-const PLANTS=['feuillou','glandou'];
+const PLANTS=['feuillou','glandou','grenou'];
 function biomeOf(gid,world){if(gid==='prismi'){const l=MORPH[curMorph()].like;if(!l)return null;gid=l;}const w=WORLDS[(world||G.world)-1];
   if(w.theme==='jungle'){const g=GUARD[gid];if(!g||!g.rate||g.kind==='legend'||g.kind==='coin')return null;
     return PLANTS.includes(gid)?{sp:1.2,txt:'les plantes sont chez elles dans la jungle'}:{sp:0.9,txt:'les lianes de la jungle les gênent'};}return (BIOME[w.theme]||{})[gid]||null;}
 function biomeTxt(gid,world){const b=biomeOf(gid,world);if(!b)return '';const w=WORLDS[(world||G.world)-1],pc=v=>(v>1?'+':'−')+Math.round(Math.abs(v-1)*100)+' %';
   const parts=[];if(b.pw)parts.push(`${pc(b.pw)} de puissance`);if(b.rg)parts.push(`${pc(b.rg)} de portée`);if(b.sp)parts.push(`${pc(b.sp)} de vitesse`);
   const good=(b.pw||1)*(b.rg||1)>=1;return `<p class="biome ${good?'up':'down'}">${wImg(w.id)} <b>${parts.join(' et ')}</b> : ${b.txt}.</p>`;}
-const KIND_G={prism:'prismi',poison:'gloupi',poisonDot:'gloupi',fire:'braisou',burn:'braisou',splash:'gouttine',vine:'feuillou',chain:'zapic',ice:'givrou',wind:'plumo',rock:'rocaillou',star:'etoilette',snipe:'lunette'};
+const KIND_G={frog:'grenou',prism:'prismi',poison:'gloupi',poisonDot:'gloupi',fire:'braisou',burn:'braisou',splash:'gouttine',vine:'feuillou',chain:'zapic',ice:'givrou',wind:'plumo',rock:'rocaillou',star:'etoilette',snipe:'lunette'};
 const TARGETS={first:'<img class="ic" src="img/ui/premier.webp" alt=""> Premier',strong:'<img class="ic" src="img/ui/force.webp" alt=""> Costaud',armor:'<img class="ic" src="img/ui/bouclier.webp" alt=""> Armures'};
 function armorOn(){return P&&P.diff>=2;}   // niveau ⭐ : pas de barre d'armure (règle simple d'origine)
 function targetOf(gid){return (armorOn()&&P.tgt&&P.tgt[gid])||(GUARD[gid].kind==='snipe'?'strong':'first');}
 // Gardiens à acheter en LiliDollars (les deux premiers gardiens non choisis au départ, et trois autres)
 const SHOP={braisou:150,gouttine:150,feuillou:150,sousou:400,zapic:700,givrou:1200,prismi:2500};
 // Gardiens libérés par les boss : clé « monde-vague »
-const BOSS_GIFT={'9-50':'glandou','1-20':'plumo','1-40':'rocaillou','2-20':'etoilette','2-40':'lunette','3-20':'gloupi','3-40':'hypnou'};
-const BENCH_ORDER=['braisou','gouttine','feuillou','sousou','zapic','givrou','plumo','rocaillou','etoilette','lunette','gloupi','hypnou','glandou','prismi','copi','dragofeu','dragopoison','ourdor','pingoroi','aiglor'];
+const BOSS_GIFT={'10-50':'grenou','9-50':'glandou','1-20':'plumo','1-40':'rocaillou','2-20':'etoilette','2-40':'lunette','3-20':'gloupi','3-40':'hypnou'};
+const BENCH_ORDER=['braisou','gouttine','feuillou','sousou','zapic','givrou','plumo','rocaillou','etoilette','lunette','gloupi','hypnou','glandou','grenou','prismi','copi','dragofeu','dragopoison','ourdor','pingoroi','aiglor'];
 // Le dragon : gagné en réussissant le monde 7 (id 8). On choisit Feu ou Poison, pour toujours
 // (le choix est le gardien ajouté à P.owned, protégé par le sceau de la sauvegarde).
 const DRAGO_WORLD=8,DRAGOS=['dragofeu','dragopoison'];
@@ -671,7 +674,7 @@ const FNAME={
   feuillou:['Feuillou','Lianou','Sylvor','Jungleroi'],zapic:['Zapic','Éclairou','Tonnerror'],givrou:['Givrou','Glaçou','Blizzardor'],
   plumo:['Plumo','Bourrasque','Tornador'],rocaillou:['Rocaillou','Rochor','Montagnor'],etoilette:['Étoilette','Comète','Galaxia'],
   lunette:['Lunette','Croissante','Pleine-Lune'],gloupi:['Gloupi','Gloupox','Toxigloup'],hypnou:['Hypnou','Spiralou','Hypnotor'],
-  sousou:['Sousou','Tirelirou','Trésorou'],glandou:['Chênou','Chênado','Chênor le Grand'],
+  sousou:['Sousou','Tirelirou','Trésorou'],glandou:['Chênou','Chênado','Chênor le Grand'],grenou:['Psychéroa','Psychédéroa','Grand Chaman Psychéroa'],
   dragofeu:['Flamigon','Pyragon','Infernagon'],dragopoison:['Toxigon','Venigon','Toxidragon']};
 function gName(gid,f){const a=FNAME[gid];return a&&a[(f||1)-1]||GUARD[gid].name;}
 // Évolution ultime (4e forme) des 3 gardiens de départ : s'achète quand le gardien est en forme super et que le monde 6
@@ -689,7 +692,7 @@ function buyUlt(gid){
     <div class="right"><button class="b-pink" onclick="closeModal();showGuard('${gid}')">Waouh !</button></div>`,'princesse-victoire',true);
 }
 // Gardiens qui ont déjà leurs images (img/g/<id>-<forme>.webp) ; les autres restent en ronds de couleur
-const ART={glandou:1,dragofeu:1,dragopoison:1,copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
+const ART={grenou:1,glandou:1,dragofeu:1,dragopoison:1,copi:1,ourdor:1,pingoroi:1,aiglor:1,hypnou:1,gloupi:1,braisou:1,gouttine:1,feuillou:1,zapic:1,givrou:1,plumo:1,rocaillou:1,etoilette:1,lunette:1,sousou:1,prismi:1};
 // chemin de l'image d'un gardien (Prismi : une image par forme de métamorphose)
 function gFile(gid,form){if(gid==='copi')return 'g/copi-1';if(gid==='prismi'){const m=curMorph();return PRISMI_ART[m]?prismiFile(m):'g/prismi-base';}return 'g/'+gid+'-'+(isLeg(gid)?1:form===4&&!ULT_ART[gid]?3:form);}
 function gImg(gid,form){return ART[gid]?img(gFile(gid,form)):null;}
@@ -866,7 +869,7 @@ function up(gid){const u=P.up[gid]||(P.up[gid]={pw:0,rg:0,sp:0,ca:0});if(u.ca===
 // ---------- Statistiques d'un gardien ----------
 function level(gid){const u=up(gid);return u.pw+u.rg+u.sp+u.ca;}
 // Niveaux d'évolution de chaque gardien (forme 2 « grand », forme 3 « super ») : chacun évolue à son rythme
-const EVO={dragofeu:[60,130],dragopoison:[60,130],copi:[9999,9999],ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],glandou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
+const EVO={dragofeu:[60,130],dragopoison:[60,130],copi:[9999,9999],ourdor:[9999,9999],pingoroi:[9999,9999],aiglor:[9999,9999],hypnou:[25,70],glandou:[25,70],grenou:[25,70],prismi:[9999,9999],gloupi:[22,65],braisou:[20,60],gouttine:[20,55],feuillou:[25,70],zapic:[22,65],givrou:[25,70],plumo:[18,50],rocaillou:[30,80],etoilette:[20,60],lunette:[30,80],sousou:[15,45]};
 function evoOf(gid){return EVO[gid]||CFG.EVO;}
 function formOf(lv,gid){const e=evoOf(gid);return lv>=e[1]?(hasUlt(gid)?4:3):lv>=e[0]?2:1;}
 function stats(gid){
@@ -1242,6 +1245,7 @@ function effet(gid,s){
     case 'wind':return`fait reculer de ${fmt(g.push*(1+0.15*(s.form-1)))} tous les méchants à portée, chacun au plus toutes les 3 s (pas les Volants ; les boss reculent moins)`;
     case 'rock':return`écrase une zone (rayon ${fmt(g.splash*(1+0.1*(s.form-1)))})`;
     case 'star':return`ses voisins proches tirent ${Math.round((g.aura+0.1*(s.form-1))*100)} % plus vite ; seule à voir les Fantômes, et un Fantôme qu'elle touche devient visible pour tous`;
+    case 'frog':return`un seul gros coup par Chipeur : il perd ${fmt(s.dmg*g.frogDot)} de vie toutes les 2 s et reste ralenti de 30 % (15 % pour les boss) jusqu'au bout`;
     case 'poison':return`empoisonne : ${fmt(s.dmg*g.poison)} dégâts par seconde pendant 4 s, s'ajoute jusqu'à 3 fois, et passe sous l'armure`;
     case 'psy':return`endort un seul méchant à la fois pendant ${String(psyStun(gid).toFixed(1)).replace('.',',')} s (5 s au plus, les boss moins longtemps), puis attend 1 s avant le sort suivant ; tous les gardiens dans son cercle font ×2 de dégâts (halo rouge)`;
     case 'prism':return`se métamorphose avec les pierres magiques gagnées en réussissant les mondes`;
@@ -1754,11 +1758,12 @@ function update(dt){
     if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slowF=1;}
     if(e.burnT>0){e.burnT-=dt;hurt(e,e.burn*dt,'burn',e.burnCa);}
     if(e.poisonT>0){e.poisonT-=dt;hurt(e,e.poison*dt,'poisonDot');if(e.poisonT<=0)e.poison=0;}
+    if(e.frogDot){e.frogT+=dt;if(e.frogT>=2){e.frogT-=2;hurt(e,e.frogDot,'poisonDot');}}
     if(e.hp<=0)continue;
     if(e.pi===undefined)e.pi=(G.spawnN=(G.spawnN||0)+1)%wd.Ps.length; // un Chipeur sur deux prend l'autre chemin
     const path=wd.Ps[e.pi];
     if(e.stunT>0)e.stunT-=dt;const mv=e.stunT>0?0:1;
-    e.dist+=e.spd*e.slowF*mv*dt;e.ph+=dt*8*e.slowF*mv;e.prog=e.dist/path.len;
+    e.dist+=e.spd*e.slowF*(1-(e.frogSlow||0))*mv*dt;e.ph+=dt*8*e.slowF*mv;e.prog=e.dist/path.len;
     const p=posAt(path,e.dist);if(e.x!==undefined){const dx=p.x-e.x;if(Math.abs(dx)>0.01)e.face=dx<0?-1:1;}e.x=p.x;e.y=p.y;e.seen=seenBy(e);
     if(e.dist>=path.len){
       e.hp=0;e.out=true;
@@ -1785,12 +1790,14 @@ function update(dt){
     let inR=G.enemies.filter(e=>(e.seen||(g.sees&&e.ghost))&&Math.hypot(e.x-t.x,e.y-t.y)<=s.rg+e.r);
     // Étoilette vise d'abord les Fantômes encore cachés
     if(g.sees){const hid=inR.filter(e=>e.ghost&&!e.revealed);if(hid.length)inR=hid;}
+    if(g.kind==='frog')inR=inR.filter(e=>!e.frogged);
     if(!inR.length){t.cd=0;continue;}
     t.cd=1;t.kick=1;
     const mode=targetOf(t.gid),first=l=>l.reduce((a,b)=>(b.prog||0)>(a.prog||0)?b:a);
     let tg=mode==='strong'?inR.reduce((a,b)=>(b.hp+(b.ap||0))>(a.hp+(a.ap||0))?b:a)
           :mode==='armor'?first(inR.some(e=>e.ap>0||e.armor)?inR.filter(e=>e.ap>0||e.armor):inR):first(inR);
     const dmg=s.dmg*(t.psy||1);
+    if(g.kind==='frog')tg.frogged=1;
     if(g.kind==='wind'){
       waveFx(t.x,t.y,s.rg,'wind');
       for(const e of inR){hurt(e,dmg,'wind',s.ca);
@@ -1844,6 +1851,7 @@ function impact(p){
     hurt(main,p.dmg,p.kind,p.ca);
     if(p.kind==='fire'){main.burn=p.dmg*0.25;main.burnT=2;main.burnCa=p.ca;}
     if(p.kind==='poison')poisonOn(main,p.dmg*g.poison);
+    if(p.kind==='frog'){main.frogged=1;main.frogDot=Math.max(main.frogDot||0,p.dmg*g.frogDot);main.frogT=0;main.frogSlow=main.fly?0:main.boss?g.frogSlow/2:g.frogSlow;}
     if(p.kind==='vine'||p.kind==='ice')slow(main,g.slow,g.slowT);
   }
   if(splash){
@@ -2011,7 +2019,7 @@ function drawFoe0(e){
     if(e.slowT>0){ctx.fillStyle='rgba(140,210,255,.55)';ctx.beginPath();ctx.ellipse(e.x,y+h*0.1,w*0.55,h*0.5,0,0,7);ctx.fill();}
     ctx.save();ctx.translate(e.x,y+h*0.42);ctx.rotate(Math.sin(e.ph)*0.07);ctx.scale((e.face||1)*(FOE_FACE[e.art]||1),1);
     ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
-    if(e.poisonT>0){ctx.fillStyle='rgba(139,217,74,.35)';ctx.beginPath();ctx.ellipse(e.x,y+h*0.1,w*0.5,h*0.45,0,0,7);ctx.fill();ctx.fillStyle='#8BD94A';for(let j=0;j<3;j++){const ph=(G.anim*1.5+j/3+e.ph*0.1)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.arc(e.x+(j-1)*8,y-h*0.3-ph*20,3,0,7);ctx.fill();}ctx.globalAlpha=1;}
+    if(e.poisonT>0||e.frogDot){ctx.fillStyle='rgba(139,217,74,.35)';ctx.beginPath();ctx.ellipse(e.x,y+h*0.1,w*0.5,h*0.45,0,0,7);ctx.fill();ctx.fillStyle='#8BD94A';for(let j=0;j<3;j++){const ph=(G.anim*1.5+j/3+e.ph*0.1)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.arc(e.x+(j-1)*8,y-h*0.3-ph*20,3,0,7);ctx.fill();}ctx.globalAlpha=1;}
     if(e.stunT>0){ctx.font=`${e.r*0.75}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';for(let j=0;j<3;j++){const a=G.anim*3+j*2.09;ctx.fillText(j?'⭐':'💤',e.x+Math.cos(a)*e.r*0.9,y-h*0.62+Math.sin(a)*e.r*0.3);}}
     if(e.burnT>0){ctx.font=`${e.r*0.8}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔥',e.x+(Math.sin(G.anim*12)*4),y-h*0.45);}
     if((e.type==='casque'||e.type==='chevalier'||e.type==='forgeron')&&(armorOn()?e.ap<=0:!e.armor)){ctx.font=`${e.r*0.7}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💥',e.x,y-h*0.42);}
@@ -2041,7 +2049,7 @@ function drawProj(p){
   let y=p.y;if(p.kind==='rock'){const tot=p.trav+Math.hypot(p.tx-p.x,p.ty-p.y);y-=Math.sin(Math.PI*p.trav/Math.max(1,tot))*60;}
   ctx.beginPath();
   if(p.kind==='ice'||p.kind==='star'){ctx.font=`${r*2.6}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.kind==='ice'?'❄️':'✨',p.x,y);return;}
-  if(p.kind==='poison'){ctx.fillStyle='rgba(139,217,74,.9)';ctx.strokeStyle='#4E8A1E';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,y,9,8+Math.sin(G.anim*20),0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(p.x-3,y-3,2.5,0,7);ctx.fill();return;}
+  if(p.kind==='poison'||p.kind==='frog'){ctx.fillStyle='rgba(139,217,74,.9)';ctx.strokeStyle='#4E8A1E';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,y,9,8+Math.sin(G.anim*20),0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(p.x-3,y-3,2.5,0,7);ctx.fill();return;}
   if(p.kind==='vine'){ctx.font='18px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍃',p.x,y);return;}
   ctx.arc(p.x,y,r,0,7);ctx.fill();ctx.stroke();
   if(p.kind==='fire'){ctx.fillStyle='#FFD23F';ctx.beginPath();ctx.arc(p.x,y,r*0.5,0,7);ctx.fill();}
