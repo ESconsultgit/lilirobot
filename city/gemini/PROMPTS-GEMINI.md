@@ -5,13 +5,13 @@ Prompts pour générer les bâtiments du jeu avec Gemini (Nano Banana). Ils sont
 ## Avancement
 
 - ✅ Étape 1 — planche de style (`sources/planche-de-style.jpg`, validée le 07/12)
-- ⬜ Étape 2 — maisons (3 images)
-- ⬜ Étape 3 — commerces (3 images)
-- ⬜ Étape 4 — industries (3 images)
-- ⬜ Étape 5 — petits équipements 1 × 1 (3 images)
-- ⬜ Étape 6 — équipements 2 × 2 (5 images)
-- ⬜ Étape 7 — grands équipements 3 × 3 (6 images)
-- ⬜ Étape 8 — icône de l'application
+- ✅ Étape 2 — maisons (3 images)
+- ✅ Étape 3 — commerces (3 images)
+- ✅ Étape 4 — industries (3 images)
+- ✅ Étape 5 — petits équipements 1 × 1 (3 images)
+- ✅ Étape 6 — équipements 2 × 2 (5 images)
+- ✅ Étape 7 — grands équipements 3 × 3 (6 images)
+- ✅ Étape 8 — icône de l'application
 
 Total : **24 images**. Le sol (herbe, rivière), les routes, les tuyaux, les lignes électriques et les voitures restent dessinés par le code : ils se raccordent toujours bien.
 

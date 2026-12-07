@@ -4,8 +4,8 @@
 > Inspiration : SimCity 2000 / Cities: Skylines (l'idée, pas l'identité : bâtiments originaux).
 
 - **Adresse prévue** : https://lilirobot.com/city/
-- **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/gemini/` (prompts et images guides)
-- **Statut** : draft jouable v1 (formes dessinées par le code, en attendant les images Gemini). Pas encore dans le menu Détente.
+- **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
+- **Statut** : en ligne (version 3), avec les bâtiments Gemini, l'icône et le mode hors connexion. Pas encore dans le menu Détente.
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -14,12 +14,12 @@ _Ce document est à mettre à jour à chaque évolution du jeu._
 1. ✅ **Conception** : ce document.
 2. ✅ **Draft jouable** : moteur isométrique, routes, zones, réseaux, services, trafic, budget, crises, scénarios. Bâtiments en blocs de couleur avec toits.
 3. ⏳ **Équilibrage** : premier passage avec un joueur automatique (voir plus bas), à poursuivre en jouant.
-4. ⏳ **Images Gemini** : `gemini/PROMPTS-GEMINI.md` (24 images, données une par une). ✅ Planche de style validée (`gemini/sources/planche-de-style.jpg`).
-5. ⬜ **Assemblage** : les images remplacent les blocs ; icône, manifeste, mode hors connexion, menu Détente.
+4. ✅ **Images Gemini** : `gemini/PROMPTS-GEMINI.md`, les 24 images sont dans `gemini/sources/`.
+5. ✅ **Assemblage** : les images remplacent les blocs ; icône, manifeste, mode hors connexion. ⬜ Reste : ligne dans le menu Détente.
 
 ## La vue
 
-- **Isométrique fixe** (pas de rotation), **carte plate**, tuiles en losange de 64 × 37 à zoom 1 (vraie isométrie, l'angle choisi par Gemini sur la planche de style), grille de **64 × 64 cases** avec une rivière et des bosquets (tirés au hasard à chaque nouvelle ville). Une route arrive par la gauche.
+- **Isométrique fixe** (pas de rotation), **carte plate**, tuiles en losange de 64 × 36 à zoom 1 (l'angle mesuré sur les dalles Gemini : pente moyenne 0,562), grille de **64 × 64 cases** avec une rivière et des bosquets (tirés au hasard à chaque nouvelle ville). Une route arrive par la gauche.
 - Un doigt = déplacer ; pincer = zoomer (×0,3 à ×2,2). Avec un outil choisi, on déplace avec deux doigts. Sur PC : glisser, molette, clic droit pour déplacer.
 - Dessin par diagonales (x + y) pour que les bâtiments se cachent dans le bon ordre ; les grands bâtiments sont dessinés depuis leur case la plus en avant.
 - Bouton **👁️ Vue** : normal, électricité, eau et tuyaux, trafic, déchets, santé, police, pompiers, éducation, loisirs, pollution, criminalité, valeur du terrain, bonheur. Vert = bien, rouge = problème.
@@ -126,6 +126,14 @@ Joueur automatique (`node`, partie simulation extraite entre `//SIM-START` et `/
 
 Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, industries (3 densités × 3 niveaux), équipements 1 × 1, 2 × 2 et 3 × 3, icône. Fond magenta, chaque bâtiment posé sur le losange d'une **image guide** (`guide-1x1-x3.png`, `guide-2x2-x2.png`, `guide-3x3.png`). Le sol, les routes, les tuyaux, les lignes et les voitures restent dessinés par le code.
 
+## Sprites des bâtiments
+
+- `gemini/cut.py` découpe chaque planche (`PLANCHES` : fichier → taille en cases et noms), retire le fond magenta (avec détourage doux), trouve la **dalle** de chaque bâtiment (pointe du bas, puis remonte le bord gauche et le bord droit jusqu'aux coins, au niveau du sol), met le sprite à l'échelle pour que la dalle fasse `taille × 256 px`, et écrit `img/b/<nom>.webp` + `img/b/sprites.json`. `python3 cut.py --debug` dessine la dalle trouvée dans `gemini/debug/`.
+- Noms : zones `R|C|I` + densité + `-` + niveau (ex. `R2-3`), équipements = leur clé dans `T` (`coal`, `hospital`, `castle`…). `trees` et `pines` sont prêts mais pas encore utilisés (les arbres de la carte restent dessinés par le code).
+- Dans `index.html`, `SPR` (entre `//SPR-START` et `//SPR-END`) recopie `sprites.json` : `[largeur, hauteur, x de la pointe du bas, cases, pente]`. `sprite(k,x,y)` pose la pointe du bas de la dalle sur le coin bas de la case et corrige légèrement la hauteur selon la pente mesurée. Sans image chargée, le jeu dessine les anciens blocs.
+- Bâtiment abandonné : sprite en gris (`ctx.filter`). Aperçu de construction : sprite transparent sur la case. Les cartes d'outils montrent l'image du bâtiment.
+- **Après chaque modification** : incrémenter `VERSION` dans `city/sw.js`.
+
 ## Questions ouvertes
 
 - Transports en commun (bus, métro) pour une 2e version ?
@@ -134,5 +142,6 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v3 (07/12)** — bâtiments Gemini (23 planches, 41 sprites), icône de l'application, manifeste et mode hors connexion ; losanges 64 × 36.
 - **v2 (07/12)** — angle de vue aligné sur la planche de style Gemini : losanges 64 × 37 au lieu de 64 × 32.
 - **v1 (draft, 07/12)** — moteur isométrique, 64 × 64 cases, routes et avenues, zones R C I en 3 densités et 3 niveaux, électricité, eau et tuyaux, déchets, services, loisirs, trafic avec bouchons et taxe voitures, budget, emprunt, PIB, épidémie, incendies, 6 scénarios, 3 niveaux, joueurs, vues, statistiques.
