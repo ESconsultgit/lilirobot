@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lili City</title>
 <meta name="theme-color" content="#2f7dd1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +41,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .sub{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(64px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none;padding:2px}
 .sub[hidden]{display:none}
 .tc{flex:0 0 auto;width:88px;border-radius:14px;background:#fff;border:3px solid transparent;padding:3px 4px;text-align:center;font-size:11px;font-weight:700;line-height:1.1;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.tc b{display:block;font-size:24px;font-weight:400;line-height:1.2}
+.tc b{display:block;font-size:24px;font-weight:400;line-height:1.2;height:40px}.tc b img{height:40px;width:auto;max-width:76px;object-fit:contain}
 .tc small{display:block;color:#2f7d3a;font-size:11px}
 .tc.on{border-color:#f0a500;background:#fff7d6}
 .tc.lock{opacity:.55}.tc.lock small{color:#888}
@@ -114,7 +118,7 @@ input[type=text]{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px
 'use strict';
 const DEV=location.hash.indexOf('dev')>=0;
 //SIM-START
-const N=64,NN=N*N,TW=64,TH=37;
+const N=64,NN=N*N,TW=64,TH=36;
 const idx=(x,y)=>y*N+x, inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N, clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
@@ -491,6 +495,16 @@ function simMonth(){
 //SIM-END
 
 // ==================== AFFICHAGE
+//SPR-START (généré par gemini/cut.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
+const SPR={"R1-1":[250,238,124.5,1,0.548],"R1-2":[253,257,127.2,1,0.547],"R1-3":[251,254,124.8,1,0.548],"R2-1":[250,312,125.4,1,0.569],"R2-2":[250,382,125.2,1,0.566],"R2-3":[249,435,124.9,1,0.567],"R3-1":[250,261,124.4,1,0.549],"R3-2":[250,293,124.7,1,0.548],"R3-3":[250,452,125.1,1,0.544],"C1-1":[250,237,124.3,1,0.549],"C1-2":[250,239,124.8,1,0.548],"C1-3":[251,270,124.8,1,0.548],"C2-1":[250,241,124.7,1,0.548],"C2-2":[250,290,124.8,1,0.548],"C2-3":[250,313,124.7,1,0.548],"C3-1":[250,381,124.8,1,0.554],"C3-2":[250,428,124.3,1,0.556],"C3-3":[250,450,125.1,1,0.553],"I1-1":[250,237,124.3,1,0.546],"I1-2":[250,236,124.5,1,0.546],"I1-3":[250,260,124.7,1,0.549],"I2-1":[250,257,124.8,1,0.57],"I2-2":[250,275,124.1,1,0.573],"I2-3":[249,305,123.6,1,0.573],"I3-1":[250,231,125.0,1,0.569],"I3-2":[251,243,124.9,1,0.571],"I3-3":[249,305,123.7,1,0.572],"wind":[250,292,124.4,1,0.548],"pump":[250,235,124.7,1,0.548],"tower":[249,255,124.1,1,0.548],"clinic":[250,237,125.2,1,0.547],"police":[250,235,124.3,1,0.548],"park":[251,210,125.7,1,0.547],"play":[249,176,124.7,1,0.556],"trees":[251,255,125.5,1,0.558],"pines":[250,259,124.9,1,0.557],"solar":[509,401,256.8,2,0.617],"sewage":[508,376,256.5,2,0.619],"recycle":[506,388,253.3,2,0.564],"incin":[505,458,252.3,2,0.565],"policehq":[505,538,251.6,2,0.572],"fire":[505,552,251.6,2,0.572],"school":[507,487,255.3,2,0.564],"college":[506,512,251.2,2,0.562],"pool":[507,420,258.4,2,0.631],"hall":[506,446,258.5,2,0.631],"coal":[759,570,379.5,3,0.572],"dump":[763,506,382.6,3,0.578],"hospital":[761,537,387.8,3,0.569],"lycee":[764,444,381.9,3,0.556],"foot":[764,456,382.8,3,0.536],"castle":[763,642,380.8,3,0.57]};
+//SPR-END
+const IMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
+const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();
+// Dessine le sprite k avec la pointe du bas de sa dalle sur le coin bas de la case (x+s, y+s). Renvoie le haut du sprite.
+function sprite(k,x,y,alpha,grey){const m=SPR[k],im=IMG[k];if(!m||!im||!im.complete||!im.naturalWidth)return null;
+ const[w,h,ax,s,sl]=m;const z=cam.z,sx=TW*z/256,vf=(TH/TW)/sl;const p=P2(x+s,y+s);const dw=w*sx,dh=h*sx*vf;
+ if(alpha!=null)ctx.globalAlpha=alpha;if(grey&&CANF)ctx.filter='grayscale(1) brightness(.85)';
+ ctx.drawImage(im,p[0]-ax*sx,p[1]-dh,dw,dh);ctx.globalAlpha=1;if(grey&&CANF)ctx.filter='none';return p[1]-dh;}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;const cam={x:0,y:0,z:0.8};
 let tool='pan',cat=null,layer='norm',autoLayer=false,speed=1,paused=false,acc=0,hover=-1,drag=null,cars=[],PROF=null,PID=null,lastSave=0;
@@ -596,6 +610,10 @@ function drawB(b,flat,icons){
  if(flat){const sc=bStatusCol(b);diamond(b.x+0.08,b.y+0.08,b.x+b.s-0.08,b.y+b.s-0.08,sc||(isZ(b)?ZCOL[b.t][b.d-1]:t.col),'rgba(0,0,0,.25)');
   if(t&&z>0.4){const c=P2(b.x+b.s/2,b.y+b.s/2);emoji(t.e,c[0],c[1],clamp(13*z*Math.min(b.s,2),9,26));}return;}
  if(t){
+  const st=sprite(b.t,b.x,b.y);
+  if(st!=null){const c=P2(b.x+b.s/2,b.y+b.s/2);
+   if(b.p===0&&!t.mw&&b.t!=='park'&&b.t!=='play'&&b.t!=='foot')icons.push(['⚡',c[0],st+6*z]);
+   if(b.fire)icons.push(['🔥',c[0],st+16*z]);return;}
   if(t.h===0){diamond(b.x+0.05,b.y+0.05,b.x+b.s-0.05,b.y+b.s-0.05,t.col,'rgba(0,0,0,.15)');
    if(b.t==='foot'){ctx.strokeStyle='#fff';diamond(b.x+0.3,b.y+0.3,b.x+b.s-0.3,b.y+b.s-0.3,null,'#fff');}
    if(b.t==='park'){for(let k=0;k<3;k++){const c=P2(b.x+0.25+k*0.25,b.y+0.3+(k%2)*0.35);ctx.fillStyle='#2e7d32';ctx.beginPath();ctx.arc(c[0],c[1]-6*z,5*z,0,7);ctx.fill();}}
@@ -616,13 +634,14 @@ function drawB(b,flat,icons){
  else if(b.t==='C'){h=d===1?8+lv*3:d===2?18+lv*9:40+lv*22;}
  else{h=d===1?9+lv*2:d===2?12+lv*4:16+lv*6;m=0.1;}
  let col=ZCOL[b.t][d-1];if(b.t==='R'&&d===1){const v=['#f3e3c3','#f6d7d7','#dcecc8','#d9e6f5'];col=v[Math.floor(hash(b.id)*4)];}
- if(b.ab)col='#9e9e9e';
+ if(b.ab)col='#9e9e9e';let st0=null;
  if(b.occ<0.12&&!b.ab){diamond(b.x+m,b.y+m,b.x+1-m,b.y+1-m,'#c9b38a','rgba(0,0,0,.2)');const c=P2(b.x+0.5,b.y+0.5);if(z>0.5)emoji('🚧',c[0],c[1]-5*z,clamp(12*z,8,18));}
+ else if((st0=sprite(b.t+b.d+'-'+b.lvl,b.x,b.y,null,b.ab))!=null){}
  else{const top=box(b.x,b.y,1,m,h,col,roof);
   if(b.t==='I'){const p=P2(b.x+0.35,b.y+0.35);ctx.fillStyle='#7a5a2a';ctx.fillRect(p[0]-2*z,p[1]-(h+12)*z,4*z,12*z);if(b.p&&!b.ab&&b.occ>0.3){ctx.fillStyle='rgba(180,180,180,.55)';ctx.beginPath();ctx.arc(p[0]+2*z,p[1]-(h+17)*z,4*z,0,7);ctx.fill();}}
   if(b.t==='C'&&d===1){const C1=P2(b.x+1-m,b.y+1-m),B1=P2(b.x+1-m,b.y+m);ctx.fillStyle='#ff7043';ctx.beginPath();ctx.moveTo(C1[0],C1[1]-6*z);ctx.lineTo(B1[0],B1[1]-6*z);ctx.lineTo(B1[0]+3*z,B1[1]-2*z);ctx.lineTo(C1[0]+3*z,C1[1]-2*z);ctx.closePath();ctx.fill();}
  }
- if(!b.ab){const c=P2(b.x+0.5,b.y+0.5),y0=c[1]-(h+roof+12)*z;
+ if(!b.ab){const c=P2(b.x+0.5,b.y+0.5),y0=st0!=null?st0+4*z:c[1]-(h+roof+12)*z;
   const ic=b.fire?'🔥':!b.p?'⚡':!b.w?'💧':b.a<0?'🛣️':trashy(b)?'🗑️':null;if(ic)icons.push([ic,c[0],y0]);}
 }
 function drawCar(c){const z=cam.z;const a=[c.i%N+0.5,((c.i/N)|0)+0.5],b=[c.j%N+0.5,((c.j/N)|0)+0.5];
@@ -658,6 +677,7 @@ function previewInfo(){
 function drawPreview(){
  const pi=previewInfo();if(!pi)return;
  if(pi.b){const b=pi.b;diamond(b.x,b.y,b.x+b.s,b.y+b.s,pi.b.ok?'rgba(120,255,120,.45)':'rgba(255,80,80,.45)','#fff');
+  sprite(tool,b.x,b.y,0.55);
   const t=T[tool];if(t&&t.r&&pi.b.ok){const c=P2(b.x+b.s/2,b.y+b.s/2);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(c[0],c[1],t.r*TW/2*cam.z*Math.SQRT2,t.r*TH/2*cam.z*Math.SQRT2,0,0,7);ctx.stroke();ctx.setLineDash([]);}return;}
  const col=tool==='bull'?'rgba(255,90,60,.5)':ZINFO[tool]&&tool!=='unzone'?ZTINT[ZINFO[tool].z][ZINFO[tool].d-1]:'rgba(255,255,255,.55)';
  for(const[x,y,ok]of pi.tiles)diamond(x,y,x+1,y+1,ok?col:'rgba(255,60,60,.25)',ok?'rgba(255,255,255,.7)':null);
@@ -727,7 +747,8 @@ function buildBar(){
  const sub=$('#sub');const c=CATS.find(c=>c.k===cat);
  if(!c||!c.t){sub.hidden=true;return;}
  sub.hidden=false;sub.innerHTML=c.t.map(k=>{const d=info(k),lock=!unlocked(k);const unit=LINE[k]||(ZINFO[k]&&k!=='unzone')?'/case':'';
-  return`<button class="tc${tool===k?' on':''}${lock?' lock':''}" data-t="${k}" title="${d.d||''}"><b>${lock?'🔒':d.e}</b>${d.n}<small>${lock?lockText(k):k==='unzone'?'gratuit':fmt(d.cost)+' L$'+unit}</small></button>`;}).join('');
+  const ik=T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&SPR[ik]?`<img src="img/b/${ik}.webp" alt="">`:(lock?'🔒':d.e);
+  return`<button class="tc${tool===k?' on':''}${lock?' lock':''}" data-t="${k}" title="${d.d||''}"><b>${ic}</b>${d.n}<small>${lock?lockText(k):k==='unzone'?'gratuit':fmt(d.cost)+' L$'+unit}</small></button>`;}).join('');
 }
 $('#bar').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;const c=CATS.find(c=>c.k===k);
  if(!c.t){setTool(k);cat=null;}else{cat=cat===k?null:k;if(cat&&!c.t.includes(tool)){const first=c.t.find(unlocked);if(first)setTool(first,true);}if(!cat)setTool('pan',true);}buildBar();});
@@ -857,7 +878,7 @@ function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-di
  <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">❓ Comment on joue ?</button>
  <button class="btn g" id="mFull">⛶ Plein écran</button><button class="btn r" id="mReset">🔄 Recommencer cette ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · draft v1</small></div>`);
+ <small>Lili City · version 3</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showScen();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -890,7 +911,7 @@ function save(force){if(!S||!PID)return;const now=Date.now();if(!force&&now-last
 function loadCity(sc){const o=LS.get(cityKey(sc),null);if(!o)return null;for(const k of ARR)o[k]=unb64(o[k]);return o;}
 function showHome(){
  S=null;closePanel();const profs=LS.get('lcity-profiles',[]);const h=$('#home');h.hidden=false;
- h.innerHTML=`<div class="logo">🏙️ Lili City</div><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit" data-del="${p.id}">🗑️</span><div class="av">${p.av}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
+ h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit" data-del="${p.id}">🗑️</span><div class="av">${p.av}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
  <button class="card" id="newP"><div class="av">➕</div>Nouveau joueur</button></div>`;
  h.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{if(e.target.dataset.del){delProf(e.target.dataset.del);return;}PID=b.dataset.p;PROF=profs.find(p=>p.id===PID);LS.set('lcity-last',PID);showScen();});
  $('#newP').onclick=newProf;
@@ -908,7 +929,7 @@ function newProf(){let av=AVS[0],diff=2;
 }
 function showScen(){
  S=null;const h=$('#home');h.hidden=false;const p=loadProf();
- h.innerHTML=`<div class="logo">🏙️ Lili City</div><h2>${PROF.av} ${PROF.name}, choisis ta ville</h2><div class="cards">${SCEN.map((sc,n)=>{
+ h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>${PROF.av} ${PROF.name}, choisis ta ville</h2><div class="cards">${SCEN.map((sc,n)=>{
   const lock=!DEV&&(sc.free?!p.done[5]:n>0&&!p.done[n]);const sv=LS.get(cityKey(sc.id),null);const done=p.done[sc.id];
   return`<button class="card sc${lock?' lock':''}" data-s="${sc.id}" ${lock?'disabled':''}><span class="badge">${done?'🏆':lock?'🔒':''}</span><div class="t">${sc.e} ${sc.n}</div><small>${sc.d}</small>
    ${sc.obj.length?`<ul>${sc.obj.map(o=>`<li>${objLabel(o)}</li>`).join('')}</ul>`:''}
@@ -937,6 +958,7 @@ if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam});
 const lastP=LS.get('lcity-last',null);const profs=LS.get('lcity-profiles',[]);
 if(lastP&&profs.find(p=>p.id===lastP)){PID=lastP;PROF=profs.find(p=>p.id===lastP);showScen();}else showHome();
 requestAnimationFrame(loop);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
