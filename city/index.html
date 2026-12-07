@@ -45,12 +45,14 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .tc small{display:block;color:#2f7d3a;font-size:11px}
 .tc.on{border-color:#f0a500;background:#fff7d6}
 .tc.lock{opacity:.55}.tc.lock small{color:#888}
-.bubble{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));max-width:min(440px,62vw);background:#fff;border-radius:18px;padding:7px 12px 7px 56px;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:7;min-height:52px;display:flex;align-items:center}
+.bubble{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));max-width:min(440px,48vw);background:#fff;border-radius:18px;padding:7px 12px 7px 56px;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:7;min-height:52px;display:flex;align-items:center}
 .bubble[hidden]{display:none}
 .bubble .who{position:absolute;left:7px;top:6px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#fff;font-weight:800}
 .bubble .who.E{background:#dff3e3}.bubble .who.L{background:#fbe1ee}.bubble .who img{width:46px;height:46px;object-fit:contain;margin-top:-4px}
 .tip{position:fixed;pointer-events:none;background:rgba(35,50,74,.9);color:#fff;border-radius:10px;padding:2px 8px;font-size:13px;font-weight:700;z-index:8;white-space:nowrap}
 .tip[hidden]{display:none}
+.legend{position:fixed;right:calc(66px + env(safe-area-inset-right));top:calc(46px + env(safe-area-inset-top));max-width:calc(100vw - 140px);white-space:normal;background:rgba(255,255,255,.95);border-radius:14px;padding:3px 12px;font-size:13px;font-weight:700;z-index:6;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none}
+.legend[hidden]{display:none}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 3px -1px 8px}
 .ov{position:fixed;inset:0;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;z-index:40;padding:8px}
 .ov[hidden]{display:none}
 .pn{background:#fff;border-radius:20px;width:min(680px,100%);max-height:100%;overflow:auto;padding:10px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);position:relative;touch-action:pan-y}
@@ -110,6 +112,7 @@ input[type=text]{font:inherit;font-size:18px;padding:6px 10px;border-radius:12px
 <div class="bar" id="bar"></div>
 <div class="bubble" id="bubble" hidden><div class="who" id="bwho"></div><div id="btxt"></div></div>
 <div class="tip" id="tip" hidden></div>
+<div class="legend" id="legend" hidden></div>
 <div class="ov" id="ov" hidden><div class="pn" id="pn"></div></div>
 <div class="home" id="home" hidden></div>
 <div class="rot">📱↻<br>Tourne ton téléphone à l'horizontale pour construire ta ville !</div>
@@ -544,12 +547,12 @@ function tileOverlay(i){
   case'valeur':return b&&isZ(b)?heat((b.lv||0)/80,false):null;
   case'bonheur':return b&&b.t==='R'?heat((b.hap||0)/90,false):null;
   case'dech':return R.wcov[i]?'rgba(120,200,120,.3)':null;
-  case'elec':return!b&&S.zt[i]?(R.pow[i]?'rgba(255,220,60,.45)':'rgba(230,60,60,.35)'):null;
-  case'eau':return!b&&S.zt[i]?(R.wat[i]?'rgba(60,160,240,.45)':'rgba(230,60,60,.35)'):null;
+  case'elec':return!b&&S.zt[i]?(R.pow[i]?'rgba(60,200,80,.55)':'rgba(230,60,60,.55)'):null;
+  case'eau':return!b&&S.zt[i]?(R.wat[i]?'rgba(60,200,80,.55)':'rgba(230,60,60,.55)'):null;
  }return null;
 }
 function bStatusCol(b){
- switch(layer){case'elec':return T[b.t]&&T[b.t].mw?'#ffd84d':b.p?'#7ccf6a':'#e0574b';case'eau':return T[b.t]&&T[b.t].cat==='eau'?'#4aa3e8':b.w?'#7ccf6a':'#e0574b';
+ switch(layer){case'elec':return T[b.t]&&T[b.t].mw?'#ffd84d':b.p?'#2fa84f':'#e0574b';case'eau':return T[b.t]&&T[b.t].cat==='eau'?'#4aa3e8':b.w?'#2fa84f':'#e0574b';
   case'dech':return T[b.t]&&T[b.t].cat==='dech'?'#8a6d3b':trashy(b)?'#e0574b':'#bfc6cf';}
  return null;
 }
@@ -766,7 +769,15 @@ function hud(){
 }
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const moisTxt=m=>`${MOIS[m%12]} ${2027+Math.floor(m/12)}`;
-function side(){
+const LEG={elec:'⚡ <i style="background:#2fa84f"></i>a l’électricité <i style="background:#e0574b"></i>pas d’électricité <i style="background:#ffd84d"></i>centrale',
+ eau:'💧 <i style="background:#2fa84f"></i>a l’eau <i style="background:#e0574b"></i>pas d’eau <i style="background:#1976d2"></i>tuyau : l’eau va à 3 cases autour',
+ trafic:'🚗 <i style="background:#7cb342"></i>fluide <i style="background:#fdd835"></i>chargé <i style="background:#e53935"></i>bouché',
+ dech:'🗑️ <i style="background:rgba(120,200,120,.8)"></i>ramassé <i style="background:#e0574b"></i>poubelles qui débordent',
+ pollu:'🏭 <i style="background:#e53935"></i>pollué',crime:'🚨 <i style="background:#e53935"></i>beaucoup de vols',
+ sante:'🚑 <i style="background:#2fa84f"></i>bien soigné',police:'🚓 <i style="background:#2fa84f"></i>protégé par la police',pomp:'🚒 <i style="background:#2fa84f"></i>protégé des incendies',
+ edu:'🎓 <i style="background:#2fa84f"></i>près d’une école',parc:'🌳 <i style="background:#2fa84f"></i>près d’un parc',valeur:'💎 <i style="background:#2fa84f"></i>terrain qui vaut cher',bonheur:'😊 <i style="background:#2fa84f"></i>habitants contents <i style="background:#e53935"></i>pas contents'};
+function legend(){const l=$('#legend');if(layer==='norm'||!LEG[layer]){l.hidden=true;return;}l.innerHTML=LEG[layer];l.hidden=false;}
+function side(){legend();
  const sp=paused?'⏸':speed===1?'▶':speed===2?'⏩':'⏭';
  $('#side').innerHTML=`<button class="rb" id="bSpeed">${sp}<small>${paused?'Pause':'×'+speed}</small></button>`+
  `<button class="rb${layer!=='norm'?' on':''}" id="bLayer">${LAYERS[layer][0]}<small>Vue</small></button>`+
@@ -878,7 +889,7 @@ function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-di
  <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">❓ Comment on joue ?</button>
  <button class="btn g" id="mFull">⛶ Plein écran</button><button class="btn r" id="mReset">🔄 Recommencer cette ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 3</small></div>`);
+ <small>Lili City · version 4</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showScen();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
