@@ -1,0 +1,138 @@
+# 🏙️ Lili City — documentation du jeu
+
+> Jeu de construction de ville en vue isométrique. Le joueur est le **maire** ; **Ellie** (robot vert) et **Livia** (robot rose) sont ses adjointes et donnent les conseils dans les bulles.
+> Inspiration : SimCity 2000 / Cities: Skylines (l'idée, pas l'identité : bâtiments originaux).
+
+- **Adresse prévue** : https://lilirobot.com/city/
+- **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/gemini/` (prompts et images guides)
+- **Statut** : draft jouable v1 (formes dessinées par le code, en attendant les images Gemini). Pas encore dans le menu Détente.
+
+_Ce document est à mettre à jour à chaque évolution du jeu._
+
+## Étapes du projet
+
+1. ✅ **Conception** : ce document.
+2. ✅ **Draft jouable** : moteur isométrique, routes, zones, réseaux, services, trafic, budget, crises, scénarios. Bâtiments en blocs de couleur avec toits.
+3. ⏳ **Équilibrage** : premier passage avec un joueur automatique (voir plus bas), à poursuivre en jouant.
+4. ⏳ **Images Gemini** : `gemini/PROMPTS-GEMINI.md` (24 images, données une par une). ✅ Planche de style validée (`gemini/sources/planche-de-style.jpg`).
+5. ⬜ **Assemblage** : les images remplacent les blocs ; icône, manifeste, mode hors connexion, menu Détente.
+
+## La vue
+
+- **Isométrique fixe** (pas de rotation), **carte plate**, tuiles en losange de 64 × 37 à zoom 1 (vraie isométrie, l'angle choisi par Gemini sur la planche de style), grille de **64 × 64 cases** avec une rivière et des bosquets (tirés au hasard à chaque nouvelle ville). Une route arrive par la gauche.
+- Un doigt = déplacer ; pincer = zoomer (×0,3 à ×2,2). Avec un outil choisi, on déplace avec deux doigts. Sur PC : glisser, molette, clic droit pour déplacer.
+- Dessin par diagonales (x + y) pour que les bâtiments se cachent dans le bon ordre ; les grands bâtiments sont dessinés depuis leur case la plus en avant.
+- Bouton **👁️ Vue** : normal, électricité, eau et tuyaux, trafic, déchets, santé, police, pompiers, éducation, loisirs, pollution, criminalité, valeur du terrain, bonheur. Vert = bien, rouge = problème.
+
+## Outils
+
+| Onglet | Outils |
+|---|---|
+| ✋ Déplacer | toucher un bâtiment ou une case ouvre ses infos |
+| 🛣️ Routes | route (10 L$/case), avenue (25, à 300 habitants, 3× plus de voitures) ; sur la rivière = pont (×4) ; tracé en L en glissant le doigt |
+| 🏘️ Zones | maisons, commerces, industries en densité faible (10/case), moyenne (20, à 300 hab.), forte (40, à 1 200 hab.) ; rectangle au doigt ; retirer la zone |
+| ⚡ Électricité | centrale à charbon (400 MW, pollue), éolienne (40 MW), centrale solaire (150 MW, à 1 000 hab.), ligne électrique |
+| 💧 Eau | pompage (300 m³, au bord de la rivière), château d'eau (120 m³), station d'épuration (à 400 hab.), tuyau (passe la vue en mode 💧) |
+| 🗑️ Déchets | décharge (2 500 t au total), centre de tri (150 t/mois, à 400 hab.), incinérateur (250 t/mois + 30 MW, à 800 hab.) |
+| 🚑 Services | poste de secours, hôpital (500 hab.), poste de police, commissariat (800), caserne de pompiers, école, collège (600), lycée (1 500) |
+| 🌳 Loisirs | parc, aire de jeux, terrain de foot (300), piscine (700) |
+| 🏛️ Spéciaux | mairie (200 hab., +5 de bonheur partout), Château de Lili (après le scénario 2, +8 de bonheur) |
+| 🚜 Démolir | rectangle ; rembourse 25 % d'un bâtiment public ; dans la vue 💧 il retire aussi les tuyaux |
+
+Les outils verrouillés affichent 🔒 et la condition ; Livia annonce chaque déblocage. Réglages : `T`, `LINE`, `ZINFO` (champ `un` = population nécessaire).
+
+## La simulation
+
+Un **mois** toutes les 4 s (×1), ×2, ×4, pause. Chaque mois, dans l'ordre : électricité, eau, portées des services, pollution, trafic et emplois, déchets, santé, criminalité et incendies, bonheur et valeur du terrain, croissance, demande, budget, événements.
+
+### Zones et demande (RCI)
+
+- Une zone vide se construit si : route à 3 cases au plus, électricité, eau, et **demande positive** pour son type. Le bâtiment se remplit peu à peu (🚧 au début), puis **monte de niveau** (3 niveaux) quand il est plein et que la **valeur du terrain** le permet (niveau 2 dès 42, niveau 3 dès 65).
+- Valeur du terrain : 35 + parcs, écoles, police, santé, bord de rivière − pollution, criminalité, bouchons.
+- Sans électricité, eau ou route (ou bonheur < 25 pour les maisons) : le bâtiment se vide, perd des niveaux, puis est **abandonné** (gris).
+- Capacités (`CAP`) : maisons 8 à 200 habitants, commerces 4 à 95 emplois, industries 6 à 120 emplois.
+- Demande : les habitants veulent des emplois (la moitié des habitants travaille) ; les commerces veulent 1 emploi pour 4 habitants ; les industries 1 pour 3. Des impôts au-dessus de 9 %, la taxe voitures, les bouchons et une épidémie font baisser la demande. Barres **R C I** en haut (on les touche pour le détail).
+
+### Réseaux
+
+- **Électricité** : passe par les lignes, les bâtiments et les zones qui se touchent. Chaque réseau a sa production ; s'il en manque, les bâtiments les plus loin de la centrale sont coupés (⚡).
+- **Eau** : passe par les tuyaux (vue 💧) ; chaque tuyau donne l'eau à **3 cases autour**. Le pompage marche 2 fois moins si l'eau est polluée (industrie à côté). Sans station d'épuration, l'eau usée rend malade (à partir de 150 habitants).
+- **Déchets** : chaque bâtiment produit des déchets ; ils sont ramassés s'il y a une décharge, un tri ou un incinérateur à 26 cases au plus. Dans l'ordre : tri, puis incinérateur, puis décharge (qui se remplit). Sinon ils s'entassent (🗑️), rendent malade et font baisser le bonheur.
+- Les services (sauf parcs) ont besoin d'électricité ; leur portée et leurs lits dépendent de leur budget.
+
+### Trafic et bouchons
+
+- Chaque mois, les travailleurs de chaque maison cherchent l'emploi libre **le plus proche par la route** (parcours de la route, 70 cases au plus). Les voitures s'ajoutent sur chaque case du trajet ; les commerces attirent des clients, les usines des camions.
+- Capacité d'une case : route 60 voitures/mois, avenue 170 (moins si le budget des routes baisse). Au-delà : **bouchon** (vue 🚗 en rouge, voitures qui roulent au pas).
+- Un long trajet bouché rend les habitants moins heureux ; les bouchons font baisser la demande des commerces ; les routes chargées polluent.
+- **Taxe voitures** (0 à 10 L$ par voiture et par mois, dans 💰 Budget) : rapporte de l'argent et réduit la part des trajets en voiture (85 % sans taxe, 35 % au minimum), mais baisse le bonheur et la demande de maisons.
+- Les petites voitures sur les routes sont dessinées selon le trafic réel.
+
+### Argent
+
+- **Impôts** réglables : habitants, commerces, industries (0 à 20 %, 9 % au départ) + taxe voitures.
+- **Dépenses** : entretien de chaque bâtiment (selon le budget de son service), routes, lignes, tuyaux.
+- Budget de chaque service de 0 à 150 % : en dessous de 100 %, il marche moins bien ; sous 60 %, risque de **grève des éboueurs**.
+- **Emprunt** : 10 000 L$, remboursés 300 L$ par mois pendant 40 mois.
+- **PIB** = activité des commerces et des industries (emplois occupés), × éducation, réduit par les malades. Affiché par habitant et par an.
+
+### Santé, épidémie, criminalité, incendies
+
+- Malades chaque mois selon les déchets, l'eau usée et la pollution ; les lits (poste de secours 25, hôpital 160) les soignent.
+- **Épidémie** (scénario 4, ou au hasard en ⭐⭐⭐ quand les poubelles débordent) : la maladie se propage ; les malades soignés guérissent vite, les autres meurent plus. Fenêtre **🦠 Crise** : fermer écoles et parcs (transmission ÷ 2, bonheur en baisse) ; vacciner (4 L$ par habitant, efficace après 2 mois).
+- Criminalité selon la densité et le bonheur, réduite par la police.
+- Incendies au hasard en ⭐⭐ et ⭐⭐⭐ (plus dans les industries) : éteints si une caserne est à portée, sinon le bâtiment brûle et le feu peut passer aux voisins.
+
+## Scénarios
+
+| # | Scénario | Objectifs |
+|---|---|---|
+| 1 | 🏡 Le petit village | 100 habitants, une école, budget positif 12 mois de suite |
+| 2 | 🏘️ La ville grandit | 1 000 habitants, électricité et eau dans tous les bâtiments |
+| 3 | 💰 Ville prospère | 1 500 habitants, PIB de 1 500 L$/habitant/an, chômage sous 8 %, moins de 10 % de routes bouchées |
+| 4 | 🦠 Crise sanitaire | épidémie à 600 habitants : la vaincre avec moins de 3 % de morts, puis 800 habitants |
+| 5 | 🌿 Ville propre | 2 000 habitants, pollution moyenne sous 12, 50 % des déchets recyclés |
+| 6 | 🌈 Mode libre | tout débloqué, pas d'objectif (après les 5 autres) |
+
+Chaque scénario a sa propre ville sauvegardée. Une fois les objectifs atteints : écran de victoire, scénario suivant débloqué, et on peut continuer à construire.
+
+## Niveaux de jeu
+
+| Niveau | Argent au départ | Différences |
+|---|--:|---|
+| ⭐ Petit maire (dès 6 ans) | 40 000 L$ | pas d'incendie au hasard, impôts moins sensibles |
+| ⭐⭐ Maire malin (dès 8 ans) | 20 000 L$ | réglages normaux |
+| ⭐⭐⭐ Grand maire (dès 10 ans) | 12 000 L$ | incendies plus fréquents, épidémies possibles, habitants plus exigeants |
+
+Choisi à la création du joueur, il ne change plus.
+
+## Joueurs et sauvegarde
+
+Écran « Qui joue ? » (prénom, avatar emoji, niveau), puis choix du scénario. Sauvegardes : `lcity-profiles`, `lcity-p-<id>` (scénarios réussis), `lcity-c-<id>-<scénario>` (la ville, cartes en base64), `lcity-last`. Sauvegarde automatique chaque mois et en quittant l'app.
+
+Les bulles d'Ellie et Livia reprennent les images des Gardiens (`../gardiens/img/lili-coucou.webp`, `livia-idee.webp`). Premiers conseils dans l'ordre : routes → zones → électricité → eau → habitants ; puis alertes (au plus une fois par an chacune) : manque d'électricité ou d'eau, poubelles, bouchons, vols, caisse vide, chômage.
+
+**Mode test** : `#dev` débloque tout (scénarios et bâtiments) et ajoute dans ☰ Menu « +50 000 L$ » et « +12 mois ». `window.__T()` donne accès à l'état du jeu.
+
+## Équilibrage (premier passage, 07/12)
+
+Joueur automatique (`node`, partie simulation extraite entre `//SIM-START` et `//SIM-END`) qui pose une grille de routes, des zones de densité faible, une centrale, un pompage, une décharge et quelques services :
+
+- En ⭐ : 350 habitants après 1 an, 1 000 après 3 ans (scénario 2 réussi au mois 37), puis plateau vers 1 100 sans parcs ni densité plus forte (bonheur 40, poubelles qui débordent loin de la décharge). Budget positif (+540 L$/mois).
+- En ⭐⭐, le joueur automatique dépense tout son argent en routes avant de poser les zones : il faut construire petit au début.
+- Épidémie (scénario 4, ⭐) : sans rien faire, 19 % de morts ; en fermant écoles et parcs, 4 % ; il faut en plus des lits d'hôpital pour passer sous 3 %.
+
+## Images
+
+Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, industries (3 densités × 3 niveaux), équipements 1 × 1, 2 × 2 et 3 × 3, icône. Fond magenta, chaque bâtiment posé sur le losange d'une **image guide** (`guide-1x1-x3.png`, `guide-2x2-x2.png`, `guide-3x3.png`). Le sol, les routes, les tuyaux, les lignes et les voitures restent dessinés par le code.
+
+## Questions ouvertes
+
+- Transports en commun (bus, métro) pour une 2e version ?
+- Classement entre joueurs, comme dans les Gardiens ?
+- Inondations et digues ?
+
+## Historique des versions
+
+- **v2 (07/12)** — angle de vue aligné sur la planche de style Gemini : losanges 64 × 37 au lieu de 64 × 32.
+- **v1 (draft, 07/12)** — moteur isométrique, 64 × 64 cases, routes et avenues, zones R C I en 3 densités et 3 niveaux, électricité, eau et tuyaux, déchets, services, loisirs, trafic avec bouchons et taxe voitures, budget, emprunt, PIB, épidémie, incendies, 6 scénarios, 3 niveaux, joueurs, vues, statistiques.

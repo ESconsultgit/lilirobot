@@ -1,0 +1,311 @@
+# 🎨 Lili City — prompts Gemini
+
+Prompts pour générer les bâtiments du jeu avec Gemini (Nano Banana). Ils sont **en anglais**, comme pour les Gardiens : Gemini respecte mieux les consignes techniques (fond uni, cadrage, « no text »).
+
+## Avancement
+
+- ✅ Étape 1 — planche de style (`sources/planche-de-style.jpg`, validée le 07/12)
+- ⬜ Étape 2 — maisons (3 images)
+- ⬜ Étape 3 — commerces (3 images)
+- ⬜ Étape 4 — industries (3 images)
+- ⬜ Étape 5 — petits équipements 1 × 1 (3 images)
+- ⬜ Étape 6 — équipements 2 × 2 (5 images)
+- ⬜ Étape 7 — grands équipements 3 × 3 (6 images)
+- ⬜ Étape 8 — icône de l'application
+
+Total : **24 images**. Le sol (herbe, rivière), les routes, les tuyaux, les lignes électriques et les voitures restent dessinés par le code : ils se raccordent toujours bien.
+
+## Méthode
+
+1. **Une conversation Gemini par étape**, dans l'ordre. La **planche de style** passe en premier et on la refait jusqu'à ce qu'elle plaise : elle fixe le style de tout le reste.
+2. À chaque prompt, **joindre deux images** : la planche de style validée (Image 1) et l'**image guide** indiquée (Image 2). Les guides sont dans `city/gemini/` :
+   - `guide-1x1-x3.png` : 3 losanges d'une case (3 bâtiments côte à côte) ;
+   - `guide-2x2-x2.png` : 2 losanges de 2 × 2 cases ;
+   - `guide-3x3.png` : 1 losange de 3 × 3 cases.
+   Pour la planche de style elle-même, il n'y a que le guide.
+3. **Le point le plus important : l'angle de vue doit être exactement celui de la planche de style**, et chaque bâtiment doit avoir sa propre dalle de sol en losange (comme sur la planche). La taille et la position exactes comptent moins : le script de découpage mesure la dalle de chaque bâtiment et la cale sur la grille. Gemini a choisi un angle un peu plus « haut » que le 2:1 prévu (losanges environ 1,7 fois plus larges que hauts) : le jeu a été adapté à cet angle, et les images guides aussi.
+4. **Fond magenta uni** (#FF00FF) : je le retire ensuite. S'il dessine un damier gris et blanc à la place, redemander « solid flat #FF00FF background, not transparent, no checkerboard ».
+5. **Une image par demande**, format **16:9 paysage**. Pour corriger un détail, rester dans la même conversation (« Keep everything identical, only change … »).
+6. **Télécharger en pleine résolution** (PNG) et me les envoyer telles quelles. Je m'occupe du découpage, du détourage et de la conversion en `.webp`.
+
+## Bloc de style commun
+
+Déjà inclus dans chaque prompt :
+
+> Cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes, small cheerful details (flowers, windows with warm light, little awnings). Isometric view seen from the south, exactly the same angle as the style reference (ground diamonds about 1.7 times as wide as tall), no perspective distortion, all buildings seen from exactly the same angle. Light comes from the top-left: the left walls are lit, the right walls are slightly darker. Each building stands on its own ground footprint (a small patch of grass, pavement or concrete) that exactly covers the grey diamond of the guide image, edges aligned with the diamond edges. Nothing sticks out beyond the diamond on the ground. Solid flat #FF00FF magenta background everywhere else, no cast shadow on the background, no text, no letters, no numbers, no logos, no people.
+
+---
+
+## Étape 1 — Planche de style
+
+Joindre : `guide-1x1-x3.png` (Image 1).
+
+```
+Using Image 1 as a layout guide: draw three small buildings, each one standing exactly on one of the three grey diamonds (the base of each building covers its diamond, same four corners), so the grey diamonds are no longer visible.
+
+Left: a cozy little family house, one floor, cream walls, red tiled roof, a small chimney, a door and two windows, a tiny front garden with flowers on its ground patch.
+Middle: a small corner shop, one floor, light blue walls, a big shop window, a striped orange and white awning, a small sign shape without any letters.
+Right: a small workshop, one floor, ochre and brown walls, a large garage door, a short chimney with a puff of white smoke, a few crates on its concrete patch.
+
+Cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes, small cheerful details. Isometric view seen from the south (ground diamonds about 1.7 times as wide as tall), no perspective distortion, all three buildings seen from exactly the same angle. Light comes from the top-left: left walls lit, right walls slightly darker. Nothing sticks out beyond the diamonds on the ground. Solid flat #FF00FF magenta background everywhere else, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+---
+
+## Étape 2 — Maisons (zones résidentielles)
+
+Trois images, dans la même conversation. Joindre seulement la planche de style (Image 1) : Gemini reprend sa mise en page (3 dalles côte à côte, même taille, même angle). Les trois bâtiments d'une image sont les **niveaux 1, 2 et 3** d'une même densité : ils doivent se ressembler et grandir de gauche à droite.
+
+### 2a — Densité faible (maisons)
+
+```
+Image 1 is the style reference. Draw three residential buildings with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. They are the same family of homes getting nicer from left to right.
+
+Left (level 1): a small simple house, one floor, pastel walls, red roof.
+Middle (level 2): a bigger house, two floors, a balcony, a garden with a little tree and flowers on its patch.
+Right (level 3): a lovely villa, two floors, big windows, a terrace, a tiny blue swimming pool on its patch.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Nothing sticks out beyond the diamonds on the ground. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 2b — Densité moyenne (immeubles)
+
+```
+Image 1 is the style reference. Draw three apartment buildings with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family of buildings, taller from left to right.
+
+Left (level 1): a small apartment building, 3 floors, beige walls, flower boxes on the windows.
+Middle (level 2): an apartment building, 5 floors, balconies with plants.
+Right (level 3): a nice apartment building, 7 floors, balconies, a green rooftop garden.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. The buildings may be tall but their base stays exactly on the diamond. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 2c — Densité forte (tours)
+
+```
+Image 1 is the style reference. Draw three residential towers with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family of towers, taller from left to right; the tallest one uses most of the image height.
+
+Left (level 1): a residential tower, 10 floors, light grey and white.
+Middle (level 2): a residential tower, 15 floors, light blue glass and white balconies.
+Right (level 3): a very tall elegant residential tower, 25 floors, white and soft pink, rounded corners, a small garden on top.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+---
+
+## Étape 3 — Commerces
+
+Joindre seulement la planche de style (Image 1).
+
+### 3a — Petits commerces
+
+```
+Image 1 is the style reference. Draw three small shops with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family, nicer from left to right.
+
+Left (level 1): a tiny bakery, one floor, a striped awning, a shop window with bread shapes.
+Middle (level 2): a café with a terrace, two floors, a big awning, little tables and parasols on its patch.
+Right (level 3): a toy and candy shop, two floors, colorful windows, balloons and a candy-striped awning.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Shop signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 3b — Magasins
+
+```
+Image 1 is the style reference. Draw three medium stores with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family, taller from left to right.
+
+Left (level 1): a supermarket, 2 floors, blue and white, big glass front.
+Middle (level 2): a department store, 4 floors, large shop windows on every floor.
+Right (level 3): an office building with shops at the bottom, 6 floors, blue glass.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 3c — Centres commerciaux et bureaux
+
+```
+Image 1 is the style reference. Draw three tall commercial towers with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family, taller from left to right; the tallest one uses most of the image height.
+
+Left (level 1): an office tower, 10 floors, blue glass.
+Middle (level 2): a shopping tower, 16 floors, glass with colorful stripes.
+Right (level 3): a shiny skyscraper, 25 floors, deep blue glass with a pointed golden top.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+---
+
+## Étape 4 — Industries
+
+Joindre seulement la planche de style (Image 1).
+
+### 4a — Ateliers
+
+```
+Image 1 is the style reference. Draw three small workshops with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family, bigger from left to right.
+
+Left (level 1): a small carpenter's workshop, wooden walls, a pile of planks on its patch.
+Middle (level 2): a garage workshop with a big rolling door and a small crane arm.
+Right (level 3): a small brick factory with a chimney and a puff of white smoke.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors (ochre, brown, orange), soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 4b — Usines
+
+```
+Image 1 is the style reference. Draw three factories with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family, bigger from left to right.
+
+Left (level 1): a factory with a sawtooth roof and one chimney.
+Middle (level 2): a factory with two chimneys and pipes on the side.
+Right (level 3): a big factory with a water tank, pipes and three chimneys with white smoke.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors (ochre, brown, orange, grey), soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 4c — Grosses usines
+
+```
+Image 1 is the style reference. Draw three large industrial buildings with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1. Same family, bigger from left to right.
+
+Left (level 1): a large warehouse with a loading dock and containers.
+Middle (level 2): a chemical plant with round tanks and tall pipes.
+Right (level 3): a high-tech factory with silver walls, tall chimneys and a glass control tower.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+---
+
+## Étape 5 — Petits équipements (1 case)
+
+Joindre seulement la planche de style (Image 1) : Gemini reprend sa mise en page (3 dalles côte à côte).
+
+### 5a — Énergie et eau
+
+```
+Image 1 is the style reference. Draw three small utility buildings with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1.
+
+Left: a white wind turbine with three blades on a small grass patch, tall and slim.
+Middle: a small water pumping station, light blue walls, a big pipe going into the ground, a small blue water tank.
+Right: a cute water tower, a round blue tank on four tall white legs, a water drop shape painted on the tank.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 5b — Secours, police, parc
+
+```
+Image 1 is the style reference. Draw three small public buildings with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1.
+
+Left: a small first-aid post, white walls, a big red cross shape on the front, a little ambulance parked on its patch.
+Middle: a small police station, blue walls, a blue light on the roof, a small police car parked on its patch.
+Right: a small public park, green grass, two round trees, a bench, flower beds and a small fountain (flat, no building).
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+### 5c — Aire de jeux et arbres
+
+```
+Image 1 is the style reference. Draw three items with exactly the same layout as Image 1: side by side, each on its own diamond-shaped ground plate of the same size, same thickness and same angle as the plates in Image 1.
+
+Left: a children's playground on soft red rubber ground: a slide, swings and a little climbing house.
+Middle: a group of three round leafy trees of different sizes on a grass patch.
+Right: a group of three pine trees of different sizes on a grass patch.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+---
+
+## Étape 6 — Équipements moyens (2 × 2 cases)
+
+Planche de style (Image 1) et **`guide-2x2-x2.png`** (Image 2). Deux bâtiments par image.
+
+Début commun de chaque prompt de cette étape :
+
+```
+Image 1 is the style reference. Image 2 is a layout guide with two large grey diamonds: draw two buildings, each one standing exactly on one of the grey diamonds (the base covers its diamond, same four corners), so the grey diamonds are no longer visible.
+```
+
+Fin commune :
+
+```
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle and the same scale as Image 1 (each diamond is 2 × 2 city tiles, so a one-floor building is only a little taller than in Image 1). Light from the top-left. Nothing sticks out beyond the diamonds on the ground. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+Au milieu, la description :
+
+### 6a — Solaire et épuration
+
+```
+Left: a solar power plant: rows of shiny blue solar panels on a grass patch, a small white control building in a corner.
+Right: a water treatment plant: two round basins of clean blue water, a small grey building with pipes, green hedges around.
+```
+
+### 6b — Tri et incinérateur
+
+```
+Left: a recycling center: a green building with a big recycling arrows shape (no letters), colorful sorting bins (yellow, blue, green) and a small garbage truck on its patch.
+Right: a waste incinerator: a red-brown industrial building with one tall chimney, white smoke, a ramp with a garbage truck.
+```
+
+### 6c — Commissariat et pompiers
+
+```
+Left: a big police headquarters: 3 floors, blue and white, flag pole without flag symbol, two police cars parked in front.
+Right: a fire station: red brick, two big garage doors, a small lookout tower, a red fire truck parked in front.
+```
+
+### 6d — École et collège
+
+```
+Left: a primary school: 2 floors, yellow and orange walls, a clock shape on the front, a small playground with a hopscotch drawing (no numbers) and a tree.
+Right: a middle school: 3 floors, orange brick, big windows, a small basketball court on its patch.
+```
+
+### 6e — Piscine et mairie
+
+```
+Left: a public swimming pool: a big blue pool with a slide, sun loungers and parasols, a small white changing building.
+Right: a town hall: a classical cream building with columns, a small clock tower and steps at the entrance, flower beds.
+```
+
+---
+
+## Étape 7 — Grands équipements (3 × 3 cases)
+
+Planche de style (Image 1) et **`guide-3x3.png`** (Image 2). Un bâtiment par image.
+
+Début commun :
+
+```
+Image 1 is the style reference. Image 2 is a layout guide with one very large grey diamond: draw one building standing exactly on the grey diamond (its base covers the diamond, same four corners), so the grey diamond is no longer visible.
+```
+
+Fin commune :
+
+```
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1 (the diamond is 3 × 3 city tiles). Light from the top-left. Nothing sticks out beyond the diamond on the ground. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. 16:9 landscape image.
+```
+
+Au milieu, la description (une image chacune) :
+
+- **7a — Centrale à charbon** : `A coal power plant: a big grey building, two tall chimneys with white smoke, a pile of black coal, a small conveyor belt, yellow and black safety stripes.`
+- **7b — Décharge** : `A tidy cartoon landfill: a big flattened pile of colorful garbage bags and boxes, a small bulldozer on top, a green fence around, a little guard hut at the entrance. Cute, not dirty.`
+- **7c — Hôpital** : `A big hospital: white building with 4 floors, a big red cross shape on the front, a helipad on the roof, ambulances parked at the entrance, trees around.`
+- **7d — Lycée** : `A high school campus: a large 3-floor building in warm orange brick, a sports field with a running track, trees and benches.`
+- **7e — Terrain de foot** : `A football field seen from above at the isometric angle: green striped grass, white lines, two goals, small stands with colorful seats on one side. Flat, almost no height except the stands.`
+- **7f — Château de Lili** : joindre aussi `gardiens/img/chateau.webp` (Image 3). `A fairy-tale pink castle monument inspired by Image 3: pink and white towers with pointed roofs, golden flags without symbols, a big gate, gardens with flowers and a fountain in front.`
+
+---
+
+## Étape 8 — Icône de l'application
+
+Joindre la planche de style (Image 1) et une image de la ville en jeu que je t'enverrai (Image 2).
+
+```
+Image 1 is the style reference. Draw a square app icon: a tiny cute isometric city on a round green island (a few houses with red roofs, a blue tower, a shop with an awning, a small park, a road with a little car), seen from the same isometric angle, on a bright sky blue background with soft clouds. Centered, with margins so it can be cut in a circle. Cute cartoon style, bright saturated colors, soft clean outlines. No text, no letters, no numbers. Square 1:1 image.
+```
