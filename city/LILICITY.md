@@ -141,6 +141,11 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 - Bâtiment abandonné : sprite en gris (`ctx.filter`). Aperçu de construction : sprite transparent sur la case. Les cartes d'outils montrent l'image du bâtiment.
 - **Après chaque modification** : incrémenter `VERSION` dans `city/sw.js`.
 
+## Icônes et avatars (v7)
+
+- 16 avatars dessinés (`img/av/<id>.webp`, les mêmes que Lili Parc et les Gardiens : princesse, chevalier, fée, sorcier, astronaute, pirate, héros, ninja, licorne, chaton, chiot, renard, panda, lapin, grenouille, dragon). Les joueurs créés avec un avatar emoji sont convertis à l'affichage (`AV_OLD` → `AVID`, même ordre).
+- Icônes (`img/ui/`, copiées de `liliparc/img/ui` et `gardiens/img/ui`, fonction `ic(nom)`) : habitants (joueurs), argent, humeur 1 à 4, vitesse (play, vitesse, pause), vue (longue-vue), budget (sac-argent), stats (hausse), objectifs, crise (ambulance), infos, menu, routes (bus), eau (goutte), déchets (poubelle), services (secours), loisirs (espaces-verts), démolir, règles, plein écran, recommencer, trophée, cadenas, supprimer, nouveau joueur (libre). Zones, électricité et spéciaux utilisent les sprites des bâtiments.
+
 ## Questions ouvertes
 
 - Transports en commun (bus, métro) pour une 2e version ?
@@ -149,6 +154,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v7 (08/12)** — avatars et icônes dessinés repris de Lili Parc et des Gardiens.
 - **v6 (08/12)** — on peut se déplacer avec un outil choisi (glisser vite), appui long pour tracer ; Lili City dans le menu Détente de lilirobot.com.
 - **v5 (08/12)** — début de partie plus facile : l'électricité suit les routes, maisons plus rapides, aide de démarrage sur l'entretien.
 - **v4 (08/12)** — vues ⚡ et 💧 : vert = branché, rouge = pas branché, légende en haut.

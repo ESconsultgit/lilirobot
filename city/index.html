@@ -19,6 +19,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 .top{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(66px + env(safe-area-inset-right));display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;z-index:5}
 .chip{pointer-events:auto;background:rgba(255,255,255,.93);border-radius:14px;padding:2px 10px;font-weight:700;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;gap:5px;white-space:nowrap;border:none;min-height:32px}
+.chip .ic{width:22px;height:22px;object-fit:contain}.rb .ib{width:26px;height:26px;object-fit:contain}.tb .ic{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto 1px}
 .chip small{font-weight:600;font-size:11px;opacity:.7}
 .chip.neg{color:#c62828}
 .rci{display:flex;gap:3px;align-items:center;height:28px}
@@ -44,7 +45,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .tc b{display:block;font-size:24px;font-weight:400;line-height:1.2;height:40px}.tc b img{height:40px;width:auto;max-width:76px;object-fit:contain}
 .tc small{display:block;color:#2f7d3a;font-size:11px}
 .tc.on{border-color:#f0a500;background:#fff7d6}
-.tc.lock{opacity:.55}.tc.lock small{color:#888}
+.tc.lock{background:#eef1f5;color:#8a94a3}.tc.lock small{color:#888}
 .bubble{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));max-width:min(440px,48vw);background:#fff;border-radius:18px;padding:7px 12px 7px 56px;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:7;min-height:52px;display:flex;align-items:center}
 .bubble[hidden]{display:none}
 .bubble .who{position:absolute;left:7px;top:6px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#fff;font-weight:800}
@@ -85,13 +86,13 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .home h2{text-align:center;margin:4px 0 10px;color:#23324a}
 .cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .card{background:#fff;border-radius:18px;padding:10px;width:200px;box-shadow:0 4px 12px rgba(0,0,0,.15);text-align:center;border:none;font-size:15px;font-weight:700;position:relative}
-.card .av{font-size:44px;line-height:1.1}
+.card .av{font-size:44px;line-height:1.1}.card .av img{width:60px;height:60px;object-fit:contain}.btn .ic{width:22px;height:22px;vertical-align:-5px;margin-right:4px}.pn h2 .ic{width:30px;height:30px;vertical-align:-6px}
 .card small{display:block;font-weight:600;opacity:.75}
 .card.sc{width:250px;text-align:left}
 .card.sc .t{font-size:18px}
 .card.sc ul{margin:4px 0 0 0;padding-left:18px;font-size:13px;font-weight:600}
 .card.lock{filter:grayscale(1);opacity:.65}
-.card .badge{position:absolute;right:8px;top:6px;font-size:22px}
+.card .badge{position:absolute;right:8px;top:6px;font-size:22px}.card .badge .bd{width:34px;height:34px}.card .av .ic,.card .av img.ic{width:56px;height:56px}
 .edit{position:absolute;left:6px;top:4px;border:none;background:none;font-size:18px}
 .avs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 .avs button{font-size:28px;border:3px solid transparent;border-radius:12px;background:#f2f5fa;padding:2px}
@@ -740,21 +741,25 @@ function showTip(e){const pi=previewInfo();const tip=$('#tip');if(!pi){tip.hidde
  tip.textContent=txt;tip.hidden=false;tip.style.left=Math.min(W-160,e.clientX+18)+'px';tip.style.top=Math.max(4,e.clientY-48)+'px';}
 
 // ---------- interface
+// icônes et avatars dessinés (repris de Lili Parc et des Gardiens)
+const ic=(n,cls)=>`<img class="${cls||'ic'}" src="img/ui/${n}.webp" alt="">`;
+const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
+const avImg=(a,sz)=>AVID.includes(a)?`<img src="img/av/${a}.webp" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`:`<span style="font-size:${Math.round(sz*0.8)}px">${a}</span>`;
 const CATS=[
  {k:'pan',e:'✋',n:'Déplacer'},
- {k:'road',e:'🛣️',n:'Routes',t:['road','ave']},
- {k:'zone',e:'🏘️',n:'Zones',t:['zR1','zR2','zR3','zC1','zC2','zC3','zI1','zI2','zI3','unzone']},
- {k:'elec',e:'⚡',n:'Électricité',t:['coal','wind','solar','line']},
- {k:'eau',e:'💧',n:'Eau',t:['pump','tower','sewage','pipe']},
- {k:'dech',e:'🗑️',n:'Déchets',t:['dump','recycle','incin']},
- {k:'serv',e:'🚑',n:'Services',t:['clinic','hospital','police','policehq','fire','school','college','lycee']},
- {k:'loisir',e:'🌳',n:'Loisirs',t:['park','play','foot','pool']},
- {k:'spec',e:'🏛️',n:'Spéciaux',t:['hall','castle']},
- {k:'bull',e:'🚜',n:'Démolir'},
+ {k:'road',i:'bus',n:'Routes',t:['road','ave']},
+ {k:'zone',s:'R1-1',n:'Zones',t:['zR1','zR2','zR3','zC1','zC2','zC3','zI1','zI2','zI3','unzone']},
+ {k:'elec',s:'wind',n:'Électricité',t:['coal','wind','solar','line']},
+ {k:'eau',i:'goutte',n:'Eau',t:['pump','tower','sewage','pipe']},
+ {k:'dech',i:'poubelle',n:'Déchets',t:['dump','recycle','incin']},
+ {k:'serv',i:'secours',n:'Services',t:['clinic','hospital','police','policehq','fire','school','college','lycee']},
+ {k:'loisir',i:'espaces-verts',n:'Loisirs',t:['park','play','foot','pool']},
+ {k:'spec',s:'hall',n:'Spéciaux',t:['hall','castle']},
+ {k:'bull',i:'demolir',n:'Démolir'},
 ];
 function info(k){return T[k]||LINE[k]||ZINFO[k];}
 function buildBar(){
- $('#bar').innerHTML=CATS.map(c=>`<button class="tb${(cat===c.k||(!c.t&&tool===c.k))?' on':''}" data-c="${c.k}"><b>${c.e}</b>${c.n}</button>`).join('');
+ $('#bar').innerHTML=CATS.map(c=>`<button class="tb${(cat===c.k||(!c.t&&tool===c.k))?' on':''}" data-c="${c.k}"><b>${c.i?ic(c.i):c.s?`<img class="ic" src="img/b/${c.s}.webp" alt="">`:c.e}</b>${c.n}</button>`).join('');
  const sub=$('#sub');const c=CATS.find(c=>c.k===cat);
  if(!c||!c.t){sub.hidden=true;return;}
  sub.hidden=false;sub.innerHTML=c.t.map(k=>{const d=info(k),lock=!unlocked(k);const unit=LINE[k]||(ZINFO[k]&&k!=='unzone')?'/case':'';
@@ -769,10 +774,10 @@ function setTool(k,quiet){tool=k;if(k!=='pan'&&k!=='info')say('hold','L','Pour c
 function hud(){
  if(!S)return;const st=R.st;const dm=S.dem;const bar=v=>{const h=Math.round(Math.abs(v)*12.5);return v>=0?`bottom:13px;height:${h}px`:`top:13px;height:${h}px`;};
  const net=st.net||0;
- $('#top').innerHTML=`<div class="chip">👥 ${fmt(st.pop)}</div><div class="chip${S.money<0?' neg':''}">💰 ${money(S.money)} <small>${net>=0?'+':''}${money(net)}/mois</small></div>`+
- `<div class="chip">📅 ${moisTxt(S.month)}</div><div class="chip">${(st.hap||60)>=60?'😊':(st.hap||60)>=40?'😐':'😟'} ${Math.round(st.hap||60)}</div>`+
+ $('#top').innerHTML=`<div class="chip">${ic('joueurs')} ${fmt(st.pop)}</div><div class="chip${S.money<0?' neg':''}">${ic('argent')} ${money(S.money)} <small>${net>=0?'+':''}${money(net)}/mois</small></div>`+
+ `<div class="chip">📅 ${moisTxt(S.month)}</div><div class="chip">${ic('humeur-'+((st.hap||60)>=70?1:(st.hap||60)>=50?2:(st.hap||60)>=30?3:4))} ${Math.round(st.hap||60)}</div>`+
  `<button class="chip" id="rciBtn"><span class="rci">${['R','C','I'].map((k,n)=>`<span><i style="${bar(dm[k])};background:${['#43a047','#1e88e5','#f9a825'][n]}"></i></span>`).join('')}</span><small>R C I</small></button>`+
- (S.epi&&!S.epi.over?`<div class="chip neg">🦠 ${fmt(S.epi.inf)} malades</div>`:'');
+ (S.epi&&!S.epi.over?`<div class="chip neg">${ic('ambulance')} ${fmt(S.epi.inf)} malades</div>`:'');
  $('#rciBtn').onclick=()=>openRCI();
 }
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -786,13 +791,13 @@ const LEG={elec:'⚡ <i style="background:#2fa84f"></i>a l’électricité <i st
  edu:'🎓 <i style="background:#2fa84f"></i>près d’une école',parc:'🌳 <i style="background:#2fa84f"></i>près d’un parc',valeur:'💎 <i style="background:#2fa84f"></i>terrain qui vaut cher',bonheur:'😊 <i style="background:#2fa84f"></i>habitants contents <i style="background:#e53935"></i>pas contents'};
 function legend(){const l=$('#legend');if(layer==='norm'||!LEG[layer]){l.hidden=true;return;}l.innerHTML=LEG[layer];l.hidden=false;}
 function side(){legend();
- const sp=paused?'⏸':speed===1?'▶':speed===2?'⏩':'⏭';
+ const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
  $('#side').innerHTML=`<button class="rb" id="bSpeed">${sp}<small>${paused?'Pause':'×'+speed}</small></button>`+
- `<button class="rb${layer!=='norm'?' on':''}" id="bLayer">${LAYERS[layer][0]}<small>Vue</small></button>`+
- `<button class="rb" id="bBud">💰<small>Budget</small></button><button class="rb" id="bStat">📊<small>Stats</small></button>`+
- `<button class="rb" id="bObj">🎯<small>Objectifs</small></button>`+
- (S&&S.epi&&!S.epi.over?`<button class="rb alert" id="bEpi">🦠<small>Crise</small></button>`:'')+
- `<button class="rb${tool==='info'?' on':''}" id="bInfo">🔍<small>Infos</small></button><button class="rb" id="bMenu">☰<small>Menu</small></button>`;
+ `<button class="rb${layer!=='norm'?' on':''}" id="bLayer">${layer==='norm'?ic('longue-vue','ib'):LAYERS[layer][0]}<small>Vue</small></button>`+
+ `<button class="rb" id="bBud">${ic('sac-argent','ib')}<small>Budget</small></button><button class="rb" id="bStat">${ic('hausse','ib')}<small>Stats</small></button>`+
+ `<button class="rb" id="bObj">${ic('objectif','ib')}<small>Objectifs</small></button>`+
+ (S&&S.epi&&!S.epi.over?`<button class="rb alert" id="bEpi">${ic('ambulance','ib')}<small>Crise</small></button>`:'')+
+ `<button class="rb${tool==='info'?' on':''}" id="bInfo">${ic('infos','ib')}<small>Infos</small></button><button class="rb" id="bMenu">${ic('menu','ib')}<small>Menu</small></button>`;
  $('#bSpeed').onclick=()=>{if(paused){paused=false;speed=1;}else if(speed===1)speed=2;else if(speed===2)speed=4;else paused=true;side();};
  $('#bLayer').onclick=openLayers;$('#bBud').onclick=openBudget;$('#bStat').onclick=openStats;$('#bObj').onclick=openObj;$('#bMenu').onclick=openMenu;
  $('#bInfo').onclick=()=>{setTool(tool==='info'?'pan':'info');cat=null;buildBar();if(tool==='info')toast('Touche un bâtiment pour voir ses infos');};
@@ -842,14 +847,14 @@ function openBudget(){
   $('#budBody').querySelectorAll('input').forEach(r=>r.onchange=()=>{budget0();draw();hud();});
   const lb=$('#loanBtn');if(lb)lb.onclick=()=>{S.money+=10000;S.loan=12000;S.loanPay=300;draw();hud();};
  };
- openPanel(`<h2>💰 Budget de la ville</h2><div id="budBody"></div>`);draw();
+ openPanel(`<h2>${ic('sac-argent')} Budget de la ville</h2><div id="budBody"></div>`);draw();
 }
 function budget0(){const m=S.money,s=S.streak,l=S.loan;budget();S.money=m;S.streak=s;S.loan=l;}
 function chart(c,vals,col){const g=c.getContext('2d');const w=c.width=c.clientWidth*2,h=c.height=140;g.clearRect(0,0,w,h);if(vals.length<2)return;let mn=Math.min(...vals,0),mx=Math.max(...vals,1);
  g.strokeStyle=col;g.lineWidth=3;g.beginPath();vals.forEach((v,k)=>{const x=k/(vals.length-1)*w,y=h-6-(v-mn)/(mx-mn||1)*(h-12);k?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
  if(mn<0){const y=h-6-(0-mn)/(mx-mn)*(h-12);g.strokeStyle='#999';g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}}
 function openStats(){const st=R.st,hs=S.hist;
- openPanel(`<h2>📊 Statistiques</h2><div class="charts">
+ openPanel(`<h2>${ic('hausse')} Statistiques</h2><div class="charts">
  <div>👥 Population : ${fmt(st.pop)}<canvas id="c1"></canvas></div><div>💰 Argent : ${money(S.money)}<canvas id="c2"></canvas></div>
  <div>📈 PIB par habitant : ${fmt(st.gdpH||0)} L$/an<canvas id="c3"></canvas></div><div>👷 Chômage : ${Math.round((st.unemp||0)*100)} %<canvas id="c4"></canvas></div>
  <div>😊 Bonheur : ${Math.round(st.hap||0)}<canvas id="c5"></canvas></div><div>🚗 Routes bouchées : ${Math.round((st.jam||0)*100)} %<canvas id="c6"></canvas></div></div>
@@ -864,7 +869,7 @@ function openStats(){const st=R.st,hs=S.hist;
  <div><span>🎓 Éducation</span><b>${Math.round((st.edu||0)*100)} %</b></div><div><span>🚗 Voitures</span><b>${fmt(st.cars||0)} (${Math.round((st.carShare||0)*100)} % en voiture)</b></div></div>`);
  const sel=k=>hs.map(h=>h[k]);chart($('#c1'),sel('p'),'#43a047');chart($('#c2'),sel('m'),'#f9a825');chart($('#c3'),sel('g'),'#1e88e5');chart($('#c4'),sel('u'),'#e53935');chart($('#c5'),sel('h'),'#e0569b');chart($('#c6'),sel('j'),'#fb8c00');}
 function objHtml(sc){const os=objState();return os.map(o=>`<div class="obj"><span>${o.ok?'✅':'⬜'}</span><span style="flex:0 1 60%">${o.t}</span><span class="bar2"><i style="width:${Math.round(o.p*100)}%"></i></span></div>`).join('');}
-function openObj(){const sc=SCEN[S.sc-1];openPanel(`<h2>🎯 ${sc.e} ${sc.n}</h2><p style="margin:0 0 6px;font-weight:600">${sc.d}</p>${sc.free?'<p>Pas d’objectif : construis la ville de tes rêves !</p>':objHtml()}${S.won?'<p class="ok" style="font-weight:800">🏆 Objectifs réussis ! Tu peux continuer à construire.</p>':''}`);}
+function openObj(){const sc=SCEN[S.sc-1];openPanel(`<h2>${ic('objectif')} ${sc.e} ${sc.n}</h2><p style="margin:0 0 6px;font-weight:600">${sc.d}</p>${sc.free?'<p>Pas d’objectif : construis la ville de tes rêves !</p>':objHtml()}${S.won?'<p class="ok" style="font-weight:800">🏆 Objectifs réussis ! Tu peux continuer à construire.</p>':''}`);}
 function openEpi(){const e=S.epi;if(!e)return;const st=R.st;const c=Math.round(popOf()*4);
  openPanel(`<h2>🦠 Crise sanitaire</h2><div class="grid2"><div><span>🤒 Malades</span><b class="ko">${fmt(e.inf)}</b></div><div><span>💚 Guéris</span><b class="ok">${fmt(e.rec)}</b></div>
  <div><span>🕯️ Morts</span><b>${fmt(e.dead)}</b></div><div><span>🛏️ Lits d’hôpital</span><b class="${st.beds<e.inf?'ko':'ok'}">${fmt(st.beds||0)}</b></div></div>
@@ -894,11 +899,11 @@ function showInfo(i){
   <p style="font-size:13px;margin:6px 0 0">Pour monter de niveau, le bâtiment doit être plein et le terrain doit avoir de la valeur (parcs, écoles, police, santé, pas de pollution).</p>`;}
  openPanel(h);
 }
-function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
- <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">❓ Comment on joue ?</button>
- <button class="btn g" id="mFull">⛶ Plein écran</button><button class="btn r" id="mReset">🔄 Recommencer cette ville</button>
+function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+ <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
+ <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer cette ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 6</small></div>`);
+ <small>Lili City · version 7</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showScen();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -906,21 +911,22 @@ function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-di
 }
 function confirmBox(){openPanel(`<h2>🔄 Recommencer ?</h2><p>Ta ville sera effacée et tu repartiras d’une carte vide.</p><div style="display:flex;gap:8px"><button class="btn r" id="cY">Oui, recommencer</button><button class="btn g" id="cN">Non</button></div>`);
  $('#cY').onclick=()=>{try{localStorage.removeItem(cityKey(S.sc));}catch(e){}const sc=S.sc;closePanel();startCity(sc,true);};$('#cN').onclick=closePanel;return false;}
-function openHelp(){openPanel(`<h2>❓ Comment on joue ?</h2><div style="font-size:14px;font-weight:600;line-height:1.35">
+function openHelp(){openPanel(`<h2>${ic('regles')} Comment on joue ?</h2><div style="font-size:14px;font-weight:600;line-height:1.35">
  <p>✋ <b>Déplacer</b> : glisse un doigt. 🤏 <b>Zoomer</b> : pince avec deux doigts (molette sur ordinateur). </p>
  <p>Même avec un outil choisi, <b>glisser vite</b> déplace la carte. <b>Toucher</b> une case construit sur cette case. Pour <b>tracer</b> (routes, lignes, tuyaux, zones, démolir), <b>garde le doigt appuyé un instant</b>, puis glisse : la route suit ton doigt, la zone fait un rectangle. 🏥 <b>Bâtiments</b> : touche l’endroit.</p>
  <p>Une zone se construit toute seule si elle a <b>une route</b> à moins de 3 cases, <b>l’électricité</b> et <b>l’eau</b>, et si la ville la demande (barres R C I en haut).</p>
  <p>⚡ L’électricité suit les routes, les lignes électriques, et passe d’un bâtiment ou d’une zone à l’autre quand ils se touchent. 💧 L’eau passe par les tuyaux (vue 💧) et arrive à 3 cases autour de chaque tuyau.</p>
  <p>🗑️ Il faut une décharge près des maisons. 🚑 🚓 🚒 🏫 🌳 Les services ont une portée : regarde-la avec 👁️ Vue. Ils ont besoin d’électricité.</p>
  <p>🚗 Les habitants vont au travail en voiture : trop de voitures sur une route = bouchons. Solutions : plusieurs chemins, des avenues, des emplois près des maisons, ou la taxe voitures.</p></div>`);}
-function openWin(){const sc=SCEN[S.sc-1];openPanel(`<h2>🏆 Bravo, Madame ou Monsieur le maire !</h2><p style="font-size:18px;font-weight:700">Tu as réussi « ${sc.e} ${sc.n} » !</p>${objHtml()}
+function openWin(){const sc=SCEN[S.sc-1];openPanel(`<h2>${ic('trophee')} Bravo, Madame ou Monsieur le maire !</h2><p style="font-size:18px;font-weight:700">Tu as réussi « ${sc.e} ${sc.n} » !</p>${objHtml()}
  ${S.sc<5?`<p>Le scénario suivant est débloqué : <b>${SCEN[S.sc].e} ${SCEN[S.sc].n}</b>.</p>`:''}${S.sc===2?'<p>🏰 Le Château de Lili est débloqué dans les bâtiments spéciaux !</p>':''}
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wC">Continuer ma ville</button><button class="btn g" id="wN">Choisir une autre ville</button></div>`);
  $('#wC').onclick=closePanel;$('#wN').onclick=()=>{save(true);closePanel();showScen();};}
 
 // ---------- joueurs et sauvegardes
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-const AVS=['👧','👦','👩','👨','👸','🤴','🧚','🧙','🦸','🐱','🐶','🦊','🐼','🐰','🐸','🦄'];
+const AVS=AVID;const AV_OLD=['👧','👦','👩','👨','👸','🤴','🧚','🧙','🦸','🐱','🐶','🦊','🐼','🐰','🐸','🦄'];
+const avFix=a=>AV_OLD.includes(a)?AVID[AV_OLD.indexOf(a)]:a;
 const loadProf=()=>LS.get('lcity-p-'+PID,{done:{}});
 const cityKey=sc=>'lcity-c-'+PID+'-'+sc;
 function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
@@ -931,16 +937,16 @@ function save(force){if(!S||!PID)return;const now=Date.now();if(!force&&now-last
 function loadCity(sc){const o=LS.get(cityKey(sc),null);if(!o)return null;for(const k of ARR)o[k]=unb64(o[k]);return o;}
 function showHome(){
  S=null;closePanel();const profs=LS.get('lcity-profiles',[]);const h=$('#home');h.hidden=false;
- h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit" data-del="${p.id}">🗑️</span><div class="av">${p.av}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
- <button class="card" id="newP"><div class="av">➕</div>Nouveau joueur</button></div>`;
+ h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit" data-del="${p.id}"><img src="img/ui/supprimer.webp" alt="" data-del="${p.id}" style="width:26px;height:26px"></span><div class="av">${avImg(avFix(p.av),64)}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
+ <button class="card" id="newP"><div class="av">${ic('libre','')}</div>Nouveau joueur</button></div>`;
  h.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{if(e.target.dataset.del){delProf(e.target.dataset.del);return;}PID=b.dataset.p;PROF=profs.find(p=>p.id===PID);LS.set('lcity-last',PID);showScen();});
  $('#newP').onclick=newProf;
 }
 function delProf(id){const profs=LS.get('lcity-profiles',[]);const p=profs.find(p=>p.id===id);
- openPanel(`<h2>🗑️ Supprimer ${p.av} ${p.name} ?</h2><p>Toutes ses villes seront effacées.</p><button class="btn r" id="dY">Supprimer</button>`);
+ openPanel(`<h2>Supprimer ${avImg(avFix(p.av),40)} ${p.name} ?</h2><p>Toutes ses villes seront effacées.</p><button class="btn r" id="dY">Supprimer</button>`);
  $('#dY').onclick=()=>{LS.set('lcity-profiles',profs.filter(q=>q.id!==id));try{for(const k of Object.keys(localStorage))if(k.startsWith('lcity-c-'+id+'-')||k==='lcity-p-'+id)localStorage.removeItem(k);}catch(e){}closePanel();showHome();};}
 function newProf(){let av=AVS[0],diff=2;
- openPanel(`<h2>➕ Nouveau joueur</h2><input type="text" id="pName" maxlength="14" placeholder="Ton prénom"><h3>Ton avatar</h3><div class="avs">${AVS.map(a=>`<button data-a="${a}">${a}</button>`).join('')}</div>
+ openPanel(`<h2>➕ Nouveau joueur</h2><input type="text" id="pName" maxlength="14" placeholder="Ton prénom"><h3>Ton avatar</h3><div class="avs">${AVS.map(a=>`<button data-a="${a}">${avImg(a,48)}</button>`).join('')}</div>
  <h3>Ton niveau (on ne pourra plus le changer)</h3><div class="lv">${[1,2,3].map(d=>`<button data-d="${d}"><b style="font-size:18px">${DIFF[d].st}</b><br>${DIFF[d].n}<br><small>${DIFF[d].age} · ${fmt(DIFF[d].money)} L$ au départ</small></button>`).join('')}</div>
  <p><button class="btn" id="pOk">C’est parti !</button></p>`);
  const sel=()=>{$('#pn').querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===av));$('#pn').querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===diff));};sel();
@@ -949,9 +955,9 @@ function newProf(){let av=AVS[0],diff=2;
 }
 function showScen(){
  S=null;const h=$('#home');h.hidden=false;const p=loadProf();
- h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>${PROF.av} ${PROF.name}, choisis ta ville</h2><div class="cards">${SCEN.map((sc,n)=>{
+ h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>${avImg(avFix(PROF.av),44)} ${PROF.name}, choisis ta ville</h2><div class="cards">${SCEN.map((sc,n)=>{
   const lock=!DEV&&(sc.free?!p.done[5]:n>0&&!p.done[n]);const sv=LS.get(cityKey(sc.id),null);const done=p.done[sc.id];
-  return`<button class="card sc${lock?' lock':''}" data-s="${sc.id}" ${lock?'disabled':''}><span class="badge">${done?'🏆':lock?'🔒':''}</span><div class="t">${sc.e} ${sc.n}</div><small>${sc.d}</small>
+  return`<button class="card sc${lock?' lock':''}" data-s="${sc.id}" ${lock?'disabled':''}><span class="badge">${done?ic('trophee','bd'):lock?ic('cadenas','bd'):''}</span><div class="t">${sc.e} ${sc.n}</div><small>${sc.d}</small>
    ${sc.obj.length?`<ul>${sc.obj.map(o=>`<li>${objLabel(o)}</li>`).join('')}</ul>`:''}
    <div style="margin-top:6px;color:#2f7dd1">${lock?(sc.free?'Réussis les 5 villes':'Réussis la ville d’avant'):sv?`▶ Continuer (${moisTxt(sv.month)}, ${fmt((sv.hist&&sv.hist.length?sv.hist[sv.hist.length-1].p:0))} hab.)`:'▶ Commencer'}</div></button>`;}).join('')}</div>
   <p style="text-align:center"><button class="btn g" id="back">⬅ Changer de joueur</button></p>`;
