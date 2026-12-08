@@ -55,7 +55,7 @@ Un **mois** toutes les 4 s (×1), ×2, ×4, pause. Chaque mois, dans l'ordre : �
 
 ### Réseaux
 
-- **Électricité** : passe par les lignes, les bâtiments et les zones qui se touchent. Chaque réseau a sa production ; s'il en manque, les bâtiments les plus loin de la centrale sont coupés (⚡).
+- **Électricité** : passe par les routes, les lignes, les bâtiments et les zones qui se touchent (depuis la v5, les routes conduisent : la ligne ne sert que pour une centrale éloignée). Chaque réseau a sa production ; s'il en manque, les bâtiments les plus loin de la centrale sont coupés (⚡).
 - **Eau** : passe par les tuyaux (vue 💧) ; chaque tuyau donne l'eau à **3 cases autour**. Le pompage marche 2 fois moins si l'eau est polluée (industrie à côté). Sans station d'épuration, l'eau usée rend malade (à partir de 150 habitants).
 - **Déchets** : chaque bâtiment produit des déchets ; ils sont ramassés s'il y a une décharge, un tri ou un incinérateur à 26 cases au plus. Dans l'ordre : tri, puis incinérateur, puis décharge (qui se remplit). Sinon ils s'entassent (🗑️), rendent malade et font baisser le bonheur.
 - Les services (sauf parcs) ont besoin d'électricité ; leur portée et leurs lits dépendent de leur budget.
@@ -82,6 +82,13 @@ Un **mois** toutes les 4 s (×1), ×2, ×4, pause. Chaque mois, dans l'ordre : �
 - **Épidémie** (scénario 4, ou au hasard en ⭐⭐⭐ quand les poubelles débordent) : la maladie se propage ; les malades soignés guérissent vite, les autres meurent plus. Fenêtre **🦠 Crise** : fermer écoles et parcs (transmission ÷ 2, bonheur en baisse) ; vacciner (4 L$ par habitant, efficace après 2 mois).
 - Criminalité selon la densité et le bonheur, réduite par la police.
 - Incendies au hasard en ⭐⭐ et ⭐⭐⭐ (plus dans les industries) : éteints si une caserne est à portée, sinon le bâtiment brûle et le feu peut passer aux voisins.
+
+### Début de partie (v5)
+
+- `boost()` : sous 300 habitants, les zones se construisent et se remplissent 2,5 fois plus vite (1,5 fois sous 800).
+- `aid()` : aide de démarrage, l'entretien de tous les bâtiments publics est multiplié par 0,25 + habitants / 1 200 (plein tarif à 900 habitants) ; affichée dans 💰 Budget.
+- Le chômage ne fait baisser le bonheur qu'au-delà de 80 habitants (avant, les premières maisons sans emploi se vidaient).
+- Test (`node`, petite ville de départ en ⭐⭐ avec école et poste de secours) : 260 habitants et +300 L$/mois au bout d'un an, la caisse remonte.
 
 ## Scénarios
 
@@ -142,6 +149,8 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v5 (08/12)** — début de partie plus facile : l'électricité suit les routes, maisons plus rapides, aide de démarrage sur l'entretien.
+- **v4 (08/12)** — vues ⚡ et 💧 : vert = branché, rouge = pas branché, légende en haut.
 - **v3 (07/12)** — bâtiments Gemini (23 planches, 41 sprites), icône de l'application, manifeste et mode hors connexion ; losanges 64 × 36.
 - **v2 (07/12)** — angle de vue aligné sur la planche de style Gemini : losanges 64 × 37 au lieu de 64 × 32.
 - **v1 (draft, 07/12)** — moteur isométrique, 64 × 64 cases, routes et avenues, zones R C I en 3 densités et 3 niveaux, électricité, eau et tuyaux, déchets, services, loisirs, trafic avec bouchons et taxe voitures, budget, emprunt, PIB, épidémie, incendies, 6 scénarios, 3 niveaux, joueurs, vues, statistiques.
