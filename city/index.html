@@ -286,7 +286,7 @@ function wDem(b){if(T[b.t])return T[b.t].m3?0:b.s*b.s*2;return b.t==='R'?b.pop*0
 function calcPower(){
  const comp=R.comp;comp.fill(0);R.pow.fill(0);const st=R.st;st.mwProd=0;st.mwUse=0;st.mwShort=0;
  for(const b of S.B)b.p=0;
- const cond=i=>S.pl[i]||S.zt[i]||R.bid[i];const left=[0];let cid=0;
+ const cond=i=>S.pl[i]||S.zt[i]||R.bid[i]||S.road[i];const left=[0];let cid=0;
  for(const p of S.B){const tp=T[p.t];if(!tp||!tp.mw)continue;const i0=idx(p.x,p.y);if(comp[i0])continue;
   cid++;const q=[],order=[],seen=new Set();let cap=0,h=0;
   for(let dy=0;dy<p.s;dy++)for(let dx=0;dx<p.s;dx++){const i=idx(p.x+dx,p.y+dy);comp[i]=cid;q.push(i);}
@@ -424,19 +424,22 @@ function calcHappy(){
   pollS+=R.poll[i]*(b.pop+b.jobs);pollN+=b.pop+b.jobs;
   if(b.t!=='R')continue;
   let h=56+bonus+10*c.sante[i]+8*c.police[i]+6*c.pomp[i]+8*c.edu[i]+10*c.parc[i]-R.poll[i]*0.45-(b.cr||0)*0.25-(trashy(b)?14:0)-Math.min(2,b.cg||0)*10
-   -(S.tax.r-9)*2*DIFF[S.diff].k-S.tax.car*1-job*40-(b.p?0:25)-(b.w?0:25)-(S.epi&&!S.epi.over?12:0)-(S.closed?8:0)+(near?4:0);
+   -(S.tax.r-9)*2*DIFF[S.diff].k-S.tax.car*1-job*40*clamp((R.st.pop-80)/300,0,1)-(b.p?0:25)-(b.w?0:25)-(S.epi&&!S.epi.over?12:0)-(S.closed?8:0)+(near?4:0);
   b.hap=clamp(h,0,100);hs+=b.hap*b.pop;hn+=b.pop;eduS+=c.edu[i]*b.pop;
  }
  st.hap=hn?hs/hn:60;st.edu=hn?eduS/hn:0;st.pollAvg=pollN?pollS/pollN:0;
 }
+// Début de partie : les maisons poussent plus vite et l'entretien des bâtiments publics coûte moins cher
+const boost=()=>R.st.pop<300?2.5:R.st.pop<800?1.5:1;
+const aid=()=>clamp(0.25+R.st.pop/1200,0.25,1);
 function grow(){
  const dem=S.dem;
  for(let i=0;i<NN;i++){if(!S.zt[i]||R.bid[i])continue;const x=i%N,y=(i/N)|0;const d=dem[ZT[S.zt[i]]];
-  if(d>0&&R.pow[i]&&R.wat[i]&&roadNear(x,y,1)>=0&&rnd()<0.05+0.25*d)addZB(x,y);}
+  if(d>0&&R.pow[i]&&R.wat[i]&&roadNear(x,y,1)>=0&&rnd()<(0.05+0.25*d)*boost())addZB(x,y);}
  for(const b of [...S.B]){if(!isZ(b))continue;const d=dem[b.t];
   const ok=b.p&&b.w&&b.a>=0;
   if(b.ab){if(ok&&d>0.2&&rnd()<0.1){b.ab=0;b.bad=0;b.occ=0.2;}else{b.pop=0;b.jobs=0;continue;}}
-  if(ok&&!(b.t==='R'&&b.hap<25)){b.bad=0;b.occ=clamp(b.occ+0.08*d,0.05,1);
+  if(ok&&!(b.t==='R'&&b.hap<25)){b.bad=0;b.occ=clamp(b.occ+0.08*d*boost(),0.05,1);
    const mx=b.lv<42?1:b.lv<65?2:3;
    if(b.occ>0.95&&d>0.1&&b.lvl<mx&&rnd()<0.15){b.lvl++;b.occ=0.65;}
    if(b.lvl>mx&&rnd()<0.05){b.lvl--;}
@@ -464,7 +467,7 @@ function budget(){
  let cj=0,ij=0;for(const b of S.B){if(b.t==='C')cj+=b.jobs*(0.5+0.5*(b.jobs?(b.fill||0)/b.jobs:0));if(b.t==='I')ij+=b.jobs*(0.5+0.5*(b.jobs?(b.fill||0)/b.jobs:0));}
  inc.c=cj*S.tax.c/100*15;inc.i=ij*S.tax.i/100*12;inc.car=(st.cars||0)*S.tax.car*0.5;
  for(const k in BUD)exp[k]=0;exp.elec=0;exp.eau=0;exp.spec=0;
- for(const b of S.B){const t=T[b.t];if(!t)continue;const c=bcat(b.t);if(c)exp[c]+=t.up*S.bud[c]/100;else exp[t.cat==='elec'?'elec':t.cat==='eau'?'eau':'spec']+=t.up;}
+ const af=aid();st.aid=af;for(const b of S.B){const t=T[b.t];if(!t)continue;const c=bcat(b.t);if(c)exp[c]+=t.up*af*S.bud[c]/100;else exp[t.cat==='elec'?'elec':t.cat==='eau'?'eau':'spec']+=t.up*af;}
  let rt=0,pl=0,pp=0;for(let i=0;i<NN;i++){if(S.road[i])rt+=S.road[i]===2?2.5:1;if(S.pl[i])pl++;if(S.pipe[i])pp++;}
  exp.routes=rt*0.5*S.bud.routes/100;exp.elec+=pl*0.2;exp.eau+=pp*0.2;
  let loan=0;if(S.loan>0){loan=Math.min(S.loan,S.loanPay);S.loan-=loan;}exp.loan=loan;
@@ -696,7 +699,7 @@ function applyTool(a,b){
 function afterBuild(t){
  quickRecalc();hud();save(false);
  if((t==='road'||t==='ave'))say('road1','L','Super ! Dessine maintenant des zones de maisons 🏠 le long de la route (onglet 🏘️ Zones). Glisse ton doigt pour faire un rectangle.');
- if(ZINFO[t]&&t!=='unzone')say('zone1','E','Les maisons ont besoin d’électricité ⚡ : construis une centrale (onglet ⚡) et relie-la aux zones avec une ligne électrique. L’électricité passe d’un bâtiment à l’autre quand ils se touchent.');
+ if(ZINFO[t]&&t!=='unzone')say('zone1','E','Les maisons ont besoin d’électricité ⚡ : construis une centrale (onglet ⚡) à côté d’une route ou d’une zone : l’électricité suit les routes et passe d’un bâtiment à l’autre quand ils se touchent. La ligne électrique sert seulement pour une centrale posée loin.');
  if(T[t]&&T[t].mw)say('pow1','L','Il faut aussi de l’eau 💧 : un pompage au bord de la rivière, puis des tuyaux 🚿 sous les routes. Chaque tuyau donne l’eau à 3 cases autour.');
  if(t==='pump'||t==='tower')say('wat1','E','Bravo ! Avec une route, l’électricité et l’eau, les premiers habitants vont arriver. Regarde les barres R C I en haut : elles montrent ce que la ville demande.');
 }
@@ -824,6 +827,7 @@ function openBudget(){
   <h3>Dépenses des services</h3>
   ${Object.entries(BUD).map(([k,n])=>`<div class="row"><label>${n} <b>${S.bud[k]} %</b></label><input type="range" min="0" max="150" step="10" value="${S.bud[k]}" data-bud="${k}"><output>−${fmt(exp[k]||0)}/mois</output></div>`).join('')}
   <div class="grid2" style="margin-top:6px"><div><span>⚡ Électricité</span><b>−${fmt(exp.elec||0)}</b></div><div><span>💧 Eau</span><b>−${fmt(exp.eau||0)}</b></div><div><span>🏛️ Spéciaux</span><b>−${fmt(exp.spec||0)}</b></div><div><span>🏦 Emprunt</span><b>−${fmt(exp.loan||0)}</b></div>
+  ${(st.aid||1)<1?`<div style="grid-column:1/3"><span>🎁 Aide de démarrage : l’entretien des bâtiments publics coûte ${Math.round((1-st.aid)*100)} % moins cher (jusqu’à 900 habitants)</span></div>`:''}
   <div><span><b>Recettes</b></span><b class="ok">+${fmt(st.ti||0)}</b></div><div><span><b>Dépenses</b></span><b class="ko">−${fmt(st.te||0)}</b></div></div>
   <p style="font-size:15px;font-weight:700;margin:6px 0">Solde du mois : <span class="${(st.net||0)>=0?'ok':'ko'}">${(st.net||0)>=0?'+':''}${fmt(st.net||0)} L$</span> · sur un an : ${(st.net||0)>=0?'+':''}${fmt((st.net||0)*12)} L$</p>
   <p style="font-size:13px;margin:0 0 6px">Impôts trop hauts : les gens ne veulent plus venir. 🚗 La taxe voitures rapporte et diminue les bouchons (plus de gens vont à pied), mais les habitants n’aiment pas ça. Un service en dessous de 100 % marche moins bien.</p>
@@ -889,7 +893,7 @@ function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-di
  <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">❓ Comment on joue ?</button>
  <button class="btn g" id="mFull">⛶ Plein écran</button><button class="btn r" id="mReset">🔄 Recommencer cette ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 4</small></div>`);
+ <small>Lili City · version 5</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showScen();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -901,7 +905,7 @@ function openHelp(){openPanel(`<h2>❓ Comment on joue ?</h2><div style="font-si
  <p>✋ <b>Déplacer</b> : glisse un doigt. 🤏 <b>Zoomer</b> : pince avec deux doigts (molette sur ordinateur). Avec un outil choisi, tu peux toujours déplacer avec deux doigts.</p>
  <p>🛣️ <b>Routes</b>, 🔌 <b>lignes</b> et 🚿 <b>tuyaux</b> : glisse le doigt d’un point à un autre. 🏘️ <b>Zones</b> et 🚜 <b>démolir</b> : glisse pour faire un rectangle. 🏥 <b>Bâtiments</b> : touche l’endroit.</p>
  <p>Une zone se construit toute seule si elle a <b>une route</b> à moins de 3 cases, <b>l’électricité</b> et <b>l’eau</b>, et si la ville la demande (barres R C I en haut).</p>
- <p>⚡ L’électricité passe par les lignes et d’un bâtiment ou d’une zone à l’autre quand ils se touchent. 💧 L’eau passe par les tuyaux (vue 💧) et arrive à 3 cases autour de chaque tuyau.</p>
+ <p>⚡ L’électricité suit les routes, les lignes électriques, et passe d’un bâtiment ou d’une zone à l’autre quand ils se touchent. 💧 L’eau passe par les tuyaux (vue 💧) et arrive à 3 cases autour de chaque tuyau.</p>
  <p>🗑️ Il faut une décharge près des maisons. 🚑 🚓 🚒 🏫 🌳 Les services ont une portée : regarde-la avec 👁️ Vue. Ils ont besoin d’électricité.</p>
  <p>🚗 Les habitants vont au travail en voiture : trop de voitures sur une route = bouchons. Solutions : plusieurs chemins, des avenues, des emplois près des maisons, ou la taxe voitures.</p></div>`);}
 function openWin(){const sc=SCEN[S.sc-1];openPanel(`<h2>🏆 Bravo, Madame ou Monsieur le maire !</h2><p style="font-size:18px;font-weight:700">Tu as réussi « ${sc.e} ${sc.n} » !</p>${objHtml()}
