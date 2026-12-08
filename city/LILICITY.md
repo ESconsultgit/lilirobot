@@ -90,18 +90,38 @@ Un **mois** toutes les 4 s (×1), ×2, ×4, pause. Chaque mois, dans l'ordre : �
 - Le chômage ne fait baisser le bonheur qu'au-delà de 80 habitants (avant, les premières maisons sans emploi se vidaient).
 - Test (`node`, petite ville de départ en ⭐⭐ avec école et poste de secours) : 260 habitants et +300 L$/mois au bout d'un an, la caisse remonte.
 
-## Scénarios
+## Quêtes (depuis la v8)
 
-| # | Scénario | Objectifs |
-|---|---|---|
-| 1 | 🏡 Le petit village | 100 habitants, une école, budget positif 12 mois de suite |
-| 2 | 🏘️ La ville grandit | 1 000 habitants, électricité et eau dans tous les bâtiments |
-| 3 | 💰 Ville prospère | 1 500 habitants, PIB de 1 500 L$/habitant/an, chômage sous 8 %, moins de 10 % de routes bouchées |
-| 4 | 🦠 Crise sanitaire | épidémie à 600 habitants : la vaincre avec moins de 3 % de morts, puis 800 habitants |
-| 5 | 🌿 Ville propre | 2 000 habitants, pollution moyenne sous 12, 50 % des déchets recyclés |
-| 6 | 🌈 Mode libre | tout débloqué, pas d'objectif (après les 5 autres) |
+**Une seule ville par joueur**, qui continue : après « Qui joue ? », on arrive directement dans sa ville. Les quêtes arrivent l'une après l'autre dans le jeu (bouton 🎯 Objectifs : quête en cours, progression, récompense, liste des quêtes). Quête réussie → écran « Quête réussie ! », récompense en L$, quête suivante.
 
-Chaque scénario a sa propre ville sauvegardée. Une fois les objectifs atteints : écran de victoire, scénario suivant débloqué, et on peut continuer à construire.
+| # | Quête | Objectifs | Récompense |
+|---|---|---|---|
+| 1 | 🏡 Le petit village | 100 habitants, une école, budget positif 12 mois de suite | 5 000 L$ |
+| 2 | 🏘️ La ville grandit | 1 000 habitants, électricité et eau dans tous les bâtiments | 10 000 L$ + Château de Lili |
+| 3 | 💰 Ville prospère | 1 500 habitants, PIB 1 500 L$/hab./an, chômage < 8 %, < 10 % de routes bouchées | 15 000 L$ |
+| 4 | 🦠 Crise sanitaire | une épidémie arrive (dès 600 habitants, `S.epiQ`) : la vaincre avec < 3 % de morts | 15 000 L$ |
+| 5 | 🌿 Ville propre | 2 000 habitants, pollution < 12, 50 % des déchets recyclés | 20 000 L$ |
+| 6 | 🌾 Ville gourmande | nourriture locale pour 60 % des habitants, 2 500 habitants | 20 000 L$ |
+| 7 | 🎡 Ville touristique | 600 touristes par mois, 3 000 habitants | 30 000 L$ |
+
+Réglages : `QUESTS` (`obj`, `rw` récompense, `more` texte de déblocage), `S.q` = quête en cours. Les anciennes parties (une ville par scénario) sont reprises au chargement : la ville la plus avancée devient la ville du joueur, et les scénarios réussis comptent comme quêtes réussies.
+
+## Fermes (v8)
+
+- Nouvelle zone **🌾 Fermes** (`zF1`, `zt` = 4, `F`), une densité, 3 niveaux (5, 9 et 14 emplois), 2 variantes d'images (cultures `F1-n`, élevage et vergers `F1-nb`). Besoin : route, électricité, beaucoup d'eau ; peu de déchets, pas de pollution. Barre **F** dans la demande (R C I F) ; taxe des industries.
+- **Nourriture locale** `st.food` = emplois de ferme occupés × 6 / (habitants × 0,6), plafonné à 100 % : jusqu'à +8 de bonheur et +0,15 de demande de maisons (la vie coûte moins cher).
+
+## Monuments et tourisme (v8)
+
+| Monument | Prix | Débloqué à | Touristes/mois |
+|---|--:|--:|--:|
+| ⚛️ Atomium | 20 000 L$ | 800 hab. | 150 |
+| 🏟️ Colisée | 30 000 L$ | 1 500 hab. | 250 |
+| 🗼 Tour Eiffel | 45 000 L$ | 2 500 hab. | 400 |
+| ⛪ Sagrada Família | 60 000 L$ | 3 500 hab. | 550 |
+| 🏰 Château de Lili | 15 000 L$ | quête 2 | 100 |
+
+Onglet **Monuments** (3 × 3 cases, un seul de chaque). Il faut une route et l'électricité. Touristes = somme × (0,5 + bonheur/200) × (1 − bouchons/2) (`calcTourism`). Effets : recette **🎡 Tourisme** (3 L$ par touriste), demande de commerces, un peu de trafic devant le monument, PIB. Les monuments comptent aussi comme des parcs.
 
 ## Niveaux de jeu
 
@@ -154,6 +174,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v8 (08/12)** — une seule ville par joueur avec 7 quêtes dans le jeu ; fermes et nourriture locale ; monuments (Atomium, Colisée, Tour Eiffel, Sagrada Família) et tourisme. Images Gemini (`atomium`, `tour-eiffel`, `colisee`, `sagrada-familia`, `fermes-cultures`, `fermes-elevage`).
 - **v7 (08/12)** — avatars et icônes dessinés repris de Lili Parc et des Gardiens.
 - **v6 (08/12)** — on peut se déplacer avec un outil choisi (glisser vite), appui long pour tracer ; Lili City dans le menu Détente de lilirobot.com.
 - **v5 (08/12)** — début de partie plus facile : l'électricité suit les routes, maisons plus rapides, aide de démarrage sur l'entretien.

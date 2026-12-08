@@ -309,3 +309,21 @@ Joindre la planche de style (Image 1) et une image de la ville en jeu que je t'e
 ```
 Image 1 is the style reference. Draw a square app icon: a tiny cute isometric city on a round green island (a few houses with red roofs, a blue tower, a shop with an awning, a small park, a road with a little car), seen from the same isometric angle, on a bright sky blue background with soft clouds. Centered, with margins so it can be cut in a circle. Cute cartoon style, bright saturated colors, soft clean outlines. No text, no letters, no numbers. Square 1:1 image.
 ```
+
+---
+
+## Étape 9 — Monuments (tourisme)
+
+Une image par monument, sur une dalle de **3 × 3 cases**. Joindre la planche de style (Image 1). Début et fin communs : ceux de l'étape 7.
+
+- ✅ **9a — Atomium** : `A giant shiny silver monument inspired by the Atomium in Brussels: nine big metal spheres connected by silver tubes, arranged like a cube standing on one corner, on three slanted legs. A paved plaza around it with fountains, flower beds, a few trees and benches.`
+- ✅ **9b — Tour Eiffel** : `A cartoon Eiffel Tower in Paris: the brown iron lattice tower with its four curved legs, two platforms and a pointed top, standing in the middle of the plate on a paved square, green lawns with paths, trees and flower beds around. Zoom out so the whole tower fits in the image.`
+- ✅ **9c — Colisée** : `A cartoon Colosseum of Rome: the round ancient stone amphitheater with its stacked rows of arches, one side higher than the other, warm beige stone, a paved square with a few umbrella pines and cypress trees around.`
+- ✅ **9d — Sagrada Família** : `A cartoon Sagrada Familia basilica of Barcelona: the tall stone church with many slim pointed towers topped with colorful fruit-like ornaments, richly sculpted façades, a small paved square and palm trees around. Zoom out so the tallest towers fit in the image.`
+
+## Étape 10 — Fermes (zone agricole)
+
+Trois bâtiments par image, sur des dalles d'**une case**, comme les zones (étapes 2 à 4). Joindre la planche de style (Image 1).
+
+- ✅ **10a — Cultures** (niveaux 1, 2, 3) : `Left (level 1): a small vegetable garden field with neat rows of carrots, lettuce and pumpkins, a small wooden shed and a scarecrow. Middle (level 2): a farm with a red barn, a wheat field and a small green tractor. Right (level 3): a big farm with a red barn, a tall silo, golden wheat fields, a red tractor and a small farm shop with a striped awning.`
+- ✅ **10b — Élevage et vergers** (variantes des niveaux 1, 2, 3) : `Left (level 1): a small orchard with round apple trees and a wooden fence. Middle (level 2): a farm with a chicken coop, a few chickens and a vegetable patch. Right (level 3): a dairy farm with a barn, a meadow with black and white cows behind a wooden fence, and a milk tank.`

@@ -45,6 +45,12 @@ PLANCHES = {
     'lycee.jpg': (3, ['lycee']),
     'foot.jpg': (3, ['foot']),
     'chateau-lili.jpg': (3, ['castle']),
+    'atomium.jpg': (3, ['atomium']),
+    'tour-eiffel.jpg': (3, ['eiffel']),
+    'colisee.jpg': (3, ['colisee']),
+    'sagrada-familia.jpg': (3, ['sagrada']),
+    'fermes-cultures.jpg': (1, ['F1-1', 'F1-2', 'F1-3']),
+    'fermes-elevage.jpg': (1, ['F1-1b', 'F1-2b', 'F1-3b']),
 }
 
 

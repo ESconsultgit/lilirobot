@@ -131,9 +131,9 @@ let S=null,R=null;
 const hooks={msg(){},alert(){},win(){},done(){return false;},dev:false};
 
 // Habitants (R) ou emplois (C, I) par bâtiment : [densité][niveau]
-const CAP={R:[[8,14,20],[30,50,70],[90,140,200]],C:[[4,8,12],[14,24,34],[40,65,95]],I:[[6,12,18],[20,34,50],[55,85,120]]};
-const ZT=['','R','C','I'];
-const ZNAME={R:'Maisons',C:'Commerces',I:'Industries'};
+const CAP={R:[[8,14,20],[30,50,70],[90,140,200]],C:[[4,8,12],[14,24,34],[40,65,95]],I:[[6,12,18],[20,34,50],[55,85,120]],F:[[5,9,14]]};
+const ZT=['','R','C','I','F'];
+const ZNAME={R:'Maisons',C:'Commerces',I:'Industries',F:'Fermes'};
 // Bâtiments à poser
 const T={
  coal:{n:'Centrale à charbon',e:'🏭',s:3,cost:4000,up:120,mw:400,poll:40,pr:7,cat:'elec',col:'#7b7f86',h:30},
@@ -158,26 +158,34 @@ const T={
  foot:{n:'Terrain de foot',e:'⚽',s:3,cost:1500,up:40,r:14,svc:'parc',cat:'loisir',col:'#3d9a45',h:0,un:300},
  pool:{n:'Piscine',e:'🏊',s:2,cost:2500,up:70,r:16,svc:'parc',cat:'loisir',col:'#59c4ec',h:4,un:700},
  hall:{n:'Mairie',e:'🏛️',s:2,cost:2000,up:40,cat:'spec',col:'#ece3cf',h:24,un:200,uniq:1,d:'+5 de bonheur dans toute la ville'},
- castle:{n:'Château de Lili',e:'🏰',s:3,cost:15000,up:50,r:24,svc:'parc',cat:'spec',col:'#f5b8d6',h:42,unSc:2,uniq:1,d:'+8 de bonheur, gros parc'},
+ atomium:{n:'Atomium',e:'⚛️',s:3,cost:20000,up:80,tour:150,r:12,svc:'parc',cat:'tour',col:'#cfd8e3',h:40,un:800,uniq:1,d:'Attire 150 touristes par mois'},
+ colisee:{n:'Colisée',e:'🏟️',s:3,cost:30000,up:100,tour:250,r:12,svc:'parc',cat:'tour',col:'#e2c58f',h:26,un:1500,uniq:1,d:'Attire 250 touristes par mois'},
+ eiffel:{n:'Tour Eiffel',e:'🗼',s:3,cost:45000,up:130,tour:400,r:14,svc:'parc',cat:'tour',col:'#a8754a',h:60,un:2500,uniq:1,d:'Attire 400 touristes par mois'},
+ sagrada:{n:'Sagrada Família',e:'⛪',s:3,cost:60000,up:160,tour:550,r:14,svc:'parc',cat:'tour',col:'#d8bf8a',h:56,un:3500,uniq:1,d:'Attire 550 touristes par mois'},
+ castle:{n:'Château de Lili',e:'🏰',s:3,cost:15000,up:50,r:24,svc:'parc',cat:'spec',col:'#f5b8d6',h:42,unQ:2,uniq:1,tour:100,d:'+8 de bonheur, gros parc, 100 touristes par mois'},
 };
 // Outils en ligne, zones
 const LINE={road:{n:'Route',e:'🛣️',cost:10},ave:{n:'Avenue',e:'🛤️',cost:25,un:300,d:'3× plus de voitures'},line:{n:'Ligne électrique',e:'🔌',cost:5},pipe:{n:'Tuyau',e:'🚿',cost:5,d:"L'eau arrive à 3 cases autour"}};
 const ZINFO={zR1:{n:'Maisons',e:'🏠',cost:10,z:1,d:1},zR2:{n:'Immeubles',e:'🏘️',cost:20,z:1,d:2,un:300},zR3:{n:'Tours',e:'🏢',cost:40,z:1,d:3,un:1200},
  zC1:{n:'Petits commerces',e:'🏪',cost:10,z:2,d:1},zC2:{n:'Magasins',e:'🏬',cost:20,z:2,d:2,un:300},zC3:{n:'Centre commercial',e:'🏙️',cost:40,z:2,d:3,un:1200},
- zI1:{n:'Ateliers',e:'🧰',cost:10,z:3,d:1},zI2:{n:'Usines',e:'🏗️',cost:20,z:3,d:2,un:300},zI3:{n:'Grosses usines',e:'🏭',cost:40,z:3,d:3,un:1200},
+ zF1:{n:'Fermes',e:'🌾',cost:10,z:4,d:1,d2:'Des emplois et de la nourriture locale'},zI1:{n:'Ateliers',e:'🧰',cost:10,z:3,d:1},zI2:{n:'Usines',e:'🏗️',cost:20,z:3,d:2,un:300},zI3:{n:'Grosses usines',e:'🏭',cost:40,z:3,d:3,un:1200},
  unzone:{n:'Retirer la zone',e:'❌',cost:0}};
 const DIFF={1:{n:'Petit maire',st:'⭐',money:40000,dis:0,k:0.7,age:'dès 6 ans'},2:{n:'Maire malin',st:'⭐⭐',money:20000,dis:1,k:1,age:'dès 8 ans'},3:{n:'Grand maire',st:'⭐⭐⭐',money:12000,dis:2,k:1.3,age:'dès 10 ans'}};
 const BUD={sante:'🚑 Santé',police:'🚓 Police',pomp:'🚒 Pompiers',edu:'🎓 Éducation',dech:'🗑️ Déchets',parc:'🌳 Loisirs',routes:'🛣️ Routes'};
 const GDP_OK=1500;
-const SCEN=[
- {id:1,n:'Le petit village',e:'🏡',d:'Fonde ton village au bord de la rivière.',obj:[{k:'pop',v:100},{k:'has',v:'school'},{k:'streak',v:12}]},
- {id:2,n:'La ville grandit',e:'🏘️',d:'Fais grandir ta ville sans laisser personne dans le noir ni sans eau.',obj:[{k:'pop',v:1000},{k:'served'}]},
- {id:3,n:'Ville prospère',e:'💰',d:'Des emplois pour tous, une économie forte et pas de bouchons.',obj:[{k:'pop',v:1500},{k:'gdp',v:GDP_OK},{k:'unemp',v:0.08},{k:'jam',v:0.1}]},
- {id:4,n:'Crise sanitaire',e:'🦠',d:"Une épidémie arrive quand la ville atteint 600 habitants. Protège tes habitants !",obj:[{k:'epiOver'},{k:'deaths',v:0.03},{k:'pop',v:800}]},
- {id:5,n:'Ville propre',e:'🌿',d:'Une grande ville où l’air est pur et où l’on recycle.',obj:[{k:'pop',v:2000},{k:'poll',v:12},{k:'recycle',v:0.5}]},
- {id:6,n:'Mode libre',e:'🌈',d:'Une carte vide, tout est débloqué, aucun objectif.',free:1,obj:[]},
+// Quêtes : une seule ville par joueur, les quêtes arrivent l'une après l'autre
+const QUESTS=[
+ {n:'Le petit village',e:'🏡',d:'Fonde ton village au bord de la rivière.',obj:[{k:'pop',v:100},{k:'has',v:'school'},{k:'streak',v:12}],rw:5000},
+ {n:'La ville grandit',e:'🏘️',d:'Fais grandir ta ville sans laisser personne dans le noir ni sans eau.',obj:[{k:'pop',v:1000},{k:'served'}],rw:10000,more:'Le Château de Lili est débloqué dans les bâtiments spéciaux !'},
+ {n:'Ville prospère',e:'💰',d:'Des emplois pour tous, une économie forte et pas de bouchons.',obj:[{k:'pop',v:1500},{k:'gdp',v:GDP_OK},{k:'unemp',v:0.08},{k:'jam',v:0.1}],rw:15000},
+ {n:'Crise sanitaire',e:'🦠',d:'Une épidémie arrive dans la ville (dès 600 habitants) ! Protège tes habitants.',obj:[{k:'epiOver'},{k:'deaths',v:0.03}],rw:15000},
+ {n:'Ville propre',e:'🌿',d:'Une grande ville où l’air est pur et où l’on recycle.',obj:[{k:'pop',v:2000},{k:'poll',v:12},{k:'recycle',v:0.5}],rw:20000},
+ {n:'Ville gourmande',e:'🌾',d:'Des fermes pour nourrir la ville avec des produits locaux.',obj:[{k:'food',v:0.6},{k:'pop',v:2500}],rw:20000},
+ {n:'Ville touristique',e:'🎡',d:'Construis des monuments et fais venir les touristes du monde entier.',obj:[{k:'tour',v:600},{k:'pop',v:3000}],rw:30000},
 ];
 const OBJT={
+ food:o=>[`Nourriture locale pour ${Math.round(o.v*100)} % des habitants (${Math.round((R.st.food||0)*100)} %)`,(R.st.food||0)/o.v,(R.st.food||0)>=o.v],
+ tour:o=>[`${fmt0(o.v)} touristes par mois (${fmt0(R.st.tour||0)})`,(R.st.tour||0)/o.v,(R.st.tour||0)>=o.v],
  pop:o=>[`${o.v.toLocaleString('fr-FR')} habitants`,R.st.pop/o.v,R.st.pop>=o.v],
  has:o=>[`Construire : ${T[o.v].e} ${T[o.v].n}`,S.B.some(b=>b.t===o.v)?1:0,S.B.some(b=>b.t===o.v)],
  streak:o=>[`Budget positif ${o.v} mois de suite (${S.streak})`,S.streak/o.v,S.streak>=o.v],
@@ -185,25 +193,26 @@ const OBJT={
  gdp:o=>[`PIB de ${o.v.toLocaleString('fr-FR')} L$ par habitant et par an (${Math.round(R.st.gdpH||0)})`,(R.st.gdpH||0)/o.v,(R.st.gdpH||0)>=o.v],
  unemp:o=>[`Chômage sous ${Math.round(o.v*100)} % (${Math.round((R.st.unemp||0)*100)} %)`,R.st.pop>200?clamp((0.3-(R.st.unemp||0))/(0.3-o.v),0,1):0,R.st.pop>200&&(R.st.unemp||0)<o.v],
  jam:o=>[`Moins de ${Math.round(o.v*100)} % de routes bouchées (${Math.round((R.st.jam||0)*100)} %)`,clamp((0.4-(R.st.jam||0))/(0.4-o.v),0,1),(R.st.jam||0)<o.v&&R.st.pop>200],
- epiOver:o=>{const e=S.epi;return[e?(e.over?'Épidémie terminée':`Épidémie en cours : ${Math.round(e.inf)} malades`):'Épidémie : pas encore arrivée',e&&e.over?1:0,!!(e&&e.over)];},
- deaths:o=>{const e=S.epi,d=e?e.dead/Math.max(1,e.p0):0;return[`Moins de ${Math.round(o.v*100)} % de morts (${e?Math.round(e.dead):0} sur ${e?e.p0:'?'})`,e?(d<o.v?1:0):0,!!(e&&e.over&&d<o.v)];},
+ epiOver:o=>{const e=S.epiQ?S.epi:null;return[e?(e.over?'Épidémie terminée':`Épidémie en cours : ${Math.round(e.inf)} malades`):'Épidémie : pas encore arrivée',e&&e.over?1:0,!!(e&&e.over)];},
+ deaths:o=>{const e=S.epiQ?S.epi:null,d=e?e.dead/Math.max(1,e.p0):0;return[`Moins de ${Math.round(o.v*100)} % de morts (${e?Math.round(e.dead):0} sur ${e?e.p0:'?'})`,e?(d<o.v?1:0):0,!!(e&&e.over&&d<o.v)];},
  poll:o=>[`Pollution moyenne sous ${o.v} (${Math.round(R.st.pollAvg||0)})`,clamp((40-(R.st.pollAvg||0))/(40-o.v),0,1),(R.st.pollAvg||99)<o.v&&R.st.pop>200],
  recycle:o=>[`Recycler ${Math.round(o.v*100)} % des déchets (${Math.round((R.st.recShare||0)*100)} %)`,(R.st.recShare||0)/o.v,(R.st.recShare||0)>=o.v],
 };
 
+const fmt0=n=>Math.round(n).toLocaleString('fr-FR');
 function unlocked(k){
- if(hooks.dev||(S&&S.free)) return true;
+ if(hooks.dev) return true;
  const d=T[k]||LINE[k]||ZINFO[k]; if(!d) return true;
  if(d.un&&S.maxPop<d.un) return false;
- if(d.unSc&&!hooks.done(d.unSc)) return false;
+ if(d.unQ&&(S.q||0)<d.unQ) return false;
  return true;
 }
-function lockText(k){const d=T[k]||LINE[k]||ZINFO[k];if(d.unSc)return`Réussis « ${SCEN[d.unSc-1].n} »`;return`À ${d.un.toLocaleString('fr-FR')} habitants`;}
+function lockText(k){const d=T[k]||LINE[k]||ZINFO[k];if(d.unQ)return`Réussis la quête « ${QUESTS[d.unQ-1].n} »`;return`À ${d.un.toLocaleString('fr-FR')} habitants`;}
 
-function newCity(sc,diff,seed){
- const s={v:1,sc,diff,seed,month:0,money:DIFF[diff].money,tax:{r:9,c:9,i:9,car:0},bud:{sante:100,police:100,pomp:100,edu:100,dech:100,parc:100,routes:100},
+function newCity(diff,seed){const sc=1;
+ const s={v:2,q:0,diff,seed,month:0,money:DIFF[diff].money,tax:{r:9,c:9,i:9,car:0},bud:{sante:100,police:100,pomp:100,edu:100,dech:100,parc:100,routes:100},
   ter:new Uint8Array(NN),road:new Uint8Array(NN),zt:new Uint8Array(NN),zd:new Uint8Array(NN),pipe:new Uint8Array(NN),pl:new Uint8Array(NN),
-  B:[],nid:1,hist:[],maxPop:0,streak:0,epi:null,closed:false,vac:0,loan:0,loanPay:0,won:false,seen:{},dem:{R:0.5,C:0,I:0.8},strike:0,free:SCEN[sc-1].free?1:0};
+  B:[],nid:1,hist:[],maxPop:0,streak:0,epi:null,closed:false,vac:0,loan:0,loanPay:0,seen:{},dem:{R:0.5,C:0,I:0.8,F:0.5},strike:0};
  const r=rng(seed*7919+sc*31+1);
  let x=Math.floor(N*0.58+r()*6);
  for(let y=0;y<N;y++){for(let k=0;k<3;k++){const xx=x+k;if(inb(xx,y))s.ter[idx(xx,y)]=1;} if(r()<0.35)x+=r()<0.5?-1:1; x=clamp(x,30,N-6);}
@@ -220,7 +229,7 @@ function initR(){
  rebuildIndex();
 }
 function rebuildIndex(){R.bid.fill(0);R.byId.clear();for(const b of S.B){R.byId.set(b.id,b);for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++)R.bid[idx(b.x+dx,b.y+dy)]=b.id;}}
-const isZ=b=>b.t==='R'||b.t==='C'||b.t==='I';
+const isZ=b=>b.t==='R'||b.t==='C'||b.t==='I'||b.t==='F';
 const capOf=b=>CAP[b.t][b.d-1][b.lvl-1];
 const eff=c=>c?clamp(S.bud[c]/100,0,1.5):1;
 const bcat=t=>{const d=T[t];if(!d)return null;if(d.svc)return d.svc;if(d.cat==='dech')return'dech';return null;};
@@ -281,8 +290,8 @@ function applyTile(tool,i,withPipes){
 // ---------- simulation
 const OFF3=[];for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(Math.abs(dx)+Math.abs(dy)<=3)OFF3.push([dx,dy,Math.abs(dx)+Math.abs(dy)]);OFF3.sort((a,b)=>a[2]-b[2]);
 function roadNear(x,y,s){let best=-1,bd=99;for(let ty=y;ty<y+s;ty++)for(let tx=x;tx<x+s;tx++)for(const[dx,dy,d]of OFF3){if(d>=bd)break;const xx=tx+dx,yy=ty+dy;if(inb(xx,yy)&&S.road[idx(xx,yy)]){bd=d;best=idx(xx,yy);break;}}return best;}
-function pDem(b){if(T[b.t])return T[b.t].mw?0:b.s*b.s*3;return b.t==='R'?b.pop*0.12:b.t==='C'?b.jobs*0.25:b.jobs*0.35;}
-function wDem(b){if(T[b.t])return T[b.t].m3?0:b.s*b.s*2;return b.t==='R'?b.pop*0.2:b.t==='C'?b.jobs*0.15:b.jobs*0.3;}
+function pDem(b){if(T[b.t])return T[b.t].mw?0:b.s*b.s*3;return b.t==='R'?b.pop*0.12:b.t==='C'?b.jobs*0.25:b.t==='F'?b.jobs*0.1:b.jobs*0.35;}
+function wDem(b){if(T[b.t])return T[b.t].m3?0:b.s*b.s*2;return b.t==='R'?b.pop*0.2:b.t==='C'?b.jobs*0.15:b.t==='F'?b.jobs*0.4:b.jobs*0.3;}
 
 function calcPower(){
  const comp=R.comp;comp.fill(0);R.pow.fill(0);const st=R.st;st.mwProd=0;st.mwUse=0;st.mwShort=0;
@@ -345,7 +354,7 @@ function calcTraffic(){
  const st=R.st,traf=R.traf,cong=R.cong;traf.fill(0);
  const jobMap=new Map();const Rs=[];
  for(const b of S.B){b.a=roadNear(b.x,b.y,b.s);
-  if(b.t==='C'||b.t==='I'){b.slot=(b.p&&b.w&&!b.ab)?b.jobs:0;b.fill=0;if(b.a>=0&&b.slot>0){let l=jobMap.get(b.a);if(!l)jobMap.set(b.a,l=[]);l.push(b);}}
+  if(b.t==='C'||b.t==='I'||b.t==='F'){b.slot=(b.p&&b.w&&!b.ab)?b.jobs:0;b.fill=0;if(b.a>=0&&b.slot>0){let l=jobMap.get(b.a);if(!l)jobMap.set(b.a,l=[]);l.push(b);}}
   else if(b.t==='R'){b.emp=0;b.paths=[];if(b.pop>0)Rs.push(b);}}
  for(let i=Rs.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[Rs[i],Rs[j]]=[Rs[j],Rs[i]];}
  const share=clamp(0.85-S.tax.car*0.05,0.35,0.85);st.carShare=share;let cars=0;
@@ -365,7 +374,7 @@ function calcTraffic(){
  for(const b of Rs){let s=0,n=0;for(const p of b.paths){for(const k of p.t)s+=cong[k]*p.n;n+=p.t.length*p.n;}b.cg=n?s/n:0;}
 }
 function calcWaste(){
- const st=R.st;let prodAll=0,P=0;const prod=b=>b.t==='R'?b.pop*0.02:b.t==='C'?b.jobs*0.03:b.t==='I'?b.jobs*0.05:0;
+ const st=R.st;let prodAll=0,P=0;const prod=b=>b.t==='R'?b.pop*0.02:b.t==='C'?b.jobs*0.03:b.t==='I'?b.jobs*0.05:b.t==='F'?b.jobs*0.01:0;
  for(const b of S.B){b.prod=prod(b);prodAll+=b.prod;if(R.wcov[idx(b.x,b.y)])P+=b.prod;}
  let rec=0,inc=0,room=0;const dumps=[];
  for(const b of S.B){if(b.t==='recycle'&&b.p)rec+=T.recycle.tpm;if(b.t==='incin'&&b.p)inc+=T.incin.tpm;if(b.t==='dump'){const r=T.dump.store-(b.used||0);if(r>0){room+=r;dumps.push(b);}}}
@@ -403,6 +412,9 @@ function calcHealth(){
  const treated=Math.min(sick,beds),un=sick-treated;const d=un*0.01;if(d>=1)killPeople(d);
  st.beds=beds;st.sick=sick;st.healthOk=sick>0?treated/sick:1;
 }
+function calcTourism(){const st=R.st;let t=0;
+ for(const b of S.B){const d=T[b.t];if(!d||!d.tour||!b.p||b.a<0)continue;t+=d.tour;R.traf[b.a]+=d.tour*0.15;}
+ st.tour=Math.round(t*(0.5+0.5*(st.hap||60)/100)*(1-0.5*Math.min(1,st.jam||0)));}
 function calcCrimeFire(){
  const dis=DIFF[S.diff].dis;let cr=0,n=0;
  for(const b of [...S.B]){
@@ -417,7 +429,7 @@ function calcCrimeFire(){
  R.st.crime=n?cr/n:0;
 }
 function calcHappy(){
- const st=R.st;const job=st.unemp||0;let hs=0,hn=0,eduS=0;let bonus=0;if(S.B.some(b=>b.t==='hall'))bonus+=5;if(S.B.some(b=>b.t==='castle'))bonus+=8;
+ const st=R.st;const job=st.unemp||0;let hs=0,hn=0,eduS=0;let bonus=0;if(S.B.some(b=>b.t==='hall'))bonus+=5;if(S.B.some(b=>b.t==='castle'))bonus+=8;bonus+=8*(st.food||0);
  let pollS=0,pollN=0;
  for(const b of S.B){if(!isZ(b))continue;const i=idx(b.x,b.y),c=R.cov;
   const near=(()=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=b.x+dx,y=b.y+dy;if(inb(x,y)&&S.ter[idx(x,y)]===1)return 1;}return 0;})();
@@ -449,24 +461,25 @@ function grow(){
  }
 }
 function calcDemand(){
- const st=R.st;let pop=0,Cj=0,Ij=0,filled=0,cf=0,iff=0,zb=0,ok=0;
- for(const b of S.B){if(b.t==='R'){pop+=b.pop;filled+=b.emp||0;}else if(b.t==='C'){Cj+=b.jobs;cf+=b.fill||0;}else if(b.t==='I'){Ij+=b.jobs;iff+=b.fill||0;}
+ const st=R.st;let pop=0,Cj=0,Ij=0,Fj=0,ff=0,filled=0,cf=0,iff=0,zb=0,ok=0;
+ for(const b of S.B){if(b.t==='R'){pop+=b.pop;filled+=b.emp||0;}else if(b.t==='C'){Cj+=b.jobs;cf+=b.fill||0;}else if(b.t==='I'){Ij+=b.jobs;iff+=b.fill||0;}else if(b.t==='F'){Fj+=b.jobs;ff+=b.fill||0;}
   if(isZ(b)&&!b.ab&&(b.pop||b.jobs)){zb++;if(b.p&&b.w)ok++;}}
- const workers=pop*0.5,unemployed=Math.max(0,workers-filled),free=Math.max(0,Cj+Ij-filled),k=DIFF[S.diff].k;
- st.pop=pop;st.Cj=Cj;st.Ij=Ij;st.workers=workers;st.filled=filled;st.unemp=workers>0?unemployed/workers:0;st.zb=zb;st.zbServed=ok;
- const dR=0.3+(free-unemployed)/(pop*0.2+40)+((st.hap||60)-55)/80-(S.tax.r-9)*0.06*k-S.tax.car*0.015*k-(S.epi&&!S.epi.over?0.3:0);
- const dC=(pop*0.25-Cj)/(pop*0.12+20)-(S.tax.c-9)*0.06*k-(st.jam||0)*0.6;
+ const workers=pop*0.5,unemployed=Math.max(0,workers-filled),free=Math.max(0,Cj+Ij+Fj-filled),k=DIFF[S.diff].k;
+ st.pop=pop;st.Cj=Cj;st.Ij=Ij;st.Fj=Fj;st.food=pop?clamp(ff*6/(pop*0.6+1),0,1):0;st.workers=workers;st.filled=filled;st.unemp=workers>0?unemployed/workers:0;st.zb=zb;st.zbServed=ok;
+ const dR=0.3+(free-unemployed)/(pop*0.2+40)+((st.hap||60)-55)/80-(S.tax.r-9)*0.06*k-S.tax.car*0.015*k-(S.epi&&!S.epi.over?0.3:0)+0.15*(st.food||0);
+ const dC=(pop*0.25+(st.tour||0)*0.15-Cj)/(pop*0.12+20)-(S.tax.c-9)*0.06*k-(st.jam||0)*0.6;
  const dI=(pop*0.35-Ij+25)/(pop*0.12+20)-(S.tax.i-9)*0.06*k;
- S.dem.R=clamp(S.dem.R*0.5+clamp(dR,-1,1)*0.5,-1,1);S.dem.C=clamp(S.dem.C*0.5+clamp(dC,-1,1)*0.5,-1,1);S.dem.I=clamp(S.dem.I*0.5+clamp(dI,-1,1)*0.5,-1,1);
+ const dF=(pop*0.06-Fj+12)/(pop*0.05+15)-(S.tax.i-9)*0.05*k;
+ S.dem.R=clamp(S.dem.R*0.5+clamp(dR,-1,1)*0.5,-1,1);S.dem.C=clamp(S.dem.C*0.5+clamp(dC,-1,1)*0.5,-1,1);S.dem.I=clamp(S.dem.I*0.5+clamp(dI,-1,1)*0.5,-1,1);S.dem.F=clamp((S.dem.F||0.5)*0.5+clamp(dF,-1,1)*0.5,-1,1);
  const sickShare=pop?(st.sick||0)/pop:0;
- st.gdp=(cf*200+iff*240)*(0.6+0.6*(st.edu||0))*(1-0.5*clamp(sickShare,0,1));st.gdpH=pop?st.gdp*12/pop:0;
- if(pop>S.maxPop){const old=S.maxPop;S.maxPop=pop;for(const k2 of Object.keys(T).concat(Object.keys(LINE),Object.keys(ZINFO))){const d=T[k2]||LINE[k2]||ZINFO[k2];if(d.un&&old<d.un&&pop>=d.un&&!hooks.dev&&!S.free)hooks.msg('L',`Nouveau ! ${d.e} ${d.n} est disponible.`);}}
+ st.gdp=(cf*200+iff*240+ff*150+(st.tour||0)*20)*(0.6+0.6*(st.edu||0))*(1-0.5*clamp(sickShare,0,1));st.gdpH=pop?st.gdp*12/pop:0;
+ if(pop>S.maxPop){const old=S.maxPop;S.maxPop=pop;for(const k2 of Object.keys(T).concat(Object.keys(LINE),Object.keys(ZINFO))){const d=T[k2]||LINE[k2]||ZINFO[k2];if(d.un&&old<d.un&&pop>=d.un&&!hooks.dev)hooks.msg('L',`Nouveau ! ${d.e} ${d.n} est disponible.`);}}
 }
 function budget(){
  const st=R.st,inc={},exp={};
  inc.r=st.pop*S.tax.r/100*10;
- let cj=0,ij=0;for(const b of S.B){if(b.t==='C')cj+=b.jobs*(0.5+0.5*(b.jobs?(b.fill||0)/b.jobs:0));if(b.t==='I')ij+=b.jobs*(0.5+0.5*(b.jobs?(b.fill||0)/b.jobs:0));}
- inc.c=cj*S.tax.c/100*15;inc.i=ij*S.tax.i/100*12;inc.car=(st.cars||0)*S.tax.car*0.5;
+ let cj=0,ij=0;for(const b of S.B){if(b.t==='C')cj+=b.jobs*(0.5+0.5*(b.jobs?(b.fill||0)/b.jobs:0));if(b.t==='I'||b.t==='F')ij+=b.jobs*(0.5+0.5*(b.jobs?(b.fill||0)/b.jobs:0));}
+ inc.c=cj*S.tax.c/100*15;inc.i=ij*S.tax.i/100*12;inc.car=(st.cars||0)*S.tax.car*0.5;inc.tour=(st.tour||0)*3;
  for(const k in BUD)exp[k]=0;exp.elec=0;exp.eau=0;exp.spec=0;
  const af=aid();st.aid=af;for(const b of S.B){const t=T[b.t];if(!t)continue;const c=bcat(b.t);if(c)exp[c]+=t.up*af*S.bud[c]/100;else exp[t.cat==='elec'?'elec':t.cat==='eau'?'eau':'spec']+=t.up*af;}
  let rt=0,pl=0,pp=0;for(let i=0;i<NN;i++){if(S.road[i])rt+=S.road[i]===2?2.5:1;if(S.pl[i])pl++;if(S.pipe[i])pp++;}
@@ -478,8 +491,8 @@ function budget(){
 }
 function events(){
  const st=R.st,pop=st.pop;
- if(S.sc===4&&!S.epi&&pop>=600)startEpi();
- if(!S.epi&&S.sc!==4&&DIFF[S.diff].dis===2&&(st.trashShare||0)>0.3&&pop>300&&rnd()<0.02)startEpi();
+ if(S.q===3&&!S.epiQ&&pop>=600&&!(S.epi&&!S.epi.over)){S.epiQ=1;startEpi();}
+ if(!S.epi&&S.q!==3&&DIFF[S.diff].dis===2&&(st.trashShare||0)>0.3&&pop>300&&rnd()<0.02)startEpi();
  if(S.bud.dech<60&&!S.strike&&rnd()<0.12){S.strike=3;hooks.msg('E','🗑️ Grève des éboueurs ! Le budget des déchets est trop bas. Remonte-le dans 💰 Budget.');}
  if(st.mwShort>0)hooks.alert('pow','E','⚡ Il manque de l’électricité ! Des maisons sont dans le noir : construis une autre centrale.');
  if(st.wShort>0)hooks.alert('wat','L','💧 Il n’y a plus assez d’eau : construis un pompage ou un château d’eau.');
@@ -493,17 +506,17 @@ function startEpi(){const pop=popOf();S.epi={inf:Math.max(6,pop*0.02),rec:0,dead
  hooks.msg('L','🦠 Une épidémie arrive dans la ville ! Ouvre la fenêtre 🦠 Crise : il faut des lits d’hôpital, et tu peux fermer les lieux publics ou lancer une vaccination.');}
 function vaccinate(){const c=Math.round(popOf()*4);if(!S.epi||S.epi.over||S.epi.vac||S.money<c)return false;S.money-=c;S.epi.vac=1;return true;}
 function record(){const st=R.st;S.hist.push({p:st.pop,m:S.money,g:Math.round(st.gdpH||0),u:Math.round((st.unemp||0)*100),h:Math.round(st.hap||0),o:Math.round(st.pollAvg||0),j:Math.round((st.jam||0)*100),n:Math.round(st.net||0)});if(S.hist.length>240)S.hist.shift();}
-function objState(){const sc=SCEN[S.sc-1];return sc.obj.map(o=>{const[t,p,ok]=OBJT[o.k](o);return{t,p:clamp(p,0,1),ok};});}
+function objState(){const sc=QUESTS[S.q];if(!sc)return[];return sc.obj.map(o=>{const[t,p,ok]=OBJT[o.k](o);return{t,p:clamp(p,0,1),ok};});}
 function simMonth(){
- calcPower();calcWater();calcCoverage();calcPollution();calcTraffic();calcWaste();calcHealth();calcCrimeFire();calcHappy();grow();calcDemand();budget();
+ calcPower();calcWater();calcCoverage();calcPollution();calcTraffic();calcWaste();calcHealth();calcCrimeFire();calcHappy();calcTourism();grow();calcDemand();budget();
  S.month++;record();events();
- const os=objState();if(!S.won&&os.length&&os.every(o=>o.ok)){S.won=true;hooks.win();}
+ const os=objState();if(os.length&&os.every(o=>o.ok)){const qd=QUESTS[S.q];S.money+=qd.rw;S.q++;hooks.win(qd);}
 }
 //SIM-END
 
 // ==================== AFFICHAGE
 //SPR-START (généré par gemini/cut.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
-const SPR={"R1-1":[250,238,124.5,1,0.548],"R1-2":[253,257,127.2,1,0.547],"R1-3":[251,254,124.8,1,0.548],"R2-1":[250,312,125.4,1,0.569],"R2-2":[250,382,125.2,1,0.566],"R2-3":[249,435,124.9,1,0.567],"R3-1":[250,261,124.4,1,0.549],"R3-2":[250,293,124.7,1,0.548],"R3-3":[250,452,125.1,1,0.544],"C1-1":[250,237,124.3,1,0.549],"C1-2":[250,239,124.8,1,0.548],"C1-3":[251,270,124.8,1,0.548],"C2-1":[250,241,124.7,1,0.548],"C2-2":[250,290,124.8,1,0.548],"C2-3":[250,313,124.7,1,0.548],"C3-1":[250,381,124.8,1,0.554],"C3-2":[250,428,124.3,1,0.556],"C3-3":[250,450,125.1,1,0.553],"I1-1":[250,237,124.3,1,0.546],"I1-2":[250,236,124.5,1,0.546],"I1-3":[250,260,124.7,1,0.549],"I2-1":[250,257,124.8,1,0.57],"I2-2":[250,275,124.1,1,0.573],"I2-3":[249,305,123.6,1,0.573],"I3-1":[250,231,125.0,1,0.569],"I3-2":[251,243,124.9,1,0.571],"I3-3":[249,305,123.7,1,0.572],"wind":[250,292,124.4,1,0.548],"pump":[250,235,124.7,1,0.548],"tower":[249,255,124.1,1,0.548],"clinic":[250,237,125.2,1,0.547],"police":[250,235,124.3,1,0.548],"park":[251,210,125.7,1,0.547],"play":[249,176,124.7,1,0.556],"trees":[251,255,125.5,1,0.558],"pines":[250,259,124.9,1,0.557],"solar":[509,401,256.8,2,0.617],"sewage":[508,376,256.5,2,0.619],"recycle":[506,388,253.3,2,0.564],"incin":[505,458,252.3,2,0.565],"policehq":[505,538,251.6,2,0.572],"fire":[505,552,251.6,2,0.572],"school":[507,487,255.3,2,0.564],"college":[506,512,251.2,2,0.562],"pool":[507,420,258.4,2,0.631],"hall":[506,446,258.5,2,0.631],"coal":[759,570,379.5,3,0.572],"dump":[763,506,382.6,3,0.578],"hospital":[761,537,387.8,3,0.569],"lycee":[764,444,381.9,3,0.556],"foot":[764,456,382.8,3,0.536],"castle":[763,642,380.8,3,0.57]};
+const SPR={"R1-1":[250,238,124.5,1,0.548],"R1-2":[253,257,127.2,1,0.547],"R1-3":[251,254,124.8,1,0.548],"R2-1":[250,312,125.4,1,0.569],"R2-2":[250,382,125.2,1,0.566],"R2-3":[249,435,124.9,1,0.567],"R3-1":[250,261,124.4,1,0.549],"R3-2":[250,293,124.7,1,0.548],"R3-3":[250,452,125.1,1,0.544],"C1-1":[250,237,124.3,1,0.549],"C1-2":[250,239,124.8,1,0.548],"C1-3":[251,270,124.8,1,0.548],"C2-1":[250,241,124.7,1,0.548],"C2-2":[250,290,124.8,1,0.548],"C2-3":[250,313,124.7,1,0.548],"C3-1":[250,381,124.8,1,0.554],"C3-2":[250,428,124.3,1,0.556],"C3-3":[250,450,125.1,1,0.553],"I1-1":[250,237,124.3,1,0.546],"I1-2":[250,236,124.5,1,0.546],"I1-3":[250,260,124.7,1,0.549],"I2-1":[250,257,124.8,1,0.57],"I2-2":[250,275,124.1,1,0.573],"I2-3":[249,305,123.6,1,0.573],"I3-1":[250,231,125.0,1,0.569],"I3-2":[251,243,124.9,1,0.571],"I3-3":[249,305,123.7,1,0.572],"wind":[250,292,124.4,1,0.548],"pump":[250,235,124.7,1,0.548],"tower":[249,255,124.1,1,0.548],"clinic":[250,237,125.2,1,0.547],"police":[250,235,124.3,1,0.548],"park":[251,210,125.7,1,0.547],"play":[249,176,124.7,1,0.556],"trees":[251,255,125.5,1,0.558],"pines":[250,259,124.9,1,0.557],"solar":[509,401,256.8,2,0.617],"sewage":[508,376,256.5,2,0.619],"recycle":[506,388,253.3,2,0.564],"incin":[505,458,252.3,2,0.565],"policehq":[505,538,251.6,2,0.572],"fire":[505,552,251.6,2,0.572],"school":[507,487,255.3,2,0.564],"college":[506,512,251.2,2,0.562],"pool":[507,420,258.4,2,0.631],"hall":[506,446,258.5,2,0.631],"coal":[759,570,379.5,3,0.572],"dump":[763,506,382.6,3,0.578],"hospital":[761,537,387.8,3,0.569],"lycee":[764,444,381.9,3,0.556],"foot":[764,456,382.8,3,0.536],"castle":[763,642,380.8,3,0.57],"atomium":[759,658,379.5,3,0.532],"eiffel":[758,773,378.2,3,0.528],"colisee":[761,512,379.9,3,0.546],"sagrada":[758,705,378.3,3,0.524],"F1-1":[250,170,124.7,1,0.551],"F1-2":[250,172,124.5,1,0.55],"F1-3":[250,187,124.9,1,0.55],"F1-1b":[250,176,124.8,1,0.548],"F1-2b":[249,162,124.3,1,0.548],"F1-3b":[250,197,125.1,1,0.548]};
 //SPR-END
 const IMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
 const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();
@@ -538,8 +551,8 @@ function box(x0,y0,s,m,h,col,roof){
  return[(A[0]+C[0])/2,(A[1]+C[1])/2-hz-(roof||0)*z];
 }
 function emoji(e,x,y,size){ctx.font=`${size}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y);}
-const ZCOL={R:['#f3e3c3','#e8d2b0','#d7e2ee'],C:['#9cc7f0','#6fa8e6','#4b88d4'],I:['#e2bd6c','#c99c4c','#a87d3c']};
-const ZTINT={1:['rgba(90,200,90,.35)','rgba(60,170,60,.5)','rgba(30,130,40,.6)'],2:['rgba(80,150,240,.35)','rgba(60,120,230,.5)','rgba(40,90,210,.6)'],3:['rgba(240,200,60,.4)','rgba(230,170,40,.55)','rgba(210,140,20,.65)']};
+const ZCOL={R:['#f3e3c3','#e8d2b0','#d7e2ee'],C:['#9cc7f0','#6fa8e6','#4b88d4'],I:['#e2bd6c','#c99c4c','#a87d3c'],F:['#c9e27a']};
+const ZTINT={1:['rgba(90,200,90,.35)','rgba(60,170,60,.5)','rgba(30,130,40,.6)'],2:['rgba(80,150,240,.35)','rgba(60,120,230,.5)','rgba(40,90,210,.6)'],3:['rgba(240,200,60,.4)','rgba(230,170,40,.55)','rgba(210,140,20,.65)'],4:['rgba(160,210,70,.5)','rgba(160,210,70,.5)','rgba(160,210,70,.5)']};
 function heat(v,bad){v=clamp(v,0,1);if(bad)return`rgba(${200+55*v|0},${200-170*v|0},${80-60*v|0},${0.25+0.5*v})`;return`rgba(${220-180*v|0},${80+140*v|0},${90-40*v|0},${0.35+0.35*v})`;}
 const LAYERS={norm:['🏙️','Normal'],elec:['⚡','Électricité'],eau:['💧','Eau et tuyaux'],trafic:['🚗','Trafic'],dech:['🗑️','Déchets'],sante:['🚑','Santé'],police:['🚓','Police'],pomp:['🚒','Pompiers'],edu:['🎓','Éducation'],parc:['🌳','Loisirs'],pollu:['🏭','Pollution'],crime:['🚨','Criminalité'],valeur:['💎','Valeur du terrain'],bonheur:['😊','Bonheur']};
 function tileOverlay(i){
@@ -639,11 +652,12 @@ function drawB(b,flat,icons){
  const lv=b.lvl,d=b.d;let h,roof=0,m=0.16;
  if(b.t==='R'){if(d===1){h=7+lv*2;roof=8;m=0.2;}else if(d===2){h=16+lv*9;}else{h=34+lv*20;m=0.14;}}
  else if(b.t==='C'){h=d===1?8+lv*3:d===2?18+lv*9:40+lv*22;}
+ else if(b.t==='F'){h=4+lv*3;m=0.1;}
  else{h=d===1?9+lv*2:d===2?12+lv*4:16+lv*6;m=0.1;}
  let col=ZCOL[b.t][d-1];if(b.t==='R'&&d===1){const v=['#f3e3c3','#f6d7d7','#dcecc8','#d9e6f5'];col=v[Math.floor(hash(b.id)*4)];}
  if(b.ab)col='#9e9e9e';let st0=null;
  if(b.occ<0.12&&!b.ab){diamond(b.x+m,b.y+m,b.x+1-m,b.y+1-m,'#c9b38a','rgba(0,0,0,.2)');const c=P2(b.x+0.5,b.y+0.5);if(z>0.5)emoji('🚧',c[0],c[1]-5*z,clamp(12*z,8,18));}
- else if((st0=sprite(b.t+b.d+'-'+b.lvl,b.x,b.y,null,b.ab))!=null){}
+ else if((st0=sprite(b.t+b.d+'-'+b.lvl+(b.t==='F'&&hash(b.id+7)<0.5&&SPR[b.t+b.d+'-'+b.lvl+'b']?'b':''),b.x,b.y,null,b.ab))!=null){}
  else{const top=box(b.x,b.y,1,m,h,col,roof);
   if(b.t==='I'){const p=P2(b.x+0.35,b.y+0.35);ctx.fillStyle='#7a5a2a';ctx.fillRect(p[0]-2*z,p[1]-(h+12)*z,4*z,12*z);if(b.p&&!b.ab&&b.occ>0.3){ctx.fillStyle='rgba(180,180,180,.55)';ctx.beginPath();ctx.arc(p[0]+2*z,p[1]-(h+17)*z,4*z,0,7);ctx.fill();}}
   if(b.t==='C'&&d===1){const C1=P2(b.x+1-m,b.y+1-m),B1=P2(b.x+1-m,b.y+m);ctx.fillStyle='#ff7043';ctx.beginPath();ctx.moveTo(C1[0],C1[1]-6*z);ctx.lineTo(B1[0],B1[1]-6*z);ctx.lineTo(B1[0]+3*z,B1[1]-2*z);ctx.lineTo(C1[0]+3*z,C1[1]-2*z);ctx.closePath();ctx.fill();}
@@ -748,7 +762,8 @@ const avImg=(a,sz)=>AVID.includes(a)?`<img src="img/av/${a}.webp" alt="" style="
 const CATS=[
  {k:'pan',e:'✋',n:'Déplacer'},
  {k:'road',i:'bus',n:'Routes',t:['road','ave']},
- {k:'zone',s:'R1-1',n:'Zones',t:['zR1','zR2','zR3','zC1','zC2','zC3','zI1','zI2','zI3','unzone']},
+ {k:'zone',s:'R1-1',n:'Zones',t:['zR1','zR2','zR3','zC1','zC2','zC3','zI1','zI2','zI3','zF1','unzone']},
+ {k:'tour',s:'eiffel',n:'Monuments',t:['atomium','colisee','eiffel','sagrada']},
  {k:'elec',s:'wind',n:'Électricité',t:['coal','wind','solar','line']},
  {k:'eau',i:'goutte',n:'Eau',t:['pump','tower','sewage','pipe']},
  {k:'dech',i:'poubelle',n:'Déchets',t:['dump','recycle','incin']},
@@ -776,7 +791,7 @@ function hud(){
  const net=st.net||0;
  $('#top').innerHTML=`<div class="chip">${ic('joueurs')} ${fmt(st.pop)}</div><div class="chip${S.money<0?' neg':''}">${ic('argent')} ${money(S.money)} <small>${net>=0?'+':''}${money(net)}/mois</small></div>`+
  `<div class="chip">📅 ${moisTxt(S.month)}</div><div class="chip">${ic('humeur-'+((st.hap||60)>=70?1:(st.hap||60)>=50?2:(st.hap||60)>=30?3:4))} ${Math.round(st.hap||60)}</div>`+
- `<button class="chip" id="rciBtn"><span class="rci">${['R','C','I'].map((k,n)=>`<span><i style="${bar(dm[k])};background:${['#43a047','#1e88e5','#f9a825'][n]}"></i></span>`).join('')}</span><small>R C I</small></button>`+
+ `<button class="chip" id="rciBtn"><span class="rci">${['R','C','I','F'].map((k,n)=>`<span><i style="${bar(dm[k]||0)};background:${['#43a047','#1e88e5','#f9a825','#8bc34a'][n]}"></i></span>`).join('')}</span><small>R C I F</small></button>`+
  (S.epi&&!S.epi.over?`<div class="chip neg">${ic('ambulance')} ${fmt(S.epi.inf)} malades</div>`:'');
  $('#rciBtn').onclick=()=>openRCI();
 }
@@ -812,8 +827,7 @@ $('#bubble').addEventListener('click',()=>{clearTimeout(bt);nextBubble();});
 let toastT=0;function toast(t){const tip=$('#tip');tip.textContent=t;tip.hidden=false;tip.style.left='50%';tip.style.top='50%';tip.style.transform='translate(-50%,-50%)';clearTimeout(toastT);toastT=setTimeout(()=>{tip.hidden=true;tip.style.transform='';},1800);}
 hooks.msg=(who,txt)=>say(null,who,txt);
 const alertM={};hooks.alert=(k,who,txt)=>{if(S.month-(alertM[k]||-99)<12)return;alertM[k]=S.month;say(null,who,txt);};
-hooks.win=()=>{const p=loadProf();p.done[S.sc]=1;LS.set('lcity-p-'+PID,p);save(true);setTimeout(()=>openWin(),400);};
-hooks.done=sc=>{const p=PID&&loadProf();return!!(p&&p.done&&p.done[sc]);};
+hooks.win=qd=>{save(true);hud();buildBar();setTimeout(()=>openWin(qd),400);};
 hooks.dev=DEV;
 
 // ---------- fenêtres
@@ -825,15 +839,17 @@ function openLayers(){openPanel(`<h2>👁️ Quelle vue ?</h2><div class="layers
  <p style="font-size:13px;margin:8px 0 0">Les vues montrent ce qui va bien (vert) et les problèmes (rouge). Dans la vue 💧, on voit les tuyaux sous la ville.</p>`);
  $('#pn').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{layer=b.dataset.l;autoLayer=false;closePanel();side();});}
 function openRCI(){const st=R.st;openPanel(`<h2>📊 Ce que la ville demande</h2>
- ${['R','C','I'].map((k,n)=>`<div class="obj"><span style="width:120px">${['🏠 Maisons','🏪 Commerces','🏭 Industries'][n]}</span><span class="bar2"><i style="width:${Math.round((S.dem[k]+1)*50)}%;background:${['#43a047','#1e88e5','#f9a825'][n]}"></i></span><b style="width:50px;text-align:right">${S.dem[k]>0.05?'↑':S.dem[k]<-0.05?'↓':'='}</b></div>`).join('')}
+ ${['R','C','I','F'].map((k,n)=>`<div class="obj"><span style="width:120px">${['🏠 Maisons','🏪 Commerces','🏭 Industries','🌾 Fermes'][n]}</span><span class="bar2"><i style="width:${Math.round(((S.dem[k]||0)+1)*50)}%;background:${['#43a047','#1e88e5','#f9a825','#8bc34a'][n]}"></i></span><b style="width:50px;text-align:right">${(S.dem[k]||0)>0.05?'↑':(S.dem[k]||0)<-0.05?'↓':'='}</b></div>`).join('')}
  <div class="grid2" style="margin-top:8px"><div><span>Habitants</span><b>${fmt(st.pop)}</b></div><div><span>Travailleurs</span><b>${fmt(st.workers||0)}</b></div>
  <div><span>Emplois commerces</span><b>${fmt(st.Cj||0)}</b></div><div><span>Emplois industries</span><b>${fmt(st.Ij||0)}</b></div>
- <div><span>Chômage</span><b>${Math.round((st.unemp||0)*100)} %</b></div><div><span>Voitures</span><b>${fmt(st.cars||0)}</b></div></div>
- <p style="font-size:13px;margin:8px 0 0">Une barre vers le haut : la ville veut plus de ce type de zone. Les habitants veulent du travail ; les commerces veulent des clients ; les usines veulent des travailleurs.</p>`);}
+ <div><span>Emplois fermes</span><b>${fmt(st.Fj||0)}</b></div><div><span>🌾 Nourriture locale</span><b>${Math.round((st.food||0)*100)} %</b></div>
+ <div><span>Chômage</span><b>${Math.round((st.unemp||0)*100)} %</b></div><div><span>🎡 Touristes</span><b>${fmt(st.tour||0)}/mois</b></div></div>
+ <p style="font-size:13px;margin:8px 0 0">Une barre vers le haut : la ville veut plus de ce type de zone. Les habitants veulent du travail ; les commerces veulent des clients ; les usines veulent des travailleurs. Les fermes nourrissent la ville : plus il y a de nourriture locale, moins la vie est chère et plus les habitants sont contents.</p>`);}
 function openBudget(){
  const draw=()=>{const st=R.st,inc=st.inc||{},exp=st.exp||{};
   $('#budBody').innerHTML=`<h3>Impôts</h3>
   ${[['r','🏠 Habitants',inc.r,'%',0,20],['c','🏪 Commerces',inc.c,'%',0,20],['i','🏭 Industries',inc.i,'%',0,20],['car','🚗 Taxe voitures',inc.car,' L$',0,10]].map(([k,n,v,u,a,b])=>`<div class="row"><label>${n} <b>${S.tax[k]}${u}</b></label><input type="range" min="${a}" max="${b}" value="${S.tax[k]}" data-tax="${k}"><output>+${fmt(v||0)}/mois</output></div>`).join('')}
+  ${(inc.tour||0)>0?`<div class="row"><label>🎡 Tourisme</label><span style="flex:1;font-size:13px">les touristes dépensent dans ta ville</span><output>+${fmt(inc.tour)}/mois</output></div>`:''}
   <h3>Dépenses des services</h3>
   ${Object.entries(BUD).map(([k,n])=>`<div class="row"><label>${n} <b>${S.bud[k]} %</b></label><input type="range" min="0" max="150" step="10" value="${S.bud[k]}" data-bud="${k}"><output>−${fmt(exp[k]||0)}/mois</output></div>`).join('')}
   <div class="grid2" style="margin-top:6px"><div><span>⚡ Électricité</span><b>−${fmt(exp.elec||0)}</b></div><div><span>💧 Eau</span><b>−${fmt(exp.eau||0)}</b></div><div><span>🏛️ Spéciaux</span><b>−${fmt(exp.spec||0)}</b></div><div><span>🏦 Emprunt</span><b>−${fmt(exp.loan||0)}</b></div>
@@ -869,7 +885,9 @@ function openStats(){const st=R.st,hs=S.hist;
  <div><span>🎓 Éducation</span><b>${Math.round((st.edu||0)*100)} %</b></div><div><span>🚗 Voitures</span><b>${fmt(st.cars||0)} (${Math.round((st.carShare||0)*100)} % en voiture)</b></div></div>`);
  const sel=k=>hs.map(h=>h[k]);chart($('#c1'),sel('p'),'#43a047');chart($('#c2'),sel('m'),'#f9a825');chart($('#c3'),sel('g'),'#1e88e5');chart($('#c4'),sel('u'),'#e53935');chart($('#c5'),sel('h'),'#e0569b');chart($('#c6'),sel('j'),'#fb8c00');}
 function objHtml(sc){const os=objState();return os.map(o=>`<div class="obj"><span>${o.ok?'✅':'⬜'}</span><span style="flex:0 1 60%">${o.t}</span><span class="bar2"><i style="width:${Math.round(o.p*100)}%"></i></span></div>`).join('');}
-function openObj(){const sc=SCEN[S.sc-1];openPanel(`<h2>${ic('objectif')} ${sc.e} ${sc.n}</h2><p style="margin:0 0 6px;font-weight:600">${sc.d}</p>${sc.free?'<p>Pas d’objectif : construis la ville de tes rêves !</p>':objHtml()}${S.won?'<p class="ok" style="font-weight:800">🏆 Objectifs réussis ! Tu peux continuer à construire.</p>':''}`);}
+function openObj(){const sc=QUESTS[S.q];
+ const list=QUESTS.map((q,n)=>`<div class="obj"><span>${n<S.q?'✅':n===S.q?'👉':'🔒'}</span><span style="${n===S.q?'font-weight:800':n>S.q?'opacity:.55':''}">${q.e} ${n>S.q?'Quête '+(n+1):q.n}</span></div>`).join('');
+ openPanel(`<h2>${ic('objectif')} ${sc?'Quête '+(S.q+1)+' : '+sc.e+' '+sc.n:'Toutes les quêtes sont réussies !'}</h2>${sc?`<p style="margin:0 0 6px;font-weight:600">${sc.d}</p>${objHtml()}<p style="margin:6px 0;font-weight:700">🎁 Récompense : +${fmt(sc.rw)} L$${sc.more?' · '+sc.more:''}</p>`:'<p>Bravo ! Continue à construire la ville de tes rêves.</p>'}<h3>Les quêtes</h3>${list}`);}
 function openEpi(){const e=S.epi;if(!e)return;const st=R.st;const c=Math.round(popOf()*4);
  openPanel(`<h2>🦠 Crise sanitaire</h2><div class="grid2"><div><span>🤒 Malades</span><b class="ko">${fmt(e.inf)}</b></div><div><span>💚 Guéris</span><b class="ok">${fmt(e.rec)}</b></div>
  <div><span>🕯️ Morts</span><b>${fmt(e.dead)}</b></div><div><span>🛏️ Lits d’hôpital</span><b class="${st.beds<e.inf?'ko':'ok'}">${fmt(st.beds||0)}</b></div></div>
@@ -880,7 +898,7 @@ function openEpi(){const e=S.epi;if(!e)return;const st=R.st;const c=Math.round(p
  $('#eClose').onclick=()=>{S.closed=!S.closed;openEpi();};const v=$('#eVac');if(v)v.onclick=()=>{if(!vaccinate())toast('Pas assez de L$');openEpi();hud();};}
 function showInfo(i){
  if(!S)return;const b=bAt(i);const x=i%N,y=(i/N)|0;let h='';
- if(!b){const what=S.road[i]?(S.road[i]===2?'🛤️ Avenue':'🛣️ Route'):S.ter[i]===1?'🌊 Rivière':S.ter[i]===2?'🌳 Arbres':S.zt[i]?`${['','🏠','🏪','🏭'][S.zt[i]]} Zone vide (${ZNAME[ZT[S.zt[i]]]})`:'🌱 Terrain libre';
+ if(!b){const what=S.road[i]?(S.road[i]===2?'🛤️ Avenue':'🛣️ Route'):S.ter[i]===1?'🌊 Rivière':S.ter[i]===2?'🌳 Arbres':S.zt[i]?`${['','🏠','🏪','🏭','🌾'][S.zt[i]]} Zone vide (${ZNAME[ZT[S.zt[i]]]})`:'🌱 Terrain libre';
   h=`<h2>${what}</h2>`;if(S.road[i])h+=`<p>🚗 ${fmt(R.traf[i])} voitures par mois · ${R.cong[i]>1?'<b class="ko">bouchée !</b>':R.cong[i]>0.7?'chargée':'fluide'} (${Math.round(R.cong[i]*100)} %)</p>`;
   if(S.zt[i]&&!S.road[i]){const why=[];if(roadNear(x,y,1)<0)why.push('🛣️ pas de route à moins de 3 cases');if(!R.pow[i])why.push('⚡ pas d’électricité');if(!R.wat[i])why.push('💧 pas d’eau');if(S.dem[ZT[S.zt[i]]]<=0)why.push('📉 la ville ne demande pas ce type de zone');h+=why.length?`<p>Rien ne pousse : ${why.join(', ')}.</p>`:'<p>Un bâtiment va bientôt se construire ici.</p>';}
   if(tool==='info'||tool==='pan'){if(S.road[i]||S.zt[i]||tool==='info')openPanel(h);}return;}
@@ -888,7 +906,7 @@ function showInfo(i){
  if(t){h=`<h2>${t.e} ${t.n}</h2><div class="grid2"><div><span>Entretien</span><b>${fmt(t.up)} L$/mois</b></div><div><span>⚡ Électricité</span><b>${t.mw?'produit '+t.mw+' MW':b.p?'✅':'❌'}</b></div>
   ${t.m3?`<div><span>💧 Eau</span><b>${t.m3} m³</b></div>`:''}${t.r?`<div><span>Portée</span><b>${t.r} cases</b></div>`:''}${t.beds?`<div><span>Lits</span><b>${t.beds}</b></div>`:''}
   ${b.t==='dump'?`<div><span>Remplie</span><b>${Math.round((b.used||0)/T.dump.store*100)} %</b></div>`:''}${t.tpm?`<div><span>Traite</span><b>${t.tpm} t/mois</b></div>`:''}</div>${t.d?`<p>${t.d}</p>`:''}`;}
- else{const cap=capOf(b);h=`<h2>${['','🏠','🏪','🏭'][S.zt[i]||({R:1,C:2,I:3})[b.t]]} ${ZNAME[b.t]} · densité ${'▮'.repeat(b.d)} · niveau ${b.lvl}</h2>
+ else{const cap=capOf(b);h=`<h2>${['','🏠','🏪','🏭','🌾'][S.zt[i]||({R:1,C:2,I:3,F:4})[b.t]]} ${ZNAME[b.t]} · densité ${'▮'.repeat(b.d)} · niveau ${b.lvl}</h2>
   ${b.ab?'<p class="ko"><b>Abandonné</b> : il lui manquait quelque chose trop longtemps.</p>':''}
   <div class="grid2">${b.t==='R'?`<div><span>👥 Habitants</span><b>${b.pop} / ${cap}</b></div><div><span>👷 Ont un travail</span><b>${b.emp||0} / ${Math.round(b.pop*0.5)}</b></div><div><span>😊 Bonheur</span><b>${Math.round(b.hap||0)}</b></div><div><span>🚗 Trajet</span><b>${(b.cg||0)>1?'bouchons !':(b.cg||0)>0.6?'chargé':'fluide'}</b></div>`
   :`<div><span>👷 Emplois</span><b>${b.jobs} / ${cap}</b></div><div><span>Postes occupés</span><b>${b.fill||0}</b></div>`}
@@ -900,17 +918,17 @@ function showInfo(i){
  openPanel(h);
 }
 function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
- <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
- <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer cette ville</button>
+ <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
+ <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 7</small></div>`);
- $('#mQuit').onclick=()=>{save(true);closePanel();showScen();};$('#mHelp').onclick=openHelp;
+ <small>Lili City · version 8</small></div>`);
+ $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
  if(DEV){$('#mDev').onclick=()=>{S.money+=50000;hud();};$('#mDev2').onclick=()=>{for(let k=0;k<12;k++)simMonth();hud();};}
 }
-function confirmBox(){openPanel(`<h2>🔄 Recommencer ?</h2><p>Ta ville sera effacée et tu repartiras d’une carte vide.</p><div style="display:flex;gap:8px"><button class="btn r" id="cY">Oui, recommencer</button><button class="btn g" id="cN">Non</button></div>`);
- $('#cY').onclick=()=>{try{localStorage.removeItem(cityKey(S.sc));}catch(e){}const sc=S.sc;closePanel();startCity(sc,true);};$('#cN').onclick=closePanel;return false;}
+function confirmBox(){openPanel(`<h2>🔄 Recommencer ?</h2><p>Ta ville et tes quêtes seront effacées et tu repartiras d’une carte vide.</p><div style="display:flex;gap:8px"><button class="btn r" id="cY">Oui, recommencer</button><button class="btn g" id="cN">Non</button></div>`);
+ $('#cY').onclick=()=>{try{localStorage.removeItem(cityKey());}catch(e){}closePanel();startCity(true);};$('#cN').onclick=closePanel;return false;}
 function openHelp(){openPanel(`<h2>${ic('regles')} Comment on joue ?</h2><div style="font-size:14px;font-weight:600;line-height:1.35">
  <p>✋ <b>Déplacer</b> : glisse un doigt. 🤏 <b>Zoomer</b> : pince avec deux doigts (molette sur ordinateur). </p>
  <p>Même avec un outil choisi, <b>glisser vite</b> déplace la carte. <b>Toucher</b> une case construit sur cette case. Pour <b>tracer</b> (routes, lignes, tuyaux, zones, démolir), <b>garde le doigt appuyé un instant</b>, puis glisse : la route suit ton doigt, la zone fait un rectangle. 🏥 <b>Bâtiments</b> : touche l’endroit.</p>
@@ -918,58 +936,51 @@ function openHelp(){openPanel(`<h2>${ic('regles')} Comment on joue ?</h2><div st
  <p>⚡ L’électricité suit les routes, les lignes électriques, et passe d’un bâtiment ou d’une zone à l’autre quand ils se touchent. 💧 L’eau passe par les tuyaux (vue 💧) et arrive à 3 cases autour de chaque tuyau.</p>
  <p>🗑️ Il faut une décharge près des maisons. 🚑 🚓 🚒 🏫 🌳 Les services ont une portée : regarde-la avec 👁️ Vue. Ils ont besoin d’électricité.</p>
  <p>🚗 Les habitants vont au travail en voiture : trop de voitures sur une route = bouchons. Solutions : plusieurs chemins, des avenues, des emplois près des maisons, ou la taxe voitures.</p></div>`);}
-function openWin(){const sc=SCEN[S.sc-1];openPanel(`<h2>${ic('trophee')} Bravo, Madame ou Monsieur le maire !</h2><p style="font-size:18px;font-weight:700">Tu as réussi « ${sc.e} ${sc.n} » !</p>${objHtml()}
- ${S.sc<5?`<p>Le scénario suivant est débloqué : <b>${SCEN[S.sc].e} ${SCEN[S.sc].n}</b>.</p>`:''}${S.sc===2?'<p>🏰 Le Château de Lili est débloqué dans les bâtiments spéciaux !</p>':''}
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wC">Continuer ma ville</button><button class="btn g" id="wN">Choisir une autre ville</button></div>`);
- $('#wC').onclick=closePanel;$('#wN').onclick=()=>{save(true);closePanel();showScen();};}
-
+function openWin(qd){const nx=QUESTS[S.q];openPanel(`<h2>${ic('trophee')} Quête réussie !</h2><p style="font-size:18px;font-weight:700">Bravo, tu as réussi « ${qd.e} ${qd.n} » !</p>
+ <p style="font-weight:700">🎁 Récompense : +${fmt(qd.rw)} L$${qd.more?'<br>🏰 '+qd.more:''}</p>
+ ${nx?`<p>Nouvelle quête : <b>${nx.e} ${nx.n}</b><br>${nx.d}</p>`:'<p>Tu as réussi toutes les quêtes ! Continue à construire la ville de tes rêves.</p>'}
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wC">Continuer</button>${nx?'<button class="btn g" id="wN">Voir la quête</button>':''}</div>`);
+ $('#wC').onclick=closePanel;const wn=$('#wN');if(wn)wn.onclick=openObj;}
 // ---------- joueurs et sauvegardes
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const AVS=AVID;const AV_OLD=['👧','👦','👩','👨','👸','🤴','🧚','🧙','🦸','🐱','🐶','🦊','🐼','🐰','🐸','🦄'];
 const avFix=a=>AV_OLD.includes(a)?AVID[AV_OLD.indexOf(a)]:a;
 const loadProf=()=>LS.get('lcity-p-'+PID,{done:{}});
-const cityKey=sc=>'lcity-c-'+PID+'-'+sc;
+const cityKey=()=>'lcity-c-'+PID;
 function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 const ARR=['ter','road','zt','zd','pipe','pl'];
 function save(force){if(!S||!PID)return;const now=Date.now();if(!force&&now-lastSave<3000)return;lastSave=now;
- const o=Object.assign({},S);for(const k of ARR)o[k]=b64(S[k]);o.B=S.B.map(b=>{const c=Object.assign({},b);delete c.paths;delete c.slot;return c;});LS.set(cityKey(S.sc),o);}
-function loadCity(sc){const o=LS.get(cityKey(sc),null);if(!o)return null;for(const k of ARR)o[k]=unb64(o[k]);return o;}
+ const o=Object.assign({},S);for(const k of ARR)o[k]=b64(S[k]);o.B=S.B.map(b=>{const c=Object.assign({},b);delete c.paths;delete c.slot;return c;});LS.set(cityKey(),o);}
+function loadCity(){let o=LS.get(cityKey(),null);
+ if(!o){// anciennes parties (une ville par scénario) : on reprend la plus avancée, les scénarios réussis deviennent des quêtes réussies
+  let best=null;for(let sc=1;sc<=6;sc++){const v=LS.get(cityKey()+'-'+sc,null);if(v&&(!best||v.month>best.month))best=v;}
+  if(best){const done=LS.get('lcity-p-'+PID,{done:{}}).done||{};let q=0;while(q<5&&done[q+1])q++;o=best;o.q=q;o.v=2;delete o.sc;delete o.free;delete o.won;}}
+ if(!o)return null;for(const k of ARR)o[k]=unb64(o[k]);if(o.q===undefined)o.q=0;if(!o.dem.F)o.dem.F=0.5;return o;}
 function showHome(){
  S=null;closePanel();const profs=LS.get('lcity-profiles',[]);const h=$('#home');h.hidden=false;
  h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit" data-del="${p.id}"><img src="img/ui/supprimer.webp" alt="" data-del="${p.id}" style="width:26px;height:26px"></span><div class="av">${avImg(avFix(p.av),64)}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
  <button class="card" id="newP"><div class="av">${ic('libre','')}</div>Nouveau joueur</button></div>`;
- h.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{if(e.target.dataset.del){delProf(e.target.dataset.del);return;}PID=b.dataset.p;PROF=profs.find(p=>p.id===PID);LS.set('lcity-last',PID);showScen();});
+ h.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{if(e.target.dataset.del){delProf(e.target.dataset.del);return;}PID=b.dataset.p;PROF=profs.find(p=>p.id===PID);LS.set('lcity-last',PID);startCity(false);});
  $('#newP').onclick=newProf;
 }
 function delProf(id){const profs=LS.get('lcity-profiles',[]);const p=profs.find(p=>p.id===id);
- openPanel(`<h2>Supprimer ${avImg(avFix(p.av),40)} ${p.name} ?</h2><p>Toutes ses villes seront effacées.</p><button class="btn r" id="dY">Supprimer</button>`);
- $('#dY').onclick=()=>{LS.set('lcity-profiles',profs.filter(q=>q.id!==id));try{for(const k of Object.keys(localStorage))if(k.startsWith('lcity-c-'+id+'-')||k==='lcity-p-'+id)localStorage.removeItem(k);}catch(e){}closePanel();showHome();};}
+ openPanel(`<h2>Supprimer ${avImg(avFix(p.av),40)} ${p.name} ?</h2><p>Sa ville sera effacée.</p><button class="btn r" id="dY">Supprimer</button>`);
+ $('#dY').onclick=()=>{LS.set('lcity-profiles',profs.filter(q=>q.id!==id));try{for(const k of Object.keys(localStorage))if(k.startsWith('lcity-c-'+id)||k==='lcity-p-'+id)localStorage.removeItem(k);}catch(e){}closePanel();showHome();};}
 function newProf(){let av=AVS[0],diff=2;
  openPanel(`<h2>➕ Nouveau joueur</h2><input type="text" id="pName" maxlength="14" placeholder="Ton prénom"><h3>Ton avatar</h3><div class="avs">${AVS.map(a=>`<button data-a="${a}">${avImg(a,48)}</button>`).join('')}</div>
  <h3>Ton niveau (on ne pourra plus le changer)</h3><div class="lv">${[1,2,3].map(d=>`<button data-d="${d}"><b style="font-size:18px">${DIFF[d].st}</b><br>${DIFF[d].n}<br><small>${DIFF[d].age} · ${fmt(DIFF[d].money)} L$ au départ</small></button>`).join('')}</div>
  <p><button class="btn" id="pOk">C’est parti !</button></p>`);
  const sel=()=>{$('#pn').querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===av));$('#pn').querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===diff));};sel();
  $('#pn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{av=b.dataset.a;sel();});$('#pn').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=+b.dataset.d;sel();});
- $('#pOk').onclick=()=>{const name=$('#pName').value.trim();if(!name){$('#pName').focus();return;}const profs=LS.get('lcity-profiles',[]);const id=Date.now().toString(36);profs.push({id,name,av,diff});LS.set('lcity-profiles',profs);PID=id;PROF=profs[profs.length-1];closePanel();showScen();};
+ $('#pOk').onclick=()=>{const name=$('#pName').value.trim();if(!name){$('#pName').focus();return;}const profs=LS.get('lcity-profiles',[]);const id=Date.now().toString(36);profs.push({id,name,av,diff});LS.set('lcity-profiles',profs);PID=id;PROF=profs[profs.length-1];closePanel();startCity(true);};
 }
-function showScen(){
- S=null;const h=$('#home');h.hidden=false;const p=loadProf();
- h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lili City</div><h2>${avImg(avFix(PROF.av),44)} ${PROF.name}, choisis ta ville</h2><div class="cards">${SCEN.map((sc,n)=>{
-  const lock=!DEV&&(sc.free?!p.done[5]:n>0&&!p.done[n]);const sv=LS.get(cityKey(sc.id),null);const done=p.done[sc.id];
-  return`<button class="card sc${lock?' lock':''}" data-s="${sc.id}" ${lock?'disabled':''}><span class="badge">${done?ic('trophee','bd'):lock?ic('cadenas','bd'):''}</span><div class="t">${sc.e} ${sc.n}</div><small>${sc.d}</small>
-   ${sc.obj.length?`<ul>${sc.obj.map(o=>`<li>${objLabel(o)}</li>`).join('')}</ul>`:''}
-   <div style="margin-top:6px;color:#2f7dd1">${lock?(sc.free?'Réussis les 5 villes':'Réussis la ville d’avant'):sv?`▶ Continuer (${moisTxt(sv.month)}, ${fmt((sv.hist&&sv.hist.length?sv.hist[sv.hist.length-1].p:0))} hab.)`:'▶ Commencer'}</div></button>`;}).join('')}</div>
-  <p style="text-align:center"><button class="btn g" id="back">⬅ Changer de joueur</button></p>`;
- h.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>startCity(+b.dataset.s,false));$('#back').onclick=showHome;
-}
-function objLabel(o){return{pop:`${fmt(o.v)} habitants`,has:`Une ${T[o.v]&&T[o.v].n.toLowerCase()}`,streak:`Budget positif ${o.v} mois de suite`,served:'Électricité et eau partout',gdp:`PIB confortable (${fmt(o.v)} L$/hab./an)`,unemp:`Chômage sous ${o.v*100} %`,jam:`Moins de ${o.v*100} % de routes bouchées`,epiOver:'Vaincre l’épidémie',deaths:`Moins de ${o.v*100} % de morts`,poll:`Pollution sous ${o.v}`,recycle:`Recycler ${o.v*100} % des déchets`}[o.k];}
-function startCity(sc,fresh){
- const old=fresh?null:loadCity(sc);S=old||newCity(sc,PROF.diff,Math.floor(Math.random()*1e6));if(S.free===undefined)S.free=SCEN[sc-1].free?1:0;
+function startCity(fresh){
+ const old=fresh?null:loadCity();S=old||newCity(PROF.diff,Math.floor(Math.random()*1e6));
  initR();cars=[];$('#home').hidden=true;centerCam();tool='pan';cat=null;layer='norm';paused=false;speed=1;
  quickRecalc();calcPollution();calcTraffic();calcWaste();calcHappy();calcDemand();budget0();
  buildBar();side();hud();save(true);
- if(!old){const s=SCEN[sc-1];say(null,'E',`Bienvenue, ${PROF.name} ! Tu es le maire de cette nouvelle ville. ${s.d}`);say('start','L','Commence par tracer des routes 🛣️ à partir de la route qui arrive à gauche. Glisse ton doigt pour dessiner.');}
+ if(!old){const s=QUESTS[0];say(null,'E',`Bienvenue, ${PROF.name} ! Tu es le maire de cette nouvelle ville. Première quête : ${s.e} ${s.n}. Touche 🎯 Objectifs pour la voir.`);say('start','L','Commence par tracer des routes 🛣️ à partir de la route qui arrive à gauche. Glisse ton doigt pour dessiner.');}
 }
 
 // ---------- boucle
@@ -982,7 +993,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){save(tr
 window.addEventListener('pagehide',()=>save(true));
 if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam});
 const lastP=LS.get('lcity-last',null);const profs=LS.get('lcity-profiles',[]);
-if(lastP&&profs.find(p=>p.id===lastP)){PID=lastP;PROF=profs.find(p=>p.id===lastP);showScen();}else showHome();
+if(lastP&&profs.find(p=>p.id===lastP)){PID=lastP;PROF=profs.find(p=>p.id===lastP);showHome();}else showHome();
 requestAnimationFrame(loop);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
