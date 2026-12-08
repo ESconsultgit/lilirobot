@@ -103,7 +103,8 @@
   const JEUX=[
     {href:"/liliparc/",name:"Lili Parc",desc:L("Construis ta fête foraine et fais fructifier tes LiliDollars !","Build your own fun fair and grow your LiliDollars! (in French)"),icon:APP("/liliparc/icon-192.png?v=2")},
     {href:"/monopolili/",name:"MonopoLili",desc:L("Le Monopoly de Lili : achète la Cité des Peluches Péteuses !","Lili's Monopoly: buy the Farty Plushie City! (in French)"),icon:APP("/monopolili/icon-192-v2.png")},
-    {href:"/gardiens/",name:"Les Gardiens de Lili",desc:L("Place tes gardiens et protège le château de la princesse Lili contre les Chipeurs !","Place your guardians and protect Princess Lili's castle from the Chipeurs! (in French)"),icon:APP("/gardiens/icon-192.png")}
+    {href:"/gardiens/",name:"Les Gardiens de Lili",desc:L("Place tes gardiens et protège le château de la princesse Lili contre les Chipeurs !","Place your guardians and protect Princess Lili's castle from the Chipeurs! (in French)"),icon:APP("/gardiens/icon-192.png")},
+    {href:"/city/",name:"Lili City",desc:L("Deviens maire et construis ta ville : routes, maisons, électricité, eau… et attention aux bouchons !","Become mayor and build your city: roads, homes, power, water… and watch out for traffic jams! (in French)"),icon:APP("/city/icon-192.png")}
   ];
 
   const st=document.createElement("style");

@@ -709,23 +709,28 @@ function quickRecalc(){calcPower();calcWater();calcCoverage();}
 const ptrs=new Map();
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(!S)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(ptrs.size===2){const p=[...ptrs.values()];drag={type:'pinch',d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),z0:cam.z,m:[(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2],cx:cam.x,cy:cam.y};$('#tip').hidden=true;return;}
+ if(ptrs.size===2){if(drag&&drag.timer)clearTimeout(drag.timer);const p=[...ptrs.values()];drag={type:'pinch',d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),z0:cam.z,m:[(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2],cx:cam.x,cy:cam.y};$('#tip').hidden=true;return;}
  const t=s2t(e.clientX,e.clientY);
  if(e.button===1||e.button===2||tool==='pan'||tool==='info')drag={type:'pan',x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,moved:0};
- else{drag={type:'tool',a:t,b:t};hover=inb(t[0],t[1])?idx(t[0],t[1]):-1;showTip(e);}
+ else{// glisser vite = se déplacer ; appuyer un instant puis glisser = construire ; toucher = construire sur la case
+  const x0=e.clientX,y0=e.clientY;drag={type:'wait',a:t,x0,y0,cx:cam.x,cy:cam.y,moved:0};
+  drag.timer=setTimeout(()=>{if(drag&&drag.type==='wait'){drag={type:'tool',a:drag.a,b:drag.a};hover=inb(t[0],t[1])?idx(t[0],t[1]):-1;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}showTip({clientX:x0,clientY:y0});}},HOLD);}
 });
+const HOLD=230;
 cv.addEventListener('pointermove',e=>{if(!S)return;const t=s2t(e.clientX,e.clientY);
  if(!ptrs.has(e.pointerId)){hover=inb(t[0],t[1])?idx(t[0],t[1]):-1;if(T[tool])showTip(e);return;}
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(!drag)return;
  if(drag.type==='pinch'&&ptrs.size>=2){const p=[...ptrs.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);const nz=clamp(drag.z0*d/drag.d0,0.3,2.2);const m=[(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2];
   cam.z=nz;cam.x=m[0]-(drag.m[0]-drag.cx)*nz/drag.z0;cam.y=m[1]-(drag.m[1]-drag.cy)*nz/drag.z0;}
+ else if(drag.type==='wait'){const mv=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);if(mv>10){clearTimeout(drag.timer);drag={type:'pan',x0:drag.x0,y0:drag.y0,cx:drag.cx,cy:drag.cy,moved:mv};cam.x=drag.cx+e.clientX-drag.x0;cam.y=drag.cy+e.clientY-drag.y0;}}
  else if(drag.type==='pan'){cam.x=drag.cx+e.clientX-drag.x0;cam.y=drag.cy+e.clientY-drag.y0;drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0));}
  else if(drag.type==='tool'){drag.b=t;hover=inb(t[0],t[1])?idx(t[0],t[1]):-1;showTip(e);}
 });
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+ if(drag&&drag.type==='wait'&&ptrs.size===0){clearTimeout(drag.timer);const a=drag.a;drag=null;applyTool(a,a);if(!T[tool])hover=-1;return;}
  if(drag&&drag.type==='tool'&&ptrs.size===0){const d=drag;drag=null;$('#tip').hidden=true;applyTool(d.a,d.b);if(!T[tool])hover=-1;return;}
- if(drag&&drag.type==='pan'&&ptrs.size===0){if(drag.moved<8){const t=s2t(e.clientX,e.clientY);if(inb(t[0],t[1]))showInfo(idx(t[0],t[1]));}drag=null;return;}
+ if(drag&&drag.type==='pan'&&ptrs.size===0){if(drag.moved<8&&(tool==='pan'||tool==='info')){const t=s2t(e.clientX,e.clientY);if(inb(t[0],t[1]))showInfo(idx(t[0],t[1]));}drag=null;return;}
  if(ptrs.size===0)drag=null;else if(drag&&drag.type==='pinch'){const p=[...ptrs.values()][0];drag={type:'pan',x0:p.x,y0:p.y,cx:cam.x,cy:cam.y,moved:99};}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;$('#tip').hidden=true;});
 cv.addEventListener('wheel',e=>{e.preventDefault();const nz=clamp(cam.z*(e.deltaY<0?1.12:1/1.12),0.3,2.2);cam.x=e.clientX-(e.clientX-cam.x)*nz/cam.z;cam.y=e.clientY-(e.clientY-cam.y)*nz/cam.z;cam.z=nz;},{passive:false});
@@ -759,7 +764,7 @@ function buildBar(){
 $('#bar').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;const c=CATS.find(c=>c.k===k);
  if(!c.t){setTool(k);cat=null;}else{cat=cat===k?null:k;if(cat&&!c.t.includes(tool)){const first=c.t.find(unlocked);if(first)setTool(first,true);}if(!cat)setTool('pan',true);}buildBar();});
 $('#sub').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;if(!unlocked(k)){toast(lockText(k));return;}setTool(k);buildBar();const d=info(k);if(d.d)toast(d.n+' : '+d.d);});
-function setTool(k,quiet){tool=k;if(k==='pipe'){if(layer!=='eau'){layer='eau';autoLayer=true;}}else if(k==='line'){if(layer==='norm'){layer='elec';autoLayer=true;}}else if(autoLayer){layer='norm';autoLayer=false;}
+function setTool(k,quiet){tool=k;if(k!=='pan'&&k!=='info')say('hold','L','Pour construire : touche une case. Pour tracer une route ou une zone, garde le doigt appuyé un instant puis glisse. Pour te déplacer, glisse vite, comme d’habitude !');if(k==='pipe'){if(layer!=='eau'){layer='eau';autoLayer=true;}}else if(k==='line'){if(layer==='norm'){layer='elec';autoLayer=true;}}else if(autoLayer){layer='norm';autoLayer=false;}
  if(T[k]&&T[k].svc){}hover=-1;side();buildBar();}
 function hud(){
  if(!S)return;const st=R.st;const dm=S.dem;const bar=v=>{const h=Math.round(Math.abs(v)*12.5);return v>=0?`bottom:13px;height:${h}px`:`top:13px;height:${h}px`;};
@@ -893,7 +898,7 @@ function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-di
  <button class="btn" id="mQuit">💾 Sauvegarder et changer de ville</button><button class="btn g" id="mHelp">❓ Comment on joue ?</button>
  <button class="btn g" id="mFull">⛶ Plein écran</button><button class="btn r" id="mReset">🔄 Recommencer cette ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 5</small></div>`);
+ <small>Lili City · version 6</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showScen();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -902,8 +907,8 @@ function openMenu(){openPanel(`<h2>☰ Menu</h2><div style="display:flex;flex-di
 function confirmBox(){openPanel(`<h2>🔄 Recommencer ?</h2><p>Ta ville sera effacée et tu repartiras d’une carte vide.</p><div style="display:flex;gap:8px"><button class="btn r" id="cY">Oui, recommencer</button><button class="btn g" id="cN">Non</button></div>`);
  $('#cY').onclick=()=>{try{localStorage.removeItem(cityKey(S.sc));}catch(e){}const sc=S.sc;closePanel();startCity(sc,true);};$('#cN').onclick=closePanel;return false;}
 function openHelp(){openPanel(`<h2>❓ Comment on joue ?</h2><div style="font-size:14px;font-weight:600;line-height:1.35">
- <p>✋ <b>Déplacer</b> : glisse un doigt. 🤏 <b>Zoomer</b> : pince avec deux doigts (molette sur ordinateur). Avec un outil choisi, tu peux toujours déplacer avec deux doigts.</p>
- <p>🛣️ <b>Routes</b>, 🔌 <b>lignes</b> et 🚿 <b>tuyaux</b> : glisse le doigt d’un point à un autre. 🏘️ <b>Zones</b> et 🚜 <b>démolir</b> : glisse pour faire un rectangle. 🏥 <b>Bâtiments</b> : touche l’endroit.</p>
+ <p>✋ <b>Déplacer</b> : glisse un doigt. 🤏 <b>Zoomer</b> : pince avec deux doigts (molette sur ordinateur). </p>
+ <p>Même avec un outil choisi, <b>glisser vite</b> déplace la carte. <b>Toucher</b> une case construit sur cette case. Pour <b>tracer</b> (routes, lignes, tuyaux, zones, démolir), <b>garde le doigt appuyé un instant</b>, puis glisse : la route suit ton doigt, la zone fait un rectangle. 🏥 <b>Bâtiments</b> : touche l’endroit.</p>
  <p>Une zone se construit toute seule si elle a <b>une route</b> à moins de 3 cases, <b>l’électricité</b> et <b>l’eau</b>, et si la ville la demande (barres R C I en haut).</p>
  <p>⚡ L’électricité suit les routes, les lignes électriques, et passe d’un bâtiment ou d’une zone à l’autre quand ils se touchent. 💧 L’eau passe par les tuyaux (vue 💧) et arrive à 3 cases autour de chaque tuyau.</p>
  <p>🗑️ Il faut une décharge près des maisons. 🚑 🚓 🚒 🏫 🌳 Les services ont une portée : regarde-la avec 👁️ Vue. Ils ont besoin d’électricité.</p>

@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 3), avec les bâtiments Gemini, l'icône et le mode hors connexion. Pas encore dans le menu Détente.
+- **Statut** : en ligne (version 6), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -15,12 +15,12 @@ _Ce document est à mettre à jour à chaque évolution du jeu._
 2. ✅ **Draft jouable** : moteur isométrique, routes, zones, réseaux, services, trafic, budget, crises, scénarios. Bâtiments en blocs de couleur avec toits.
 3. ⏳ **Équilibrage** : premier passage avec un joueur automatique (voir plus bas), à poursuivre en jouant.
 4. ✅ **Images Gemini** : `gemini/PROMPTS-GEMINI.md`, les 24 images sont dans `gemini/sources/`.
-5. ✅ **Assemblage** : les images remplacent les blocs ; icône, manifeste, mode hors connexion. ⬜ Reste : ligne dans le menu Détente.
+5. ✅ **Assemblage** : les images remplacent les blocs ; icône, manifeste, mode hors connexion. Ligne dans le menu Détente ajoutée (v6).
 
 ## La vue
 
 - **Isométrique fixe** (pas de rotation), **carte plate**, tuiles en losange de 64 × 36 à zoom 1 (l'angle mesuré sur les dalles Gemini : pente moyenne 0,562), grille de **64 × 64 cases** avec une rivière et des bosquets (tirés au hasard à chaque nouvelle ville). Une route arrive par la gauche.
-- Un doigt = déplacer ; pincer = zoomer (×0,3 à ×2,2). Avec un outil choisi, on déplace avec deux doigts. Sur PC : glisser, molette, clic droit pour déplacer.
+- Un doigt qui glisse = déplacer, **même avec un outil choisi** ; pincer = zoomer (×0,3 à ×2,2). Avec un outil : toucher = construire sur la case ; garder le doigt appuyé 230 ms (`HOLD`, petite vibration) puis glisser = tracer (route en L, rectangle de zone). Sur PC : pareil à la souris, plus molette (zoom) et clic droit (déplacer).
 - Dessin par diagonales (x + y) pour que les bâtiments se cachent dans le bon ordre ; les grands bâtiments sont dessinés depuis leur case la plus en avant.
 - Bouton **👁️ Vue** : normal, électricité, eau et tuyaux, trafic, déchets, santé, police, pompiers, éducation, loisirs, pollution, criminalité, valeur du terrain, bonheur. Vert = bien, rouge = problème.
 
@@ -149,6 +149,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v6 (08/12)** — on peut se déplacer avec un outil choisi (glisser vite), appui long pour tracer ; Lili City dans le menu Détente de lilirobot.com.
 - **v5 (08/12)** — début de partie plus facile : l'électricité suit les routes, maisons plus rapides, aide de démarrage sur l'entretien.
 - **v4 (08/12)** — vues ⚡ et 💧 : vert = branché, rouge = pas branché, légende en haut.
 - **v3 (07/12)** — bâtiments Gemini (23 planches, 41 sprites), icône de l'application, manifeste et mode hors connexion ; losanges 64 × 36.
