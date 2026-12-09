@@ -196,3 +196,8 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 - **v3 (07/12)** — bâtiments Gemini (23 planches, 41 sprites), icône de l'application, manifeste et mode hors connexion ; losanges 64 × 36.
 - **v2 (07/12)** — angle de vue aligné sur la planche de style Gemini : losanges 64 × 37 au lieu de 64 × 32.
 - **v1 (draft, 07/12)** — moteur isométrique, 64 × 64 cases, routes et avenues, zones R C I en 3 densités et 3 niveaux, électricité, eau et tuyaux, déchets, services, loisirs, trafic avec bouchons et taxe voitures, budget, emprunt, PIB, épidémie, incendies, 6 scénarios, 3 niveaux, joueurs, vues, statistiques.
+
+### v13 — voitures en file
+- Les voitures gardent leurs distances sur chaque voie, attendent au carrefour si la case suivante est pleine, et forment de vraies files dans les bouchons (plus de voitures empilées).
+- Voiture rangée sur la case la plus en avant pour l'ordre d'affichage, triée par profondeur.
+- Voitures un peu plus petites (0,85), voies plus écartées, au plus 220 voitures affichées.

@@ -604,7 +604,8 @@ function draw(){
  // aperçu de l'outil
  drawPreview();
  // voitures rangées par case
- const cb=new Map();if(!flat||layer==='trafic')for(const c of cars){let l=cb.get(c.i);if(!l)cb.set(c.i,l=[]);l.push(c);}
+ const cb=new Map();if(!flat||layer==='trafic')for(const c of cars){const t=((c.j%N)+((c.j/N)|0))>((c.i%N)+((c.i/N)|0))?c.j:c.i;let l=cb.get(t);if(!l)cb.set(t,l=[]);l.push(c);}
+ for(const l of cb.values())l.sort((a,b)=>carDepth(a)-carDepth(b));
  // objets par diagonale
  const icons=[];
  // un bâtiment de s cases se dessine au début de la diagonale x+y+s-1 : tout ce qui est derrière lui est déjà dessiné,
@@ -692,20 +693,41 @@ function drawB(b,flat,icons){
  if(!b.ab){const c=P2(b.x+0.5,b.y+0.5),y0=st0!=null?st0+4*z:c[1]-(h+roof+12)*z;
   const ic=b.fire?'🔥':!b.p?'⚡':!b.w?'💧':b.a<0?'🛣️':trashy(b)?'🗑️':null;if(ic)icons.push([ic,c[0],y0]);}
 }
+function carDepth(c){const ax=c.i%N,ay=(c.i/N)|0,bx=c.j%N,by=(c.j/N)|0;return ax+ay+(bx+by-ax-ay)*c.p;}
 function drawCar(c){const z=cam.z;const a=[c.i%N+0.5,((c.i/N)|0)+0.5],b=[c.j%N+0.5,((c.j/N)|0)+0.5];
- const dx=b[0]-a[0],dy=b[1]-a[1];const fx=a[0]+dx*c.p+(-dy)*0.17,fy=a[1]+dy*c.p+dx*0.17;const p=P2(fx,fy);
+ const dx=b[0]-a[0],dy=b[1]-a[1];const fx=a[0]+dx*c.p+(-dy)*0.22,fy=a[1]+dy*c.p+dx*0.22;const p=P2(fx,fy);
  // voiture dessinée : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
  const k='car-'+(c.k||1)+'-'+((dx>0||dy>0)?'f':'b'),m=OBJ[k],im=IMG[k];
- if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256;const flip=dy!==0;ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
+ if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256*0.85;const flip=dy!==0;ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
  const w=(dx!==0?5:5)*z,hgt=3*z;ctx.fillStyle=c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
 const CARCOL=['#e53935','#1e88e5','#fdd835','#43a047','#f5f5f5','#8e24aa','#fb8c00','#263238'];
+// voitures : chaque voie (case i vers case j) garde ses voitures en file, sans se chevaucher
+const GAP=0.5;
+function laneKey(i,j){return i*65536+j;}
 function updCars(dt){
  if(!S||!R.hot.length){cars.length=0;return;}
- const target=Math.min(300,Math.round((R.st.cars||0)/4));
- let guard=0;while(cars.length<target&&guard++<20){const i=R.hot[Math.floor(Math.random()*R.hot.length)];if(Math.random()>R.traf[i]/R.maxTraf+0.15)continue;const j=nextRoad(i,-1);if(j<0)continue;cars.push({i,j,k:1+Math.floor(Math.random()*6),p:Math.random(),c:CARCOL[Math.floor(Math.random()*CARCOL.length)],life:20+Math.random()*40});}
- for(let k=cars.length-1;k>=0;k--){const c=cars[k];if(!S.road[c.i]||!S.road[c.j]){cars.splice(k,1);continue;}
-  const cg=Math.max(R.cong[c.i],R.cong[c.j]);const sp=1.6/(1+4*Math.max(0,cg-0.6));c.p+=sp*dt;
-  if(c.p>=1){c.p-=1;const nj=nextRoad(c.j,c.i);c.i=c.j;c.life--;if(nj<0||c.life<=0||cars.length>target+10){cars.splice(k,1);continue;}c.j=nj;}}
+ const target=Math.min(220,Math.round((R.st.cars||0)/5));
+ const L=new Map();for(const c of cars){const k=laneKey(c.i,c.j);let l=L.get(k);if(!l)L.set(k,l=[]);l.push(c);}
+ const free=(i,j,p)=>{const l=L.get(laneKey(i,j));if(!l)return true;for(const o of l)if(Math.abs(o.p-p)<GAP)return false;return true;};
+ let guard=0;while(cars.length<target&&guard++<20){const i=R.hot[Math.floor(Math.random()*R.hot.length)];if(Math.random()>R.traf[i]/R.maxTraf+0.15)continue;const j=nextRoad(i,-1);if(j<0)continue;const p=Math.random()*0.5;if(!free(i,j,p))continue;
+  const c={i,j,k:1+Math.floor(Math.random()*6),p,c:CARCOL[Math.floor(Math.random()*CARCOL.length)],life:20+Math.random()*40,n:-2,wait:0};cars.push(c);const k=laneKey(i,j);let l=L.get(k);if(!l)L.set(k,l=[]);l.push(c);}
+ // on avance de l'avant vers l'arrière de chaque file
+ for(const l of L.values())l.sort((a,b)=>b.p-a.p);
+ const dead=new Set();
+ for(const l of L.values())for(let q=0;q<l.length;q++){const c=l[q];if(!S.road[c.i]||!S.road[c.j]){dead.add(c);continue;}
+  const cg=Math.max(R.cong[c.i],R.cong[c.j]);const sp=1.6/(1+4*Math.max(0,cg-0.6));let np=c.p+sp*dt;
+  if(q>0){const lead=l[q-1];if(!dead.has(lead))np=Math.min(np,lead.p-GAP);}
+  else if(np>=1){ // passe à la case suivante si la place est libre
+   if(c.n===-2)c.n=nextRoad(c.j,c.i);
+   if(c.n<0||c.life<=1||cars.length>target+10){dead.add(c);continue;}
+   const nl=L.get(laneKey(c.j,c.n));let room=true;if(nl)for(const o of nl)if(o!==c&&o.p<np-1+GAP){room=false;break;}
+   if(!room){np=Math.min(np,0.999);c.wait+=dt;if(c.wait>6){dead.add(c);continue;}}
+  }
+  if(np<c.p)np=c.p;
+  if(np>=1){np-=1;c.i=c.j;c.j=c.n;c.n=-2;c.life--;c.wait=0;const k=laneKey(c.i,c.j);let nl=L.get(k);if(!nl)L.set(k,nl=[]);nl.push(c);}
+  else if(np-c.p<1e-4){c.wait+=dt;if(c.wait>8){dead.add(c);continue;}}else c.wait=0;
+  c.p=np;}
+ if(dead.size)cars=cars.filter(c=>!dead.has(c));
 }
 function nextRoad(i,from){const x=i%N,y=(i/N)|0;const o=[];let tot=0;for(const[dx,dy]of D4){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(!S.road[j]||j===from)continue;const w=R.traf[j]+1;o.push([j,w]);tot+=w;}
  if(!o.length)return from>=0&&S.road[from]?from:-1;let r=Math.random()*tot;for(const[j,w]of o){r-=w;if(r<=0)return j;}return o[0][0];}
@@ -951,7 +973,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 12</small></div>`);
+ <small>Lili City · version 13</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -1021,7 +1043,7 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
 let lastEpi=false;function side0(){const e=!!(S.epi&&!S.epi.over);if(e!==lastEpi){lastEpi=e;side();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){save(true);}});
 window.addEventListener('pagehide',()=>save(true));
-if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam});
+if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam,cars});
 const lastP=LS.get('lcity-last',null);const profs=LS.get('lcity-profiles',[]);
 if(lastP&&profs.find(p=>p.id===lastP)){PID=lastP;PROF=profs.find(p=>p.id===lastP);showHome();}else showHome();
 requestAnimationFrame(loop);
