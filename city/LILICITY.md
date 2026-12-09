@@ -131,7 +131,7 @@ Onglet **Monuments** (3 × 3 cases, un seul de chaque). Il faut une route et l'�
 
 ## Arbres et fleurs (v9)
 
-Onglet 🌳 Loisirs : **Arbres** (20 L$/case) et **Fleurs** (15 L$/case), en rectangle comme les zones, sur l'herbe libre (pas sur une zone ni une route). Chaque arbre compte 1, chaque massif de fleurs 0,6, sur 2 cases autour (`R.green`) : la pollution baisse de 4 % par point (jusqu'à −50 %), et la valeur du terrain monte (jusqu'à +8). Les arbres de la carte comptent aussi. Le bulldozer les enlève. Terrain : `ter` = 2 arbres, 3 fleurs.
+Onglet 🌳 Loisirs : **Arbre seul** (20 L$/case, un arbre, pour les allées), **Bosquet** (45 L$/case, 4 arbres plus petits, surtout chênes, sapins et bouleaux) et **Fleurs** (15 L$/case), en rectangle comme les zones, sur l'herbe libre (pas sur une zone ni une route). Chaque arbre seul compte 1, chaque bosquet 2,2, chaque massif de fleurs 0,6, sur 2 cases autour (`R.green`) : la pollution baisse de 4 % par point (jusqu'à −50 %), et la valeur du terrain monte (jusqu'à +8). Les arbres de la carte comptent aussi. Le bulldozer les enlève. Terrain : `ter` = 2 arbre seul, 3 fleurs, 4 bosquet. Les forêts de départ sont en bosquets au centre et en arbres seuls sur les bords.
 
 ## Niveaux de jeu
 
@@ -184,6 +184,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v12 (09/12)** — bosquets (plusieurs arbres par case) en plus des arbres seuls.
 - **v11 (09/12)** — voitures Gemini (6 modèles) qui roulent sur les routes.
 - **v10 (09/12)** — arbres Gemini (6 sortes) sur la carte.
 - **v9 (09/12)** — ordre de dessin corrigé pour les grands bâtiments (un bâtiment de s cases se dessine au début de la diagonale x + y + s − 1 : ceux devant lui, à gauche comme à droite, passent bien devant) ; arbres et fleurs à planter contre la pollution.

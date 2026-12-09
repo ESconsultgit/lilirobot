@@ -165,7 +165,7 @@ const T={
  castle:{n:'Château de Lili',e:'🏰',s:3,cost:15000,up:50,r:24,svc:'parc',cat:'spec',col:'#f5b8d6',h:42,unQ:2,uniq:1,tour:100,d:'+8 de bonheur, gros parc, 100 touristes par mois'},
 };
 // Outils en ligne, zones
-const GREEN={tree:{n:'Arbres',e:'🌳',cost:20,d:'Moins de pollution à 2 cases autour'},flower:{n:'Fleurs',e:'🌷',cost:15,d:'Moins de pollution, et c’est joli'}};
+const GREEN={tree:{n:'Arbre seul',e:'🌳',cost:20,d:'Un arbre par case, pour faire de belles allées'},forest:{n:'Bosquet',e:'🌲',cost:45,d:'Plusieurs arbres par case : beaucoup moins de pollution'},flower:{n:'Fleurs',e:'🌷',cost:15,d:'Moins de pollution, et c’est joli'}};
 const LINE={road:{n:'Route',e:'🛣️',cost:10},ave:{n:'Avenue',e:'🛤️',cost:25,un:300,d:'3× plus de voitures'},line:{n:'Ligne électrique',e:'🔌',cost:5},pipe:{n:'Tuyau',e:'🚿',cost:5,d:"L'eau arrive à 3 cases autour"}};
 const ZINFO={zR1:{n:'Maisons',e:'🏠',cost:10,z:1,d:1},zR2:{n:'Immeubles',e:'🏘️',cost:20,z:1,d:2,un:300},zR3:{n:'Tours',e:'🏢',cost:40,z:1,d:3,un:1200},
  zC1:{n:'Petits commerces',e:'🏪',cost:10,z:2,d:1},zC2:{n:'Magasins',e:'🏬',cost:20,z:2,d:2,un:300},zC3:{n:'Centre commercial',e:'🏙️',cost:40,z:2,d:3,un:1200},
@@ -218,7 +218,7 @@ function newCity(diff,seed){const sc=1;
  let x=Math.floor(N*0.58+r()*6);
  for(let y=0;y<N;y++){for(let k=0;k<3;k++){const xx=x+k;if(inb(xx,y))s.ter[idx(xx,y)]=1;} if(r()<0.35)x+=r()<0.5?-1:1; x=clamp(x,30,N-6);}
  for(let c=0;c<18;c++){const cx=Math.floor(r()*N),cy=Math.floor(r()*N),rad=2+r()*3.5;
-  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const xx=cx+dx,yy=cy+dy;if(inb(xx,yy)&&Math.hypot(dx,dy)<rad&&r()<0.75&&s.ter[idx(xx,yy)]===0)s.ter[idx(xx,yy)]=2;}}
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const xx=cx+dx,yy=cy+dy;if(inb(xx,yy)&&Math.hypot(dx,dy)<rad&&r()<0.75&&s.ter[idx(xx,yy)]===0)s.ter[idx(xx,yy)]=Math.hypot(dx,dy)<rad*0.6&&r()<0.7?4:2;}}
  const ry=N>>1; for(let xx=0;xx<12;xx++){const i=idx(xx,ry);s.road[i]=1;if(s.ter[i]===2)s.ter[i]=0;}
  return s;
 }
@@ -272,7 +272,7 @@ function tileCost(tool,i){
   if(S.zt[i]===z.z&&S.zd[i]===z.d)return 0;return z.cost;
  }
  if(tool==='bull'){if(R.bid[i]||S.road[i]||S.pl[i]||S.ter[i]>=2||S.zt[i])return 2;return 0;}
- if(tool==='tree'||tool==='flower'){if(S.ter[i]!==0||S.road[i]||R.bid[i]||S.zt[i]||S.pl[i])return 0;return tool==='tree'?20:15;}
+ if(tool==='tree'||tool==='flower'||tool==='forest'){if(S.ter[i]===1||S.ter[i]===({tree:2,forest:4,flower:3})[tool]||S.road[i]||R.bid[i]||S.zt[i]||S.pl[i])return 0;return GREEN[tool].cost;}
  return 0;
 }
 function applyTile(tool,i,withPipes){
@@ -280,6 +280,7 @@ function applyTile(tool,i,withPipes){
  else if(tool==='line'){S.pl[i]=1;if(S.ter[i]>=2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;}
  else if(tool==='pipe'){S.pipe[i]=1;}
  else if(tool==='tree'){S.ter[i]=2;}
+ else if(tool==='forest'){S.ter[i]=4;}
  else if(tool==='flower'){S.ter[i]=3;}
  else if(tool==='unzone'){S.zt[i]=0;S.zd[i]=0;}
  else if(ZINFO[tool]){const z=ZINFO[tool];S.zt[i]=z.z;S.zd[i]=z.d;if(S.ter[i]>=2)S.ter[i]=0;}
@@ -354,7 +355,7 @@ function calcPollution(){
  for(let i=0;i<NN;i++){const tr=R.traf[i];if(tr>30){const x=i%N,y=(i/N)|0;const v=Math.min(18,tr/15);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(inb(x+dx,y+dy))P[idx(x+dx,y+dy)]+=(dx||dy)?v*0.5:v;}}}
  // arbres et fleurs à 2 cases autour : jusqu'à −50 % de pollution
  const G=R.green||(R.green=new Float32Array(NN));G.fill(0);
- for(let i=0;i<NN;i++){const t=S.ter[i];if(t<2)continue;const v=t===2?1:0.6,x=i%N,y=(i/N)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(inb(x+dx,y+dy))G[idx(x+dx,y+dy)]+=v;}}
+ for(let i=0;i<NN;i++){const t=S.ter[i];if(t<2)continue;const v=t===4?2.2:t===2?1:0.6,x=i%N,y=(i/N)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(inb(x+dx,y+dy))G[idx(x+dx,y+dy)]+=v;}}
  for(let i=0;i<NN;i++)P[i]=clamp(P[i]*(1-0.35*R.cov.parc[i])*(1-Math.min(0.5,G[i]*0.04)),0,100);
 }
 function calcTraffic(){
@@ -612,6 +613,7 @@ function draw(){
  for(let s=0;s<2*N-1;s++){const bl=byD.get(s);if(bl){bl.sort((a,b)=>a.x-b.x);for(const b of bl){const cx=b.x+(b.s>>1),cy=b.y+(b.s>>1);if(vis(cx,cy)||vis(b.x,b.y)||vis(b.x+b.s-1,b.y+b.s-1))drawB(b,flat,icons);}}
  for(let x=Math.max(0,s-N+1);x<=Math.min(N-1,s);x++){const y=s-x;if(!vis(x,y))continue;const i=idx(x,y);
   if(S.ter[i]===2&&!flat)drawTree(x,y,i);
+  if(S.ter[i]===4&&!flat)drawForest(x,y,i);
   if(S.pl[i]&&(layer==='norm'||layer==='elec'))drawLine(x,y);
   const cl=cb.get(i);if(cl)for(const c of cl)drawCar(c);
  }}
@@ -640,6 +642,11 @@ function drawLine(x,y){const z=cam.z,c=P2(x+0.5,y+0.5),h=16*z;ctx.strokeStyle='#
 function isPlant(i){const b=bAt(i);return!!(b&&T[b.t]&&T[b.t].mw);}
 const FLC=['#ff5a8a','#ffd23f','#ff8c42','#b388ff','#ffffff','#ff4d4d'];
 function drawFlowers(x,y,i){const z=cam.z;ctx.fillStyle="rgba(70,160,60,.35)";diamond(x+0.1,y+0.1,x+0.9,y+0.9,"rgba(70,160,60,.35)",null);for(let k=0;k<11;k++){const fx=x+0.18+hash(i*7+k)*0.64,fy=y+0.18+hash(i*13+k*3)*0.64;const p=P2(fx,fy);ctx.fillStyle='#3e8e41';ctx.fillRect(p[0]-0.6*z,p[1]-4*z,1.2*z,4*z);ctx.fillStyle=FLC[(i+k)%FLC.length];ctx.beginPath();ctx.arc(p[0],p[1]-4.5*z,2.8*z,0,7);ctx.fill();ctx.fillStyle="#ffe066";ctx.beginPath();ctx.arc(p[0],p[1]-4.5*z,0.8*z,0,7);ctx.fill();}}
+// bosquet : 4 arbres plus petits, du fond vers l'avant
+const FSP=[1,1,1,2,2,2,3,3,6,4,5];
+const FOREST=[[0.3,0.28],[0.72,0.3],[0.3,0.7],[0.7,0.72]];
+function drawForest(x,y,i){for(let k=0;k<4;k++){const j=i*4+k+101,kk='tree-'+FSP[Math.floor(hash(j)*FSP.length)],m=OBJ[kk],im=IMG[kk];const[fx,fy]=FOREST[k];
+ if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*cam.z/256*(0.62+hash(j+9)*0.22),p=P2(x+fx+(hash(j+1)-0.5)*0.1,y+fy+(hash(j+2)-0.5)*0.1);ctx.drawImage(im,p[0]-m[2]*sc,p[1]-m[3]*sc,m[0]*sc,m[1]*sc);}else drawTree0(x,y,j);}}
 function drawTree(x,y,i){const k='tree-'+(1+Math.floor(hash(i+11)*6)),m=OBJ[k],im=IMG[k];
  if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*cam.z/256*(0.8+hash(i+5)*0.3),p=P2(x+0.38+hash(i)*0.24,y+0.38+hash(i+3)*0.24);ctx.drawImage(im,p[0]-m[2]*sc,p[1]-m[3]*sc,m[0]*sc,m[1]*sc);return;}
  drawTree0(x,y,i);}
@@ -791,7 +798,7 @@ const CATS=[
  {k:'eau',i:'goutte',n:'Eau',t:['pump','tower','sewage','pipe']},
  {k:'dech',i:'poubelle',n:'Déchets',t:['dump','recycle','incin']},
  {k:'serv',i:'secours',n:'Services',t:['clinic','hospital','police','policehq','fire','school','college','lycee']},
- {k:'loisir',i:'espaces-verts',n:'Loisirs',t:['tree','flower','park','play','foot','pool']},
+ {k:'loisir',i:'espaces-verts',n:'Loisirs',t:['tree','forest','flower','park','play','foot','pool']},
  {k:'spec',s:'hall',n:'Spéciaux',t:['hall','castle']},
  {k:'bull',i:'demolir',n:'Démolir'},
 ];
@@ -801,7 +808,7 @@ function buildBar(){
  const sub=$('#sub');const c=CATS.find(c=>c.k===cat);
  if(!c||!c.t){sub.hidden=true;return;}
  sub.hidden=false;sub.innerHTML=c.t.map(k=>{const d=info(k),lock=!unlocked(k);const unit=LINE[k]||GREEN[k]||(ZINFO[k]&&k!=='unzone')?'/case':'';
-  const ik=k==='tree'?'trees':T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&SPR[ik]?`<img src="img/b/${ik}.webp" alt="">`:(lock?'🔒':d.e);
+  const ik=k==='tree'?'tree-1':k==='forest'?'trees':T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&(SPR[ik]||OBJ[ik])?`<img src="img/b/${ik}.webp" alt="">`:(lock?'🔒':d.e);
   return`<button class="tc${tool===k?' on':''}${lock?' lock':''}" data-t="${k}" title="${d.d||''}"><b>${ic}</b>${d.n}<small>${lock?lockText(k):k==='unzone'?'gratuit':fmt(d.cost)+' L$'+unit}</small></button>`;}).join('');
 }
 $('#bar').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;const c=CATS.find(c=>c.k===k);
@@ -921,7 +928,7 @@ function openEpi(){const e=S.epi;if(!e)return;const st=R.st;const c=Math.round(p
  $('#eClose').onclick=()=>{S.closed=!S.closed;openEpi();};const v=$('#eVac');if(v)v.onclick=()=>{if(!vaccinate())toast('Pas assez de L$');openEpi();hud();};}
 function showInfo(i){
  if(!S)return;const b=bAt(i);const x=i%N,y=(i/N)|0;let h='';
- if(!b){const what=S.road[i]?(S.road[i]===2?'🛤️ Avenue':'🛣️ Route'):S.ter[i]===1?'🌊 Rivière':S.ter[i]===2?'🌳 Arbres':S.ter[i]===3?'🌷 Fleurs':S.zt[i]?`${['','🏠','🏪','🏭','🌾'][S.zt[i]]} Zone vide (${ZNAME[ZT[S.zt[i]]]})`:'🌱 Terrain libre';
+ if(!b){const what=S.road[i]?(S.road[i]===2?'🛤️ Avenue':'🛣️ Route'):S.ter[i]===1?'🌊 Rivière':S.ter[i]===2?'🌳 Arbres':S.ter[i]===3?'🌷 Fleurs':S.ter[i]===4?'🌲 Bosquet':S.zt[i]?`${['','🏠','🏪','🏭','🌾'][S.zt[i]]} Zone vide (${ZNAME[ZT[S.zt[i]]]})`:'🌱 Terrain libre';
   h=`<h2>${what}</h2>`;if(S.road[i])h+=`<p>🚗 ${fmt(R.traf[i])} voitures par mois · ${R.cong[i]>1?'<b class="ko">bouchée !</b>':R.cong[i]>0.7?'chargée':'fluide'} (${Math.round(R.cong[i]*100)} %)</p>`;
   if(S.zt[i]&&!S.road[i]){const why=[];if(roadNear(x,y,1)<0)why.push('🛣️ pas de route à moins de 3 cases');if(!R.pow[i])why.push('⚡ pas d’électricité');if(!R.wat[i])why.push('💧 pas d’eau');if(S.dem[ZT[S.zt[i]]]<=0)why.push('📉 la ville ne demande pas ce type de zone');h+=why.length?`<p>Rien ne pousse : ${why.join(', ')}.</p>`:'<p>Un bâtiment va bientôt se construire ici.</p>';}
   if(tool==='info'||tool==='pan'){if(S.road[i]||S.zt[i]||tool==='info')openPanel(h);}return;}
@@ -944,7 +951,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 11</small></div>`);
+ <small>Lili City · version 12</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
