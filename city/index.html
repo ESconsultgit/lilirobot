@@ -165,6 +165,7 @@ const T={
  castle:{n:'Château de Lili',e:'🏰',s:3,cost:15000,up:50,r:24,svc:'parc',cat:'spec',col:'#f5b8d6',h:42,unQ:2,uniq:1,tour:100,d:'+8 de bonheur, gros parc, 100 touristes par mois'},
 };
 // Outils en ligne, zones
+const GREEN={tree:{n:'Arbres',e:'🌳',cost:20,d:'Moins de pollution à 2 cases autour'},flower:{n:'Fleurs',e:'🌷',cost:15,d:'Moins de pollution, et c’est joli'}};
 const LINE={road:{n:'Route',e:'🛣️',cost:10},ave:{n:'Avenue',e:'🛤️',cost:25,un:300,d:'3× plus de voitures'},line:{n:'Ligne électrique',e:'🔌',cost:5},pipe:{n:'Tuyau',e:'🚿',cost:5,d:"L'eau arrive à 3 cases autour"}};
 const ZINFO={zR1:{n:'Maisons',e:'🏠',cost:10,z:1,d:1},zR2:{n:'Immeubles',e:'🏘️',cost:20,z:1,d:2,un:300},zR3:{n:'Tours',e:'🏢',cost:40,z:1,d:3,un:1200},
  zC1:{n:'Petits commerces',e:'🏪',cost:10,z:2,d:1},zC2:{n:'Magasins',e:'🏬',cost:20,z:2,d:2,un:300},zC3:{n:'Centre commercial',e:'🏙️',cost:40,z:2,d:3,un:1200},
@@ -249,7 +250,7 @@ function canPlace(t,x,y){
 }
 function place(t,x,y){
  const d=T[t];S.money-=d.cost;const b={id:S.nid++,t,x,y,s:d.s,fire:0};
- for(let dy=0;dy<d.s;dy++)for(let dx=0;dx<d.s;dx++){const i=idx(x+dx,y+dy);if(S.ter[i]===2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;S.pl[i]=0;R.bid[i]=b.id;}
+ for(let dy=0;dy<d.s;dy++)for(let dx=0;dx<d.s;dx++){const i=idx(x+dx,y+dy);if(S.ter[i]>=2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;S.pl[i]=0;R.bid[i]=b.id;}
  if(t==='dump')b.used=0;
  S.B.push(b);R.byId.set(b.id,b);return b;
 }
@@ -270,19 +271,22 @@ function tileCost(tool,i){
   if(S.ter[i]===1||S.road[i]||R.bid[i]||S.pl[i])return 0;
   if(S.zt[i]===z.z&&S.zd[i]===z.d)return 0;return z.cost;
  }
- if(tool==='bull'){if(R.bid[i]||S.road[i]||S.pl[i]||S.ter[i]===2||S.zt[i])return 2;return 0;}
+ if(tool==='bull'){if(R.bid[i]||S.road[i]||S.pl[i]||S.ter[i]>=2||S.zt[i])return 2;return 0;}
+ if(tool==='tree'||tool==='flower'){if(S.ter[i]!==0||S.road[i]||R.bid[i]||S.zt[i]||S.pl[i])return 0;return tool==='tree'?20:15;}
  return 0;
 }
 function applyTile(tool,i,withPipes){
- if(tool==='road'||tool==='ave'){S.road[i]=tool==='ave'?2:1;if(S.ter[i]===2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;}
- else if(tool==='line'){S.pl[i]=1;if(S.ter[i]===2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;}
+ if(tool==='road'||tool==='ave'){S.road[i]=tool==='ave'?2:1;if(S.ter[i]>=2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;}
+ else if(tool==='line'){S.pl[i]=1;if(S.ter[i]>=2)S.ter[i]=0;S.zt[i]=0;S.zd[i]=0;}
  else if(tool==='pipe'){S.pipe[i]=1;}
+ else if(tool==='tree'){S.ter[i]=2;}
+ else if(tool==='flower'){S.ter[i]=3;}
  else if(tool==='unzone'){S.zt[i]=0;S.zd[i]=0;}
- else if(ZINFO[tool]){const z=ZINFO[tool];S.zt[i]=z.z;S.zd[i]=z.d;if(S.ter[i]===2)S.ter[i]=0;}
+ else if(ZINFO[tool]){const z=ZINFO[tool];S.zt[i]=z.z;S.zd[i]=z.d;if(S.ter[i]>=2)S.ter[i]=0;}
  else if(tool==='bull'){
   const b=bAt(i);
   if(b){if(T[b.t])S.money+=Math.round(T[b.t].cost*0.25);removeB(b);if(!isZ(b))return;S.zt[i]=0;S.zd[i]=0;return;}
-  if(S.road[i])S.road[i]=0;else if(S.pl[i])S.pl[i]=0;else if(S.ter[i]===2)S.ter[i]=0;else if(S.zt[i]){S.zt[i]=0;S.zd[i]=0;}
+  if(S.road[i])S.road[i]=0;else if(S.pl[i])S.pl[i]=0;else if(S.ter[i]>=2)S.ter[i]=0;else if(S.zt[i]){S.zt[i]=0;S.zd[i]=0;}
   if(withPipes)S.pipe[i]=0;
  }
 }
@@ -348,7 +352,10 @@ function calcPollution(){
   if(t&&t.poll){if(b.t==='coal'||b.t==='incin'){if(!b.p&&b.t==='incin')continue;}stamp(P,b,t.pr,t.poll,false);}
   else if(b.t==='I'&&!b.ab)stamp(P,b,1.5+b.d,(5+4*b.lvl)*(0.6+0.4*b.d)*(0.3+0.7*b.occ),false);}
  for(let i=0;i<NN;i++){const tr=R.traf[i];if(tr>30){const x=i%N,y=(i/N)|0;const v=Math.min(18,tr/15);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(inb(x+dx,y+dy))P[idx(x+dx,y+dy)]+=(dx||dy)?v*0.5:v;}}}
- for(let i=0;i<NN;i++)P[i]=clamp(P[i]*(1-0.35*R.cov.parc[i]),0,100);
+ // arbres et fleurs à 2 cases autour : jusqu'à −50 % de pollution
+ const G=R.green||(R.green=new Float32Array(NN));G.fill(0);
+ for(let i=0;i<NN;i++){const t=S.ter[i];if(t<2)continue;const v=t===2?1:0.6,x=i%N,y=(i/N)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(inb(x+dx,y+dy))G[idx(x+dx,y+dy)]+=v;}}
+ for(let i=0;i<NN;i++)P[i]=clamp(P[i]*(1-0.35*R.cov.parc[i])*(1-Math.min(0.5,G[i]*0.04)),0,100);
 }
 function calcTraffic(){
  const st=R.st,traf=R.traf,cong=R.cong;traf.fill(0);
@@ -433,7 +440,7 @@ function calcHappy(){
  let pollS=0,pollN=0;
  for(const b of S.B){if(!isZ(b))continue;const i=idx(b.x,b.y),c=R.cov;
   const near=(()=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=b.x+dx,y=b.y+dy;if(inb(x,y)&&S.ter[idx(x,y)]===1)return 1;}return 0;})();
-  b.lv=clamp(35+26*c.parc[i]+12*c.edu[i]+8*c.police[i]+6*c.sante[i]+near*10-R.poll[i]*0.5-(b.cr||0)*0.2-(R.cong[b.a]||0)*6,0,100);
+  b.lv=clamp(35+Math.min(8,(R.green?R.green[i]:0)*0.8)+26*c.parc[i]+12*c.edu[i]+8*c.police[i]+6*c.sante[i]+near*10-R.poll[i]*0.5-(b.cr||0)*0.2-(R.cong[b.a]||0)*6,0,100);
   pollS+=R.poll[i]*(b.pop+b.jobs);pollN+=b.pop+b.jobs;
   if(b.t!=='R')continue;
   let h=56+bonus+10*c.sante[i]+8*c.police[i]+6*c.pomp[i]+8*c.edu[i]+10*c.parc[i]-R.poll[i]*0.45-(b.cr||0)*0.25-(trashy(b)?14:0)-Math.min(2,b.cg||0)*10
@@ -582,6 +589,7 @@ function draw(){
   let col=t===1?'#58bde8':((x+y)&1?'#8fd06a':'#88c963');if(t!==1&&hash(i)<0.12)col='#94d470';
   diamond(x,y,x+1,y+1,col,null);
   if(t===1&&z>0.5&&hash(i+7)<0.3){ctx.strokeStyle='rgba(255,255,255,.5)';const c=P2(x+0.4,y+0.5);ctx.beginPath();ctx.moveTo(c[0]-4*z,c[1]);ctx.lineTo(c[0]+4*z,c[1]);ctx.stroke();}
+  if(S.ter[i]===3&&z>0.3)drawFlowers(x,y,i);
   if(S.zt[i]&&!R.bid[i]){diamond(x+0.06,y+0.06,x+0.94,y+0.94,ZTINT[S.zt[i]][S.zd[i]-1],'rgba(255,255,255,.6)');}
   if(S.road[i])drawRoad(x,y,i);
   if(flat){const o=tileOverlay(i);if(o)diamond(x,y,x+1,y+1,o,null);if(layer==='eau'&&S.pipe[i])drawPipe(x,y);}
@@ -594,12 +602,15 @@ function draw(){
  const cb=new Map();if(!flat||layer==='trafic')for(const c of cars){let l=cb.get(c.i);if(!l)cb.set(c.i,l=[]);l.push(c);}
  // objets par diagonale
  const icons=[];
- for(let s=0;s<2*N-1;s++)for(let x=Math.max(0,s-N+1);x<=Math.min(N-1,s);x++){const y=s-x;if(!vis(x,y))continue;const i=idx(x,y);
+ // un bâtiment de s cases se dessine au début de la diagonale x+y+s-1 : tout ce qui est derrière lui est déjà dessiné,
+ // tout ce qui est devant (y compris à gauche et à droite) se dessine après
+ const byD=new Map();for(const b of S.B){const d=b.x+b.y+b.s-1;let l=byD.get(d);if(!l)byD.set(d,l=[]);l.push(b);}
+ for(let s=0;s<2*N-1;s++){const bl=byD.get(s);if(bl){bl.sort((a,b)=>a.x-b.x);for(const b of bl){const cx=b.x+(b.s>>1),cy=b.y+(b.s>>1);if(vis(cx,cy)||vis(b.x,b.y)||vis(b.x+b.s-1,b.y+b.s-1))drawB(b,flat,icons);}}
+ for(let x=Math.max(0,s-N+1);x<=Math.min(N-1,s);x++){const y=s-x;if(!vis(x,y))continue;const i=idx(x,y);
   if(S.ter[i]===2&&!flat)drawTree(x,y,i);
   if(S.pl[i]&&(layer==='norm'||layer==='elec'))drawLine(x,y);
-  const id=R.bid[i];if(id){const b=R.byId.get(id);if(b&&x===b.x+b.s-1&&y===b.y+b.s-1)drawB(b,flat,icons);}
   const cl=cb.get(i);if(cl)for(const c of cl)drawCar(c);
- }
+ }}
  const fs=clamp(16*z,10,22);for(const[e,x,y]of icons)emoji(e,x,y,fs);
 }
 function drawRoad(x,y,i){
@@ -623,6 +634,8 @@ function drawLine(x,y){const z=cam.z,c=P2(x+0.5,y+0.5),h=16*z;ctx.strokeStyle='#
  for(const[dx,dy]of[[1,0],[0,1]]){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&isPlant(idx(xx,yy))&&!S.pl[idx(xx,yy)]){const e=P2(xx+0.5,yy+0.5);ctx.beginPath();ctx.moveTo(c[0],c[1]-h);ctx.lineTo(e[0],e[1]-8*z);ctx.stroke();}}
  ctx.lineWidth=1;}
 function isPlant(i){const b=bAt(i);return!!(b&&T[b.t]&&T[b.t].mw);}
+const FLC=['#ff5a8a','#ffd23f','#ff8c42','#b388ff','#ffffff','#ff4d4d'];
+function drawFlowers(x,y,i){const z=cam.z;ctx.fillStyle="rgba(70,160,60,.35)";diamond(x+0.1,y+0.1,x+0.9,y+0.9,"rgba(70,160,60,.35)",null);for(let k=0;k<11;k++){const fx=x+0.18+hash(i*7+k)*0.64,fy=y+0.18+hash(i*13+k*3)*0.64;const p=P2(fx,fy);ctx.fillStyle='#3e8e41';ctx.fillRect(p[0]-0.6*z,p[1]-4*z,1.2*z,4*z);ctx.fillStyle=FLC[(i+k)%FLC.length];ctx.beginPath();ctx.arc(p[0],p[1]-4.5*z,2.8*z,0,7);ctx.fill();ctx.fillStyle="#ffe066";ctx.beginPath();ctx.arc(p[0],p[1]-4.5*z,0.8*z,0,7);ctx.fill();}}
 function drawTree(x,y,i){const z=cam.z;const c=P2(x+0.35+hash(i)*0.3,y+0.35+hash(i+3)*0.3);ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.5*z,c[1]-8*z,3*z,8*z);
  ctx.fillStyle=hash(i+5)<0.5?'#3f9142':'#4caf50';ctx.beginPath();ctx.arc(c[0],c[1]-13*z,7*z,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(c[0]-2*z,c[1]-15*z,3*z,0,7);ctx.fill();}
 function drawB(b,flat,icons){
@@ -692,7 +705,7 @@ function toolTiles(a,b){
 function bOrigin(t,tx,ty){const s=T[t].s;return[tx-((s-1)>>1),ty-((s-1)>>1)];}
 function previewInfo(){
  if(T[tool]&&hover>=0){const[x,y]=bOrigin(tool,hover%N,(hover/N)|0);const why=canPlace(tool,x,y);return{tiles:[],b:{x,y,s:T[tool].s,ok:!why,why},cost:T[tool].cost};}
- if(drag&&drag.type==='tool'&&(LINE[tool]||ZINFO[tool]||tool==='bull')){const ts=toolTiles(drag.a,drag.b);let cost=0;const tiles=ts.map(([x,y])=>{const c=tileCost(tool,idx(x,y));cost+=c;return[x,y,c>0];});return{tiles,cost:Math.round(cost)};}
+ if(drag&&drag.type==='tool'&&(LINE[tool]||ZINFO[tool]||GREEN[tool]||tool==='bull')){const ts=toolTiles(drag.a,drag.b);let cost=0;const tiles=ts.map(([x,y])=>{const c=tileCost(tool,idx(x,y));cost+=c;return[x,y,c>0];});return{tiles,cost:Math.round(cost)};}
  return null;
 }
 function drawPreview(){
@@ -700,7 +713,7 @@ function drawPreview(){
  if(pi.b){const b=pi.b;diamond(b.x,b.y,b.x+b.s,b.y+b.s,pi.b.ok?'rgba(120,255,120,.45)':'rgba(255,80,80,.45)','#fff');
   sprite(tool,b.x,b.y,0.55);
   const t=T[tool];if(t&&t.r&&pi.b.ok){const c=P2(b.x+b.s/2,b.y+b.s/2);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(c[0],c[1],t.r*TW/2*cam.z*Math.SQRT2,t.r*TH/2*cam.z*Math.SQRT2,0,0,7);ctx.stroke();ctx.setLineDash([]);}return;}
- const col=tool==='bull'?'rgba(255,90,60,.5)':ZINFO[tool]&&tool!=='unzone'?ZTINT[ZINFO[tool].z][ZINFO[tool].d-1]:'rgba(255,255,255,.55)';
+ const col=GREEN[tool]?'rgba(60,170,60,.5)':tool==='bull'?'rgba(255,90,60,.5)':ZINFO[tool]&&tool!=='unzone'?ZTINT[ZINFO[tool].z][ZINFO[tool].d-1]:'rgba(255,255,255,.55)';
  for(const[x,y,ok]of pi.tiles)diamond(x,y,x+1,y+1,ok?col:'rgba(255,60,60,.25)',ok?'rgba(255,255,255,.7)':null);
 }
 function applyTool(a,b){
@@ -768,17 +781,17 @@ const CATS=[
  {k:'eau',i:'goutte',n:'Eau',t:['pump','tower','sewage','pipe']},
  {k:'dech',i:'poubelle',n:'Déchets',t:['dump','recycle','incin']},
  {k:'serv',i:'secours',n:'Services',t:['clinic','hospital','police','policehq','fire','school','college','lycee']},
- {k:'loisir',i:'espaces-verts',n:'Loisirs',t:['park','play','foot','pool']},
+ {k:'loisir',i:'espaces-verts',n:'Loisirs',t:['tree','flower','park','play','foot','pool']},
  {k:'spec',s:'hall',n:'Spéciaux',t:['hall','castle']},
  {k:'bull',i:'demolir',n:'Démolir'},
 ];
-function info(k){return T[k]||LINE[k]||ZINFO[k];}
+function info(k){return T[k]||LINE[k]||ZINFO[k]||GREEN[k];}
 function buildBar(){
  $('#bar').innerHTML=CATS.map(c=>`<button class="tb${(cat===c.k||(!c.t&&tool===c.k))?' on':''}" data-c="${c.k}"><b>${c.i?ic(c.i):c.s?`<img class="ic" src="img/b/${c.s}.webp" alt="">`:c.e}</b>${c.n}</button>`).join('');
  const sub=$('#sub');const c=CATS.find(c=>c.k===cat);
  if(!c||!c.t){sub.hidden=true;return;}
- sub.hidden=false;sub.innerHTML=c.t.map(k=>{const d=info(k),lock=!unlocked(k);const unit=LINE[k]||(ZINFO[k]&&k!=='unzone')?'/case':'';
-  const ik=T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&SPR[ik]?`<img src="img/b/${ik}.webp" alt="">`:(lock?'🔒':d.e);
+ sub.hidden=false;sub.innerHTML=c.t.map(k=>{const d=info(k),lock=!unlocked(k);const unit=LINE[k]||GREEN[k]||(ZINFO[k]&&k!=='unzone')?'/case':'';
+  const ik=k==='tree'?'trees':T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&SPR[ik]?`<img src="img/b/${ik}.webp" alt="">`:(lock?'🔒':d.e);
   return`<button class="tc${tool===k?' on':''}${lock?' lock':''}" data-t="${k}" title="${d.d||''}"><b>${ic}</b>${d.n}<small>${lock?lockText(k):k==='unzone'?'gratuit':fmt(d.cost)+' L$'+unit}</small></button>`;}).join('');
 }
 $('#bar').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;const c=CATS.find(c=>c.k===k);
@@ -898,7 +911,7 @@ function openEpi(){const e=S.epi;if(!e)return;const st=R.st;const c=Math.round(p
  $('#eClose').onclick=()=>{S.closed=!S.closed;openEpi();};const v=$('#eVac');if(v)v.onclick=()=>{if(!vaccinate())toast('Pas assez de L$');openEpi();hud();};}
 function showInfo(i){
  if(!S)return;const b=bAt(i);const x=i%N,y=(i/N)|0;let h='';
- if(!b){const what=S.road[i]?(S.road[i]===2?'🛤️ Avenue':'🛣️ Route'):S.ter[i]===1?'🌊 Rivière':S.ter[i]===2?'🌳 Arbres':S.zt[i]?`${['','🏠','🏪','🏭','🌾'][S.zt[i]]} Zone vide (${ZNAME[ZT[S.zt[i]]]})`:'🌱 Terrain libre';
+ if(!b){const what=S.road[i]?(S.road[i]===2?'🛤️ Avenue':'🛣️ Route'):S.ter[i]===1?'🌊 Rivière':S.ter[i]===2?'🌳 Arbres':S.ter[i]===3?'🌷 Fleurs':S.zt[i]?`${['','🏠','🏪','🏭','🌾'][S.zt[i]]} Zone vide (${ZNAME[ZT[S.zt[i]]]})`:'🌱 Terrain libre';
   h=`<h2>${what}</h2>`;if(S.road[i])h+=`<p>🚗 ${fmt(R.traf[i])} voitures par mois · ${R.cong[i]>1?'<b class="ko">bouchée !</b>':R.cong[i]>0.7?'chargée':'fluide'} (${Math.round(R.cong[i]*100)} %)</p>`;
   if(S.zt[i]&&!S.road[i]){const why=[];if(roadNear(x,y,1)<0)why.push('🛣️ pas de route à moins de 3 cases');if(!R.pow[i])why.push('⚡ pas d’électricité');if(!R.wat[i])why.push('💧 pas d’eau');if(S.dem[ZT[S.zt[i]]]<=0)why.push('📉 la ville ne demande pas ce type de zone');h+=why.length?`<p>Rien ne pousse : ${why.join(', ')}.</p>`:'<p>Un bâtiment va bientôt se construire ici.</p>';}
   if(tool==='info'||tool==='pan'){if(S.road[i]||S.zt[i]||tool==='info')openPanel(h);}return;}
@@ -921,7 +934,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 8</small></div>`);
+ <small>Lili City · version 9</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};

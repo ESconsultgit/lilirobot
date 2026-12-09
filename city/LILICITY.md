@@ -123,6 +123,10 @@ Réglages : `QUESTS` (`obj`, `rw` récompense, `more` texte de déblocage), `S.q
 
 Onglet **Monuments** (3 × 3 cases, un seul de chaque). Il faut une route et l'électricité. Touristes = somme × (0,5 + bonheur/200) × (1 − bouchons/2) (`calcTourism`). Effets : recette **🎡 Tourisme** (3 L$ par touriste), demande de commerces, un peu de trafic devant le monument, PIB. Les monuments comptent aussi comme des parcs.
 
+## Arbres et fleurs (v9)
+
+Onglet 🌳 Loisirs : **Arbres** (20 L$/case) et **Fleurs** (15 L$/case), en rectangle comme les zones, sur l'herbe libre (pas sur une zone ni une route). Chaque arbre compte 1, chaque massif de fleurs 0,6, sur 2 cases autour (`R.green`) : la pollution baisse de 4 % par point (jusqu'à −50 %), et la valeur du terrain monte (jusqu'à +8). Les arbres de la carte comptent aussi. Le bulldozer les enlève. Terrain : `ter` = 2 arbres, 3 fleurs.
+
 ## Niveaux de jeu
 
 | Niveau | Argent au départ | Différences |
@@ -174,6 +178,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v9 (09/12)** — ordre de dessin corrigé pour les grands bâtiments (un bâtiment de s cases se dessine au début de la diagonale x + y + s − 1 : ceux devant lui, à gauche comme à droite, passent bien devant) ; arbres et fleurs à planter contre la pollution.
 - **v8 (08/12)** — une seule ville par joueur avec 7 quêtes dans le jeu ; fermes et nourriture locale ; monuments (Atomium, Colisée, Tour Eiffel, Sagrada Família) et tourisme. Images Gemini (`atomium`, `tour-eiffel`, `colisee`, `sagrada-familia`, `fermes-cultures`, `fermes-elevage`).
 - **v7 (08/12)** — avatars et icônes dessinés repris de Lili Parc et des Gardiens.
 - **v6 (08/12)** — on peut se déplacer avec un outil choisi (glisser vite), appui long pour tracer ; Lili City dans le menu Détente de lilirobot.com.
