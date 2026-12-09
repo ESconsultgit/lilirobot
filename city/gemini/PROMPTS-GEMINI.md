@@ -327,3 +327,10 @@ Trois bâtiments par image, sur des dalles d'**une case**, comme les zones (éta
 
 - ✅ **10a — Cultures** (niveaux 1, 2, 3) : `Left (level 1): a small vegetable garden field with neat rows of carrots, lettuce and pumpkins, a small wooden shed and a scarecrow. Middle (level 2): a farm with a red barn, a wheat field and a small green tractor. Right (level 3): a big farm with a red barn, a tall silo, golden wheat fields, a red tractor and a small farm shop with a striped awning.`
 - ✅ **10b — Élevage et vergers** (variantes des niveaux 1, 2, 3) : `Left (level 1): a small orchard with round apple trees and a wooden fence. Middle (level 2): a farm with a chicken coop, a few chickens and a vegetable patch. Right (level 3): a dairy farm with a barn, a meadow with black and white cows behind a wooden fence, and a milk tank.`
+
+## Étape 11 — Arbres et voitures (sans dalle)
+
+Joindre la planche de style (Image 1). Découpage : `cut_objets.py`.
+
+- ✅ **11a — Arbres** (`sources/arbres.jpg`) : six arbres côte à côte, sans sol ni dalle, petite ombre sous le tronc (chêne, sapin, bouleau, cerisier en fleurs, pommier, érable d'automne).
+- ✅ **11b — Voitures** (`sources/voitures.jpg`) : 2 rangées de 6, rangée du haut vers le bas à droite (avant visible), rangée du bas les mêmes vers le haut à gauche (arrière visible) : voiture rouge, petite voiture bleue, taxi jaune, cabriolet rose, 4×4 vert, camionnette blanche.

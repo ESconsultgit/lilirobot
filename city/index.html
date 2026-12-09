@@ -526,7 +526,7 @@ function simMonth(){
 const SPR={"R1-1":[250,238,124.5,1,0.548],"R1-2":[253,257,127.2,1,0.547],"R1-3":[251,254,124.8,1,0.548],"R2-1":[250,312,125.4,1,0.569],"R2-2":[250,382,125.2,1,0.566],"R2-3":[249,435,124.9,1,0.567],"R3-1":[250,261,124.4,1,0.549],"R3-2":[250,293,124.7,1,0.548],"R3-3":[250,452,125.1,1,0.544],"C1-1":[250,237,124.3,1,0.549],"C1-2":[250,239,124.8,1,0.548],"C1-3":[251,270,124.8,1,0.548],"C2-1":[250,241,124.7,1,0.548],"C2-2":[250,290,124.8,1,0.548],"C2-3":[250,313,124.7,1,0.548],"C3-1":[250,381,124.8,1,0.554],"C3-2":[250,428,124.3,1,0.556],"C3-3":[250,450,125.1,1,0.553],"I1-1":[250,237,124.3,1,0.546],"I1-2":[250,236,124.5,1,0.546],"I1-3":[250,260,124.7,1,0.549],"I2-1":[250,257,124.8,1,0.57],"I2-2":[250,275,124.1,1,0.573],"I2-3":[249,305,123.6,1,0.573],"I3-1":[250,231,125.0,1,0.569],"I3-2":[251,243,124.9,1,0.571],"I3-3":[249,305,123.7,1,0.572],"wind":[250,292,124.4,1,0.548],"pump":[250,235,124.7,1,0.548],"tower":[249,255,124.1,1,0.548],"clinic":[250,237,125.2,1,0.547],"police":[250,235,124.3,1,0.548],"park":[251,210,125.7,1,0.547],"play":[249,176,124.7,1,0.556],"trees":[251,255,125.5,1,0.558],"pines":[250,259,124.9,1,0.557],"solar":[509,401,256.8,2,0.617],"sewage":[508,376,256.5,2,0.619],"recycle":[506,388,253.3,2,0.564],"incin":[505,458,252.3,2,0.565],"policehq":[505,538,251.6,2,0.572],"fire":[505,552,251.6,2,0.572],"school":[507,487,255.3,2,0.564],"college":[506,512,251.2,2,0.562],"pool":[507,420,258.4,2,0.631],"hall":[506,446,258.5,2,0.631],"coal":[759,570,379.5,3,0.572],"dump":[763,506,382.6,3,0.578],"hospital":[761,537,387.8,3,0.569],"lycee":[764,444,381.9,3,0.556],"foot":[764,456,382.8,3,0.536],"castle":[763,642,380.8,3,0.57],"atomium":[759,658,379.5,3,0.532],"eiffel":[758,773,378.2,3,0.528],"colisee":[761,512,379.9,3,0.546],"sagrada":[758,705,378.3,3,0.524],"F1-1":[250,170,124.7,1,0.551],"F1-2":[250,172,124.5,1,0.55],"F1-3":[250,187,124.9,1,0.55],"F1-1b":[250,176,124.8,1,0.548],"F1-2b":[249,162,124.3,1,0.548],"F1-3b":[250,197,125.1,1,0.548]};
 //SPR-END
 //OBJ-START (généré par gemini/cut_objets.py : [largeur, hauteur, x du pied, y du pied])
-const OBJ={"tree-1":[170,205,76.2,193.9],"tree-2":[128,205,64.2,193.9],"tree-3":[113,205,53.9,193.7],"tree-4":[193,207,85.3,194.5],"tree-5":[167,205,75.4,194.0],"tree-6":[158,206,84.8,194.4]};
+const OBJ={"tree-1":[170,205,76.2,193.9],"tree-2":[128,205,64.2,193.9],"tree-3":[113,205,53.9,193.7],"tree-4":[193,207,85.3,194.5],"tree-5":[167,205,75.4,194.0],"tree-6":[158,206,84.8,194.4],"car-1-f":[94,70,46.9,50.6],"car-2-f":[81,71,40.6,52.4],"car-3-f":[94,71,46.7,51.1],"car-4-f":[91,66,45.0,47.6],"car-5-f":[93,81,46.3,59.9],"car-6-f":[92,87,46.1,64.4],"car-1-b":[95,66,47.2,47.4],"car-2-b":[81,67,40.4,49.5],"car-3-b":[94,68,46.7,49.0],"car-4-b":[89,66,44.3,48.6],"car-5-b":[93,72,46.3,52.6],"car-6-b":[91,80,45.5,58.6]};
 //OBJ-END
 const IMG={};for(const k in OBJ){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
 for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
@@ -687,12 +687,15 @@ function drawB(b,flat,icons){
 }
 function drawCar(c){const z=cam.z;const a=[c.i%N+0.5,((c.i/N)|0)+0.5],b=[c.j%N+0.5,((c.j/N)|0)+0.5];
  const dx=b[0]-a[0],dy=b[1]-a[1];const fx=a[0]+dx*c.p+(-dy)*0.17,fy=a[1]+dy*c.p+dx*0.17;const p=P2(fx,fy);
+ // voiture dessinée : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
+ const k='car-'+(c.k||1)+'-'+((dx>0||dy>0)?'f':'b'),m=OBJ[k],im=IMG[k];
+ if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256;const flip=dy!==0;ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
  const w=(dx!==0?5:5)*z,hgt=3*z;ctx.fillStyle=c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
 const CARCOL=['#e53935','#1e88e5','#fdd835','#43a047','#f5f5f5','#8e24aa','#fb8c00','#263238'];
 function updCars(dt){
  if(!S||!R.hot.length){cars.length=0;return;}
- const target=Math.min(380,Math.round((R.st.cars||0)/3));
- let guard=0;while(cars.length<target&&guard++<20){const i=R.hot[Math.floor(Math.random()*R.hot.length)];if(Math.random()>R.traf[i]/R.maxTraf+0.15)continue;const j=nextRoad(i,-1);if(j<0)continue;cars.push({i,j,p:Math.random(),c:CARCOL[Math.floor(Math.random()*CARCOL.length)],life:20+Math.random()*40});}
+ const target=Math.min(300,Math.round((R.st.cars||0)/4));
+ let guard=0;while(cars.length<target&&guard++<20){const i=R.hot[Math.floor(Math.random()*R.hot.length)];if(Math.random()>R.traf[i]/R.maxTraf+0.15)continue;const j=nextRoad(i,-1);if(j<0)continue;cars.push({i,j,k:1+Math.floor(Math.random()*6),p:Math.random(),c:CARCOL[Math.floor(Math.random()*CARCOL.length)],life:20+Math.random()*40});}
  for(let k=cars.length-1;k>=0;k--){const c=cars[k];if(!S.road[c.i]||!S.road[c.j]){cars.splice(k,1);continue;}
   const cg=Math.max(R.cong[c.i],R.cong[c.j]);const sp=1.6/(1+4*Math.max(0,cg-0.6));c.p+=sp*dt;
   if(c.p>=1){c.p-=1;const nj=nextRoad(c.j,c.i);c.i=c.j;c.life--;if(nj<0||c.life<=0||cars.length>target+10){cars.splice(k,1);continue;}c.j=nj;}}
@@ -941,7 +944,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 10</small></div>`);
+ <small>Lili City · version 11</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};

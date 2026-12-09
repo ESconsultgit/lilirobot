@@ -49,7 +49,9 @@ for (y0, y1, x0, x1), name in zip(merged, names):
     ys, xs = np.nonzero(s_al > 0.5); yb = ys.max(); xb = float(np.median(xs[ys >= yb - 6]))
     ays = np.nonzero(sh.any(1))[0]
     if len(ays): sy = (ays.min() + ays.max()) / 2; yb = max(yb - 4, sy)
-    sc = target / (yb - ys.min())
+    sc = (-target / 1000) if target < 0 else target / (yb - ys.min())
+    if target < 0:  # véhicules : ancrage au centre de la voiture, au sol
+        xb = (xs.min() + xs.max()) / 2; yb = ys.max() - 0.22 * (ys.max() - ys.min())
     im = Image.fromarray(out, 'RGBA'); nw, nh = round(im.width * sc), round(im.height * sc)
     im.resize((nw, nh), Image.LANCZOS).save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=84, method=6)
     meta[name] = [nw, nh, round(xb * sc, 1), round(yb * sc, 1)]
