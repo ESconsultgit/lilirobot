@@ -525,7 +525,11 @@ function simMonth(){
 //SPR-START (généré par gemini/cut.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
 const SPR={"R1-1":[250,238,124.5,1,0.548],"R1-2":[253,257,127.2,1,0.547],"R1-3":[251,254,124.8,1,0.548],"R2-1":[250,312,125.4,1,0.569],"R2-2":[250,382,125.2,1,0.566],"R2-3":[249,435,124.9,1,0.567],"R3-1":[250,261,124.4,1,0.549],"R3-2":[250,293,124.7,1,0.548],"R3-3":[250,452,125.1,1,0.544],"C1-1":[250,237,124.3,1,0.549],"C1-2":[250,239,124.8,1,0.548],"C1-3":[251,270,124.8,1,0.548],"C2-1":[250,241,124.7,1,0.548],"C2-2":[250,290,124.8,1,0.548],"C2-3":[250,313,124.7,1,0.548],"C3-1":[250,381,124.8,1,0.554],"C3-2":[250,428,124.3,1,0.556],"C3-3":[250,450,125.1,1,0.553],"I1-1":[250,237,124.3,1,0.546],"I1-2":[250,236,124.5,1,0.546],"I1-3":[250,260,124.7,1,0.549],"I2-1":[250,257,124.8,1,0.57],"I2-2":[250,275,124.1,1,0.573],"I2-3":[249,305,123.6,1,0.573],"I3-1":[250,231,125.0,1,0.569],"I3-2":[251,243,124.9,1,0.571],"I3-3":[249,305,123.7,1,0.572],"wind":[250,292,124.4,1,0.548],"pump":[250,235,124.7,1,0.548],"tower":[249,255,124.1,1,0.548],"clinic":[250,237,125.2,1,0.547],"police":[250,235,124.3,1,0.548],"park":[251,210,125.7,1,0.547],"play":[249,176,124.7,1,0.556],"trees":[251,255,125.5,1,0.558],"pines":[250,259,124.9,1,0.557],"solar":[509,401,256.8,2,0.617],"sewage":[508,376,256.5,2,0.619],"recycle":[506,388,253.3,2,0.564],"incin":[505,458,252.3,2,0.565],"policehq":[505,538,251.6,2,0.572],"fire":[505,552,251.6,2,0.572],"school":[507,487,255.3,2,0.564],"college":[506,512,251.2,2,0.562],"pool":[507,420,258.4,2,0.631],"hall":[506,446,258.5,2,0.631],"coal":[759,570,379.5,3,0.572],"dump":[763,506,382.6,3,0.578],"hospital":[761,537,387.8,3,0.569],"lycee":[764,444,381.9,3,0.556],"foot":[764,456,382.8,3,0.536],"castle":[763,642,380.8,3,0.57],"atomium":[759,658,379.5,3,0.532],"eiffel":[758,773,378.2,3,0.528],"colisee":[761,512,379.9,3,0.546],"sagrada":[758,705,378.3,3,0.524],"F1-1":[250,170,124.7,1,0.551],"F1-2":[250,172,124.5,1,0.55],"F1-3":[250,187,124.9,1,0.55],"F1-1b":[250,176,124.8,1,0.548],"F1-2b":[249,162,124.3,1,0.548],"F1-3b":[250,197,125.1,1,0.548]};
 //SPR-END
-const IMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
+//OBJ-START (généré par gemini/cut_objets.py : [largeur, hauteur, x du pied, y du pied])
+const OBJ={"tree-1":[170,205,76.2,193.9],"tree-2":[128,205,64.2,193.9],"tree-3":[113,205,53.9,193.7],"tree-4":[193,207,85.3,194.5],"tree-5":[167,205,75.4,194.0],"tree-6":[158,206,84.8,194.4]};
+//OBJ-END
+const IMG={};for(const k in OBJ){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
+for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
 const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();
 // Dessine le sprite k avec la pointe du bas de sa dalle sur le coin bas de la case (x+s, y+s). Renvoie le haut du sprite.
 function sprite(k,x,y,alpha,grey){const m=SPR[k],im=IMG[k];if(!m||!im||!im.complete||!im.naturalWidth)return null;
@@ -636,7 +640,10 @@ function drawLine(x,y){const z=cam.z,c=P2(x+0.5,y+0.5),h=16*z;ctx.strokeStyle='#
 function isPlant(i){const b=bAt(i);return!!(b&&T[b.t]&&T[b.t].mw);}
 const FLC=['#ff5a8a','#ffd23f','#ff8c42','#b388ff','#ffffff','#ff4d4d'];
 function drawFlowers(x,y,i){const z=cam.z;ctx.fillStyle="rgba(70,160,60,.35)";diamond(x+0.1,y+0.1,x+0.9,y+0.9,"rgba(70,160,60,.35)",null);for(let k=0;k<11;k++){const fx=x+0.18+hash(i*7+k)*0.64,fy=y+0.18+hash(i*13+k*3)*0.64;const p=P2(fx,fy);ctx.fillStyle='#3e8e41';ctx.fillRect(p[0]-0.6*z,p[1]-4*z,1.2*z,4*z);ctx.fillStyle=FLC[(i+k)%FLC.length];ctx.beginPath();ctx.arc(p[0],p[1]-4.5*z,2.8*z,0,7);ctx.fill();ctx.fillStyle="#ffe066";ctx.beginPath();ctx.arc(p[0],p[1]-4.5*z,0.8*z,0,7);ctx.fill();}}
-function drawTree(x,y,i){const z=cam.z;const c=P2(x+0.35+hash(i)*0.3,y+0.35+hash(i+3)*0.3);ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.5*z,c[1]-8*z,3*z,8*z);
+function drawTree(x,y,i){const k='tree-'+(1+Math.floor(hash(i+11)*6)),m=OBJ[k],im=IMG[k];
+ if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*cam.z/256*(0.8+hash(i+5)*0.3),p=P2(x+0.38+hash(i)*0.24,y+0.38+hash(i+3)*0.24);ctx.drawImage(im,p[0]-m[2]*sc,p[1]-m[3]*sc,m[0]*sc,m[1]*sc);return;}
+ drawTree0(x,y,i);}
+function drawTree0(x,y,i){const z=cam.z;const c=P2(x+0.35+hash(i)*0.3,y+0.35+hash(i+3)*0.3);ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.5*z,c[1]-8*z,3*z,8*z);
  ctx.fillStyle=hash(i+5)<0.5?'#3f9142':'#4caf50';ctx.beginPath();ctx.arc(c[0],c[1]-13*z,7*z,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(c[0]-2*z,c[1]-15*z,3*z,0,7);ctx.fill();}
 function drawB(b,flat,icons){
  const z=cam.z;const t=T[b.t];
@@ -934,7 +941,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 9</small></div>`);
+ <small>Lili City · version 10</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
