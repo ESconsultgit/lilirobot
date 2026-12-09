@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 6), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 13), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -127,7 +127,7 @@ Onglet **Monuments** (3 × 3 cases, un seul de chaque). Il faut une route et l'�
 
 - `gemini/cut_objets.py <planche> <hauteur|−échelle> <rangées> <noms…>` découpe les objets sans dalle (une tache = un objet, de gauche à droite, rangée par rangée), transforme l'ombre magenta en ombre noire transparente et écrit `img/b/objets.json` (taille et pied de chaque objet), recopié dans `OBJ` (`//OBJ-START`).
 - **Arbres** (`sources/arbres.jpg`) : `tree-1` à `tree-6` (chêne, sapin, bouleau, cerisier, pommier, érable d'automne), un par case, sorte et taille tirées de la case.
-- **Voitures** (`sources/voitures.jpg`, échelle 0,24) : `car-1` à `car-6` (rouge, bleue, taxi, cabriolet rose, 4×4 vert, camionnette blanche), `-f` vue de face (vers le bas à droite), `-b` vue de dos (vers le haut à gauche) ; retournées en miroir pour l'autre axe des routes. Une voiture dessinée pour 4 voitures du trafic, 300 au plus.
+- **Voitures** (`sources/voitures.jpg`, échelle 0,24) : `car-1` à `car-6` (rouge, bleue, taxi, cabriolet rose, 4×4 vert, camionnette blanche), `-f` vue de face (vers le bas à droite), `-b` vue de dos (vers le haut à gauche) ; retournées en miroir pour l'autre axe des routes. Une voiture dessinée pour 5 voitures du trafic, 220 au plus ; chaque voie garde ses voitures en file (écart `GAP` = 0,5 case), elles attendent au carrefour quand la case suivante est pleine (v13).
 
 ## Arbres et fleurs (v9)
 
@@ -184,6 +184,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v13 (09/12)** — voitures en file : chacune garde ses distances sur sa voie et attend au carrefour si la case suivante est pleine (plus de voitures empilées dans les bouchons) ; affichée sur la case la plus en avant ; un peu plus petites, voies plus écartées, 220 au plus.
 - **v12 (09/12)** — bosquets (plusieurs arbres par case) en plus des arbres seuls.
 - **v11 (09/12)** — voitures Gemini (6 modèles) qui roulent sur les routes.
 - **v10 (09/12)** — arbres Gemini (6 sortes) sur la carte.
@@ -197,7 +198,3 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 - **v2 (07/12)** — angle de vue aligné sur la planche de style Gemini : losanges 64 × 37 au lieu de 64 × 32.
 - **v1 (draft, 07/12)** — moteur isométrique, 64 × 64 cases, routes et avenues, zones R C I en 3 densités et 3 niveaux, électricité, eau et tuyaux, déchets, services, loisirs, trafic avec bouchons et taxe voitures, budget, emprunt, PIB, épidémie, incendies, 6 scénarios, 3 niveaux, joueurs, vues, statistiques.
 
-### v13 — voitures en file
-- Les voitures gardent leurs distances sur chaque voie, attendent au carrefour si la case suivante est pleine, et forment de vraies files dans les bouchons (plus de voitures empilées).
-- Voiture rangée sur la case la plus en avant pour l'ordre d'affichage, triée par profondeur.
-- Voitures un peu plus petites (0,85), voies plus écartées, au plus 220 voitures affichées.
