@@ -530,7 +530,9 @@ const SPR={"R1-1":[250,238,124.5,1,0.548],"R1-2":[253,257,127.2,1,0.547],"R1-3":
 const OBJ={"tree-1":[170,205,76.2,193.9],"tree-2":[128,205,64.2,193.9],"tree-3":[113,205,53.9,193.7],"tree-4":[193,207,85.3,194.5],"tree-5":[167,205,75.4,194.0],"tree-6":[158,206,84.8,194.4],"car-1-f":[94,70,46.9,50.6],"car-2-f":[81,71,40.6,52.4],"car-3-f":[94,71,46.7,51.1],"car-4-f":[91,66,45.0,47.6],"car-5-f":[93,81,46.3,59.9],"car-6-f":[92,87,46.1,64.4],"car-1-b":[95,66,47.2,47.4],"car-2-b":[81,67,40.4,49.5],"car-3-b":[94,68,46.7,49.0],"car-4-b":[89,66,44.3,48.6],"car-5-b":[93,72,46.3,52.6],"car-6-b":[91,80,45.5,58.6]};
 //OBJ-END
 const IMG={};for(const k in OBJ){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
-for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp';IMG[k]=im;}
+// ?v= : change quand l'image change de taille, pour ne jamais garder une ancienne image en cache avec les nouvelles mesures
+const SPV=k=>SPR[k]?'?v='+SPR[k][0]+'x'+SPR[k][1]:'';
+for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp'+SPV(k);IMG[k]=im;}
 const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();
 // Dessine le sprite k avec la pointe du bas de sa dalle sur le coin bas de la case (x+s, y+s). Renvoie le haut du sprite.
 function sprite(k,x,y,alpha,grey){const m=SPR[k],im=IMG[k];if(!m||!im||!im.complete||!im.naturalWidth)return null;
@@ -845,7 +847,7 @@ function buildBar(){
  const sub=$('#sub');const c=CATS.find(c=>c.k===cat);
  if(!c||!c.t){sub.hidden=true;return;}
  sub.hidden=false;sub.innerHTML=c.t.map(k=>{const d=info(k),lock=!unlocked(k);const unit=LINE[k]||GREEN[k]||(ZINFO[k]&&k!=='unzone')?'/case':'';
-  const ik=k==='tree'?'tree-1':k==='forest'?'trees':T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&(SPR[ik]||OBJ[ik])?`<img src="img/b/${ik}.webp" alt="">`:(lock?'🔒':d.e);
+  const ik=k==='tree'?'tree-1':k==='forest'?'trees':T[k]?k:ZINFO[k]&&ZINFO[k].z?ZT[ZINFO[k].z]+ZINFO[k].d+'-1':null;const ic=!lock&&ik&&(SPR[ik]||OBJ[ik])?`<img src="img/b/${ik}.webp${SPV(ik)}" alt="">`:(lock?'🔒':d.e);
   return`<button class="tc${tool===k?' on':''}${lock?' lock':''}" data-t="${k}" title="${d.d||''}"><b>${ic}</b>${d.n}<small>${lock?lockText(k):k==='unzone'?'gratuit':fmt(d.cost)+' L$'+unit}</small></button>`;}).join('');
 }
 $('#bar').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;const c=CATS.find(c=>c.k===k);
@@ -988,7 +990,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 16</small></div>`);
+ <small>Lili City · version 17</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
