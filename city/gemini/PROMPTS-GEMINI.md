@@ -334,3 +334,49 @@ Joindre la planche de style (Image 1). Découpage : `cut_objets.py`.
 
 - ✅ **11a — Arbres** (`sources/arbres.jpg`) : six arbres côte à côte, sans sol ni dalle, petite ombre sous le tronc (chêne, sapin, bouleau, cerisier en fleurs, pommier, érable d'automne).
 - ✅ **11b — Voitures** (`sources/voitures.jpg`) : 2 rangées de 6, rangée du haut vers le bas à droite (avant visible), rangée du bas les mêmes vers le haut à gauche (arrière visible) : voiture rouge, petite voiture bleue, taxi jaune, cabriolet rose, 4×4 vert, camionnette blanche.
+
+---
+
+## Étape 12 — Tours plus larges (remplacent R3-1…3, puis C2-1 et C3-1…3)
+
+Les premières tours étaient trop fines (petit bâtiment au milieu d'une grande dalle) : en densité forte, elles paraissaient plus petites que les immeubles de densité moyenne. Une tour par image, en portrait, pour qu'elle soit grande et large. Joindre la planche de style (Image 1) et l'immeuble R2-3 (Image 2, `img/b/R2-3.webp`) comme repère de taille.
+
+### 12a — Tour d'habitation niveau 1 (R3-1)
+
+```
+Image 1 is the style reference. Image 2 is a 7-floor apartment building from the same game. Draw ONE residential tower on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+The tower is a wide, massive block: its walls go almost to the edges of the diamond, leaving only a thin sidewalk border with a few small plants. It is clearly bigger than the building in Image 2: 10 floors, wider and taller. Light grey and white walls, many windows, small balconies, a flat roof with a little water tank.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. The tower is centered and uses most of the image height. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Portrait image, 2:3.
+```
+
+✅ 12a reçu (`sources/tour-R3-1.jpg`).
+
+### 12b — Tour d'habitation niveau 2 (R3-2)
+
+Joindre la planche de style (Image 1) et la nouvelle tour niveau 1 (Image 2, `img/b/R3-1.webp`).
+
+```
+Image 1 is the style reference. Image 2 is a residential tower from the same game (level 1). Draw ONE residential tower on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+This is the next level of the tower in Image 2: just as wide and massive (walls almost to the edges of the diamond, thin sidewalk border with a few plants), but clearly taller: 15 floors. Light blue glass and white walls, white balconies with plants, a flat roof with a small rooftop terrace.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. The tower is centered and uses almost the whole image height. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Tall portrait image, 9:16.
+```
+
+✅ 12b reçu au 2e essai (`sources/tour-R3-2.jpg`). Le 1er essai, avec la tour niveau 1 jointe en Image 2, recopiait la tour : ne plus joindre que la planche de style, et demander une dalle plus petite dans l'image (45 % de la largeur) pour laisser de la hauteur.
+
+### 12c — Tour d'habitation niveau 3 (R3-3)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE residential tower on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+Make the ground plate small in the picture: about 38% of the image width, at the bottom. The tower is wide and massive: its walls go almost to the edges of the diamond, leaving only a thin sidewalk border with a few plants. It is a very tall elegant skyscraper: 25 floors, its height about four times the width of the plate, reaching the top of the image. White and soft pink walls, rounded corners, rows of windows, a few green balconies, and a lush garden with small trees on the roof.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Tall portrait image, 9:16.
+```
+
+✅ 12c reçu (`sources/tour-R3-3.jpg`). Tours d'habitation en ligne (v16).

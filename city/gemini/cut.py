@@ -25,6 +25,9 @@ PLANCHES = {
     'maisons-faible.jpg': (1, ['R1-1', 'R1-2', 'R1-3']),
     'maisons-moyenne.jpg': (1, ['R2-1', 'R2-2', 'R2-3']),
     'maisons-forte.jpg': (1, ['R3-1', 'R3-2', 'R3-3']),
+    'tour-R3-1.jpg': (1, ['R3-1']),  # v16 : tours redessinées une par une, plus larges
+    'tour-R3-2.jpg': (1, ['R3-2']),
+    'tour-R3-3.jpg': (1, ['R3-3']),
     'commerces-faible.jpg': (1, ['C1-1', 'C1-2', 'C1-3']),
     'commerces-moyenne.jpg': (1, ['C2-1', 'C2-2', 'C2-3']),
     'commerces-forte.jpg': (1, ['C3-1', 'C3-2', 'C3-3']),
