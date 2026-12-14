@@ -380,3 +380,15 @@ Same style as Image 1: cute cartoon isometric city-builder game art for children
 ```
 
 ✅ 12c reçu (`sources/tour-R3-3.jpg`). Tours d'habitation en ligne (v16).
+
+### 12d — Tour de bureaux niveau 1 (C3-1)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE office tower on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+Make the ground plate about 55% of the image width, at the bottom. The tower is wide and massive: its walls go almost to the edges of the diamond, leaving only a thin sidewalk border with a few plants and a bike rack. 10 floors, its height about twice the width of the plate. Blue glass curtain walls with white frames, a big glass entrance with a plain colored awning at the bottom, a flat roof with air-conditioning boxes.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Portrait image, 2:3.
+```
