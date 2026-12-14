@@ -604,7 +604,7 @@ function draw(){
  // aperçu de l'outil
  drawPreview();
  // voitures rangées par case
- const cb=new Map();if(!flat||layer==='trafic')for(const c of cars){const t=((c.j%N)+((c.j/N)|0))>((c.i%N)+((c.i/N)|0))?c.j:c.i;let l=cb.get(t);if(!l)cb.set(t,l=[]);l.push(c);}
+ const cb=new Map();if(!flat||layer==='trafic')for(const c of cars){const t=c.p<0.5?c.i:c.j;let l=cb.get(t);if(!l)cb.set(t,l=[]);l.push(c);}
  for(const l of cb.values())l.sort((a,b)=>carDepth(a)-carDepth(b));
  // objets par diagonale
  const icons=[];
@@ -693,13 +693,27 @@ function drawB(b,flat,icons){
  if(!b.ab){const c=P2(b.x+0.5,b.y+0.5),y0=st0!=null?st0+4*z:c[1]-(h+roof+12)*z;
   const ic=b.fire?'🔥':!b.p?'⚡':!b.w?'💧':b.a<0?'🛣️':trashy(b)?'🗑️':null;if(ic)icons.push([ic,c[0],y0]);}
 }
-function carDepth(c){const ax=c.i%N,ay=(c.i/N)|0,bx=c.j%N,by=(c.j/N)|0;return ax+ay+(bx+by-ax-ay)*c.p;}
-function drawCar(c){const z=cam.z;const a=[c.i%N+0.5,((c.i/N)|0)+0.5],b=[c.j%N+0.5,((c.j/N)|0)+0.5];
- const dx=b[0]-a[0],dy=b[1]-a[1];const fx=a[0]+dx*c.p+(-dy)*0.22,fy=a[1]+dy*c.p+dx*0.22;const p=P2(fx,fy);
- // voiture dessinée : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
+// position d'une voiture : dans la case où elle se trouve, elle suit une courbe de l'entrée à la sortie (virage arrondi, pas de saut de file)
+const tdir=(i,j)=>[(j%N)-(i%N),((j/N)|0)-((i/N)|0)];
+function carPose(c){
+ let T,din,dout,u;
+ if(c.p<0.5){T=c.i;din=c.di||tdir(c.i,c.j);dout=tdir(c.i,c.j);u=c.p+0.5;}
+ else{T=c.j;din=tdir(c.i,c.j);dout=c.n>=0?tdir(c.j,c.n):din;u=c.p-0.5;}
+ const cx=T%N+0.5,cy=((T/N)|0)+0.5,L=0.22;
+ const oi=[-din[1]*L,din[0]*L],oo=[-dout[1]*L,dout[0]*L];
+ const e0=[cx-din[0]/2+oi[0],cy-din[1]/2+oi[1]],e1=[cx+dout[0]/2+oo[0],cy+dout[1]/2+oo[1]];
+ const dot=din[0]*dout[0]+din[1]*dout[1];
+ let k;if(dot>0)k=[(e0[0]+e1[0])/2,(e0[1]+e1[1])/2];else if(dot===0)k=[cx+oi[0]+oo[0],cy+oi[1]+oo[1]];else k=[cx+din[0]*0.35,cy+din[1]*0.35];
+ const v=1-u;const x=v*v*e0[0]+2*v*u*k[0]+u*u*e1[0],y=v*v*e0[1]+2*v*u*k[1]+u*u*e1[1];
+ const hx=v*(k[0]-e0[0])+u*(e1[0]-k[0]),hy=v*(k[1]-e0[1])+u*(e1[1]-k[1]);
+ return{T,x,y,hx,hy};}
+function carDepth(c){const q=carPose(c);return q.x+q.y;}
+function drawCar(c){const z=cam.z;const q=carPose(c);const p=P2(q.x,q.y);
+ // 4 directions : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
+ let dx=0,dy=0;if(Math.abs(q.hx)>=Math.abs(q.hy))dx=Math.sign(q.hx);else dy=Math.sign(q.hy);
  const k='car-'+(c.k||1)+'-'+((dx>0||dy>0)?'f':'b'),m=OBJ[k],im=IMG[k];
  if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256*0.85;const flip=dy!==0;ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
- const w=(dx!==0?5:5)*z,hgt=3*z;ctx.fillStyle=c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
+ const w=5*z,hgt=3*z;ctx.fillStyle=c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
 const CARCOL=['#e53935','#1e88e5','#fdd835','#43a047','#f5f5f5','#8e24aa','#fb8c00','#263238'];
 // voitures : chaque voie (case i vers case j) garde ses voitures en file, sans se chevaucher
 const GAP=0.5;
@@ -710,13 +724,14 @@ function updCars(dt){
  const L=new Map();for(const c of cars){const k=laneKey(c.i,c.j);let l=L.get(k);if(!l)L.set(k,l=[]);l.push(c);}
  const free=(i,j,p)=>{const l=L.get(laneKey(i,j));if(!l)return true;for(const o of l)if(Math.abs(o.p-p)<GAP)return false;return true;};
  let guard=0;while(cars.length<target&&guard++<20){const i=R.hot[Math.floor(Math.random()*R.hot.length)];if(Math.random()>R.traf[i]/R.maxTraf+0.15)continue;const j=nextRoad(i,-1);if(j<0)continue;const p=Math.random()*0.5;if(!free(i,j,p))continue;
-  const c={i,j,k:1+Math.floor(Math.random()*6),p,c:CARCOL[Math.floor(Math.random()*CARCOL.length)],life:20+Math.random()*40,n:-2,wait:0};cars.push(c);const k=laneKey(i,j);let l=L.get(k);if(!l)L.set(k,l=[]);l.push(c);}
+  const c={i,j,k:1+Math.floor(Math.random()*6),p,c:CARCOL[Math.floor(Math.random()*CARCOL.length)],life:20+Math.random()*40,n:-2,wait:0};c.n=nextRoad(j,i);cars.push(c);const k=laneKey(i,j);let l=L.get(k);if(!l)L.set(k,l=[]);l.push(c);}
  // on avance de l'avant vers l'arrière de chaque file
  for(const l of L.values())l.sort((a,b)=>b.p-a.p);
  const dead=new Set();
  for(const l of L.values())for(let q=0;q<l.length;q++){const c=l[q];if(!S.road[c.i]||!S.road[c.j]){dead.add(c);continue;}
   const cg=Math.max(R.cong[c.i],R.cong[c.j]);const sp=1.6/(1+4*Math.max(0,cg-0.6));let np=c.p+sp*dt;
-  if(q>0){const lead=l[q-1];if(!dead.has(lead))np=Math.min(np,lead.p-GAP);}
+  if(c.n===-2)c.n=nextRoad(c.j,c.i);
+  if(q>0){const lead=l[q-1];if(!dead.has(lead))np=Math.min(np,lead.p-GAP);else np=Math.min(np,0.999);}
   else if(np>=1){ // passe à la case suivante si la place est libre
    if(c.n===-2)c.n=nextRoad(c.j,c.i);
    if(c.n<0||c.life<=1||cars.length>target+10){dead.add(c);continue;}
@@ -724,7 +739,7 @@ function updCars(dt){
    if(!room){np=Math.min(np,0.999);c.wait+=dt;if(c.wait>6){dead.add(c);continue;}}
   }
   if(np<c.p)np=c.p;
-  if(np>=1){np-=1;c.i=c.j;c.j=c.n;c.n=-2;c.life--;c.wait=0;const k=laneKey(c.i,c.j);let nl=L.get(k);if(!nl)L.set(k,nl=[]);nl.push(c);}
+  if(np>=1){np-=1;c.di=tdir(c.i,c.j);c.i=c.j;c.j=c.n;c.n=nextRoad(c.j,c.i);c.life--;c.wait=0;const k=laneKey(c.i,c.j);let nl=L.get(k);if(!nl)L.set(k,nl=[]);nl.push(c);}
   else if(np-c.p<1e-4){c.wait+=dt;if(c.wait>8){dead.add(c);continue;}}else c.wait=0;
   c.p=np;}
  if(dead.size)cars=cars.filter(c=>!dead.has(c));
@@ -973,7 +988,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 14</small></div>`);
+ <small>Lili City · version 15</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
