@@ -34,12 +34,12 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .rb.on{background:var(--blue);color:#fff}
 .rb.alert{background:#ff5a5a;color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:6px calc(64px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none}
+.bar{position:fixed;left:0;bottom:0;max-width:calc(100% - 64px - env(safe-area-inset-right));box-sizing:border-box;padding:6px 6px calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none}
 .bar::-webkit-scrollbar,.sub::-webkit-scrollbar{display:none}
 .tb{flex:0 0 auto;min-width:58px;height:54px;border-radius:14px;border:3px solid transparent;background:#fff;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 2px 6px rgba(0,0,0,.2);padding:2px 4px}
 .tb b{font-size:22px;font-weight:400}
 .tb.on{background:var(--yel);border-color:#f0a500}
-.sub{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(64px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none;padding:2px}
+.sub{position:fixed;left:calc(8px + env(safe-area-inset-left));max-width:calc(100% - 72px - env(safe-area-inset-left) - env(safe-area-inset-right));box-sizing:border-box;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none;padding:2px}
 .sub[hidden]{display:none}
 .tc{flex:0 0 auto;width:88px;border-radius:14px;background:#fff;border:3px solid transparent;padding:3px 4px;text-align:center;font-size:11px;font-weight:700;line-height:1.1;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .tc b{display:block;font-size:24px;font-weight:400;line-height:1.2;height:40px}.tc b img{height:40px;width:auto;max-width:76px;object-fit:contain}
@@ -973,7 +973,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 13</small></div>`);
+ <small>Lili City · version 14</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};

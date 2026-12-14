@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 13), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 14), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -184,6 +184,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v14 (14/12)** — la barre d'outils et la bande des cartes d'outils prennent seulement la largeur de leurs boutons : leur partie vide, en bas à droite, ne bloque plus les clics sur la carte.
 - **v13 (09/12)** — voitures en file : chacune garde ses distances sur sa voie et attend au carrefour si la case suivante est pleine (plus de voitures empilées dans les bouchons) ; affichée sur la case la plus en avant ; un peu plus petites, voies plus écartées, 220 au plus.
 - **v12 (09/12)** — bosquets (plusieurs arbres par case) en plus des arbres seuls.
 - **v11 (09/12)** — voitures Gemini (6 modèles) qui roulent sur les routes.
