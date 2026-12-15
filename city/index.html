@@ -995,7 +995,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 20</small></div>`);
+ <small>Lili City · version 21</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -1069,7 +1069,15 @@ if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam,cars,carPose})
 const lastP=LS.get('lcity-last',null);const profs=LS.get('lcity-profiles',[]);
 if(lastP&&profs.find(p=>p.id===lastP)){PID=lastP;PROF=profs.find(p=>p.id===lastP);showHome();}else showHome();
 requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// mise à jour automatique : quand l'app revient au premier plan, on cherche une nouvelle version ; si elle s'installe, on sauvegarde et on recharge
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+ const had=!!navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
+  setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+ }).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading)return;reloading=true;try{save(true);}catch(e){}location.reload();});
+}
 })();
 </script>
 </body>
