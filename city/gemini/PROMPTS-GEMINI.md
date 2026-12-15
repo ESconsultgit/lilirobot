@@ -434,3 +434,5 @@ Make the ground plate about 70% of the image width, at the bottom. The building 
 
 Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Square image, 1:1.
 ```
+
+✅ 12g reçu (`sources/supermarche-C2-1.jpg`). Étape 12 terminée (v19).
