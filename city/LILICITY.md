@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 17), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 18), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -184,6 +184,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v18 (15/12)** — tours de bureaux (commerces de densité forte) redessinées une par une (`sources/tour-C3-1..3.jpg`) : bleue 10 étages, verte 15 étages avec dôme, gratte-ciel doré en gradins avec flèche.
 - **v17 (14/12)** — correctif : les sprites des bâtiments sont chargés avec `?v=<largeur>x<hauteur>` (`SPV`), pour qu'une ancienne image restée en cache ne soit jamais étirée aux mesures d'une nouvelle (les tours de la v16 s'affichaient avec les anciennes images).
 - **v16 (14/12)** — tours d'habitation (densité forte) redessinées une par une, en portrait (`sources/tour-R3-1..3.jpg`) : larges comme leur case et plus hautes que les immeubles de densité moyenne. `gemini/spr2html.py` recopie `sprites.json` dans `SPR`.
 - **v15 (14/12)** — virages des voitures : dans chaque case, la voiture suit une courbe de l'entrée à la sortie (virage arrondi, plus de saut d'une file à l'autre) et se tourne selon sa direction réelle ; la case suivante est choisie dès l'entrée sur la voie (`carPose`).

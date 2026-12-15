@@ -392,3 +392,45 @@ Make the ground plate about 55% of the image width, at the bottom. The tower is 
 
 Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Portrait image, 2:3.
 ```
+
+✅ 12d reçu (`sources/tour-C3-1.jpg`).
+
+### 12e — Tour de bureaux niveau 2 (C3-2)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE office tower on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+Make the ground plate small in the picture: about 45% of the image width, at the bottom. The tower is wide and massive: its walls go almost to the edges of the diamond, leaving only a thin sidewalk border with a few plants. It is very tall: 15 floors, its height about three times the width of the plate. Teal-green glass curtain walls with white vertical stripes, a two-floor glass shopping lobby at the bottom with colorful plain shop signs, a flat roof with a small garden and a round glass dome.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Tall portrait image, 9:16.
+```
+
+✅ 12e reçu (`sources/tour-C3-2.jpg`) : dalle dessinée plus grande que demandé, tour un peu plus haute que le niveau 1 seulement (≈ +10 % à l'écran).
+
+### 12f — Gratte-ciel de bureaux niveau 3 (C3-3)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE skyscraper on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+The ground plate must be SMALL in the picture: only about one third of the image width, at the very bottom, with a lot of magenta on both sides. The skyscraper is wide and massive: its walls go almost to the edges of the diamond, leaving only a thin sidewalk border with a few plants. It is extremely tall: 25 floors, its height about four times the width of the plate, reaching the top of the image. Golden-yellow and dark blue glass, the top floors step back like a wedding cake, with a thin spire on the very top. A glass lobby with plain colored shop awnings at the bottom.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Tall portrait image, 9:16.
+```
+
+✅ 12f reçu (`sources/tour-C3-3.jpg`). Tours de bureaux en ligne (v18).
+
+### 12g — Supermarché (C2-1)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE supermarket building on ONE diamond-shaped ground plate, exactly the same plate shape, thickness and angle as in Image 1.
+
+Make the ground plate about 70% of the image width, at the bottom. The building is wide and massive: its walls go almost to the edges of the diamond, leaving only a thin sidewalk border with shopping carts and a few plants. It has 3 floors: a big glass ground floor with automatic doors and a long plain red awning, two upper floors with large windows, and a big plain colored sign panel (no letters) on top of the front. Flat roof with air-conditioning boxes and a small parking sign shape without letters.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Signs are plain colored shapes with no letters. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Square image, 1:1.
+```
