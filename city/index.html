@@ -598,7 +598,7 @@ function draw(){
   if(t===1&&z>0.5&&hash(i+7)<0.3){ctx.strokeStyle='rgba(255,255,255,.5)';const c=P2(x+0.4,y+0.5);ctx.beginPath();ctx.moveTo(c[0]-4*z,c[1]);ctx.lineTo(c[0]+4*z,c[1]);ctx.stroke();}
   if(S.ter[i]===3&&z>0.3)drawFlowers(x,y,i);
   if(S.zt[i]&&!R.bid[i]){diamond(x+0.06,y+0.06,x+0.94,y+0.94,ZTINT[S.zt[i]][S.zd[i]-1],'rgba(255,255,255,.6)');}
-  if(S.road[i])drawRoad(x,y,i);
+  if(S.road[i]){if(S.ter[i]===1)drawBridge(x,y,i,0);else drawRoad(x,y,i);}
   if(flat){const o=tileOverlay(i);if(o)diamond(x,y,x+1,y+1,o,null);if(layer==='eau'&&S.pipe[i])drawPipe(x,y);}
  }
  // grille légère quand on construit
@@ -619,6 +619,7 @@ function draw(){
   if(S.ter[i]===4&&!flat)drawForest(x,y,i);
   if(S.pl[i]&&(layer==='norm'||layer==='elec'))drawLine(x,y);
   const cl=cb.get(i);if(cl)for(const c of cl)drawCar(c);
+  if(S.road[i]&&S.ter[i]===1&&(layer==='norm'||layer==='trafic'))drawBridge(x,y,i,1);
  }}
  const fs=clamp(16*z,10,22);for(const[e,x,y]of icons)emoji(e,x,y,fs);
 }
@@ -633,6 +634,40 @@ function drawRoad(x,y,i){
   const e=P2(fx,fy);if(has){ctx.fillStyle=col;const p1=P2(dx?fx-0.1*Math.sign(dx):x+0.08,dy?fy-0.1*Math.sign(dy):y+0.08),p2=P2(dx?fx:x+0.92,dy?fy:y+0.92);
     if(dx){diamond(dx>0?x+0.9:x,y+0.08,dx>0?x+1:x+0.1,y+0.92,col,null);}else{diamond(x+0.08,dy>0?y+0.9:y,x+0.92,dy>0?y+1:y+0.1,col,null);}
     if(z>0.45&&layer==='norm'){ctx.strokeStyle=ave?'#ffd54f':'rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1,(ave?1.6:1.2)*z);ctx.setLineDash(ave?[]:[3*z,3*z]);ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}}}
+}
+// pont : tablier en bois et pierre surélevé, rampe vers la berge, piles en arche, garde-corps
+const isBr=(x,y)=>inb(x,y)&&S.ter[idx(x,y)]===1&&S.road[idx(x,y)];
+function brAxis(x,y){const rx=(inb(x-1,y)&&S.road[idx(x-1,y)]?1:0)+(inb(x+1,y)&&S.road[idx(x+1,y)]?1:0),ry=(inb(x,y-1)&&S.road[idx(x,y-1)]?1:0)+(inb(x,y+1)&&S.road[idx(x,y+1)]?1:0);return ry>rx?1:0;}
+const BRH=9; // hauteur du tablier (px à zoom 1)
+function brEnds(x,y){const ax=brAxis(x,y);return ax?[isBr(x,y-1)?BRH:2,isBr(x,y+1)?BRH:2,ax]:[isBr(x-1,y)?BRH:2,isBr(x+1,y)?BRH:2,ax];}
+// hauteur du tablier en un point du monde (pour poser les voitures dessus)
+function bridgeLift(fx,fy){const x=Math.floor(fx),y=Math.floor(fy);if(!isBr(x,y))return 0;const[h0,h1,ax]=brEnds(x,y);const t=ax?fy-y:fx-x;return (h0+(h1-h0)*t)*cam.z;}
+function drawBridge(x,y,i,front){
+ const z=cam.z,[h0,h1,ax]=brEnds(x,y);const ave=S.road[i]===2;
+ let col=ave?'#5f6670':'#7d8590';if(layer==='trafic'){const c=R.cong[i];col=c>1?'#e53935':c>0.7?'#fb8c00':c>0.3?'#fdd835':'#7cb342';}
+ // point du monde (a le long du pont, b en travers) relevé de h
+ const Q=(a,b,h)=>{const p=ax?P2(x+b,y+a):P2(x+a,y+b);return[p[0],p[1]-h*z];};
+ const poly=(pts,fill,stroke)=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))ctx.lineTo(q[0],q[1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(1,z);ctx.stroke();ctx.lineWidth=1;}};
+ const B0=0.1,B1=0.9,HR=5; // largeur du tablier, hauteur du garde-corps
+ const rail=(b)=>{ctx.strokeStyle='#7a4a2a';ctx.lineWidth=Math.max(1,1.6*z);ctx.beginPath();const p=Q(0,b,h0+HR),q=Q(1,b,h1+HR);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+  ctx.lineWidth=Math.max(1,1.2*z);for(let k=0;k<=4;k++){const t=k/4,h=h0+(h1-h0)*t;const a=Q(t,b,h),c=Q(t,b,h+HR);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);ctx.stroke();}ctx.lineWidth=1;};
+ const cross=ax?((inb(x-1,y)&&S.road[idx(x-1,y)])||(inb(x+1,y)&&S.road[idx(x+1,y)])):((inb(x,y-1)&&S.road[idx(x,y-1)])||(inb(x,y+1)&&S.road[idx(x,y+1)])); // carrefour sur le pont : pas de garde-corps
+ if(front){if(cross)return; // garde-corps de devant, dessiné après les voitures
+  rail(B1);return;}
+ // ombre sur l'eau
+ poly([Q(0,B0+0.08,0),Q(1,B0+0.08,0),Q(1,B1+0.1,0),Q(0,B1+0.1,0)],'rgba(20,60,90,.28)');
+ // face avant en pierre (côté b = B1), avec une arche
+ const fa=[Q(0,B1,h0),Q(1,B1,h1),Q(1,B1,0),Q(0,B1,0)];poly(fa,'#c9a37a','#6b4a2f');
+ if(h0>3&&h1>3){const m=Q(0.5,B1,0),r=0.32;ctx.fillStyle='#3f7fa3';ctx.beginPath();const a0=Q(0.5-r,B1,0),a1=Q(0.5+r,B1,0),top=Q(0.5,B1,BRH*0.62);ctx.moveTo(a0[0],a0[1]);ctx.quadraticCurveTo(a0[0]+(top[0]-a0[0])*0.2,top[1],top[0],top[1]);ctx.quadraticCurveTo(a1[0]-(a1[0]-top[0])*0.2,top[1],a1[0],a1[1]);ctx.closePath();ctx.fill();}
+ // lignes de pierres
+ ctx.strokeStyle='rgba(107,74,47,.45)';ctx.lineWidth=Math.max(1,0.8*z);for(const t of[0.25,0.75]){const a=Q(t,B1,(h0+(h1-h0)*t)*0.98),b=Q(t,B1,(h0+(h1-h0)*t)*0.62);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}ctx.lineWidth=1;
+ // bord du tablier (planche) et tablier
+ poly([Q(0,B0,h0),Q(1,B0,h1),Q(1,B1,h1),Q(0,B1,h0)],'#a8784e','#6b4a2f');
+ poly([Q(0,B0+0.05,h0+0.4),Q(1,B0+0.05,h1+0.4),Q(1,B1-0.05,h1+0.4),Q(0,B1-0.05,h0+0.4)],col,null);
+ if(layer!=='norm'&&layer!=='trafic')return;
+ // marquage
+ if(z>0.45&&layer==='norm'){const a=Q(0,0.5,h0+0.5),b=Q(1,0.5,h1+0.5);ctx.strokeStyle=ave?'#ffd54f':'rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1,(ave?1.6:1.2)*z);ctx.setLineDash(ave?[]:[3*z,3*z]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;}
+ if(!cross)rail(B0); // garde-corps du fond
 }
 function drawPipe(x,y){const z=cam.z,c=P2(x+0.5,y+0.5);ctx.strokeStyle='#1976d2';ctx.lineWidth=Math.max(2,4*z);ctx.lineCap='round';
  let n=0;for(const[dx,dy]of D4){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&(S.pipe[idx(xx,yy)]||(bAt(idx(xx,yy))&&T[bAt(idx(xx,yy)).t]&&T[bAt(idx(xx,yy)).t].cat==='eau'))){const e=P2(x+0.5+dx*0.5,y+0.5+dy*0.5);ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();n++;}}
@@ -709,13 +744,15 @@ function carPose(c){
  const v=1-u;const x=v*v*e0[0]+2*v*u*k[0]+u*u*e1[0],y=v*v*e0[1]+2*v*u*k[1]+u*u*e1[1];
  const hx=v*(k[0]-e0[0])+u*(e1[0]-k[0]),hy=v*(k[1]-e0[1])+u*(e1[1]-k[1]);
  return{T,x,y,hx,hy,u,din,dout};}
+// vues de face dessinées vers le bas à gauche (et non à droite) par Gemini : cabriolet, 4x4, camionnette
+const FRONTL={4:1,5:1,6:1};
 function carDepth(c){const q=carPose(c);return q.x+q.y;}
-function drawCar(c){const z=cam.z;const q=carPose(c);const p=P2(q.x,q.y);
+function drawCar(c){const z=cam.z;const q=carPose(c);const p=P2(q.x,q.y);p[1]-=bridgeLift(q.x,q.y);
  // 4 directions : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
  // demi-tour : de côté au milieu (elle passe sur l'autre file), sinon direction d'arrivée puis de sortie
  const ut=q.din[0]*q.dout[0]+q.din[1]*q.dout[1]<0;const dd=ut&&q.u>0.3&&q.u<0.7?[q.din[1],-q.din[0]]:q.u<0.5?q.din:q.dout;let dx=dd[0],dy=dd[1];
  const k='car-'+(c.k||1)+'-'+((dx>0||dy>0)?'f':'b'),m=OBJ[k],im=IMG[k];
- if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256*0.85;const flip=dy!==0;ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
+ if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256*0.85;const flip=(dy!==0)!==(FRONTL[c.k]&&(dx>0||dy>0));ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
  const w=5*z,hgt=3*z;ctx.fillStyle=c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
 const CARCOL=['#e53935','#1e88e5','#fdd835','#43a047','#f5f5f5','#8e24aa','#fb8c00','#263238'];
 // voitures : chaque voie (case i vers case j) garde ses voitures en file, sans se chevaucher
@@ -995,7 +1032,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 21</small></div>`);
+ <small>Lili City · version 23</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};

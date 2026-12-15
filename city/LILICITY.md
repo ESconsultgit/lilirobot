@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 21), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 23), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -184,6 +184,8 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v23 (15/12)** — vraie cause des voitures de travers : sur la planche Gemini, la vue de face du cabriolet, du 4×4 et de la camionnette (`car-4/5/6-f`) regarde vers le bas à gauche, pas à droite comme les 3 autres ; elles sont retournées dans l'autre sens (`FRONTL`).
+- **v22 (15/12)** — ponts : une route sur la rivière devient un pont dessiné par le code (`drawBridge`) : tablier surélevé avec rampes vers les berges, face en pierre avec une arche, ombre sur l'eau, garde-corps en bois (celui de devant passe devant les voitures, pas de garde-corps sur un carrefour). Les voitures montent sur le tablier (`bridgeLift`).
 - **v21 (15/12)** — mise à jour automatique : quand l'app revient au premier plan (et toutes les 30 min), elle cherche une nouvelle version ; si elle s'installe, la partie est sauvegardée et la page se recharge (`controllerchange`). Le numéro de version est affiché en bas du ☰ Menu.
 - **v20 (15/12)** — voitures qui roulaient de côté : celles qui attendaient dans un bouchon s'arrêtaient au milieu du virage, où l'image pouvait déjà montrer la direction de sortie. Elles attendent maintenant tout droit, avant le carrefour, tant que la sortie n'est pas libre ; l'image suit la direction d'arrivée puis celle de sortie (et de côté au milieu d'un demi-tour).
 - **v19 (15/12)** — supermarché (C2-1) redessiné (`sources/supermarche-C2-1.jpg`) : 4 étages, toute la largeur de la case.
