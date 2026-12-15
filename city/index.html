@@ -708,11 +708,12 @@ function carPose(c){
  let k;if(dot>0)k=[(e0[0]+e1[0])/2,(e0[1]+e1[1])/2];else if(dot===0)k=[cx+oi[0]+oo[0],cy+oi[1]+oo[1]];else k=[cx+din[0]*0.35,cy+din[1]*0.35];
  const v=1-u;const x=v*v*e0[0]+2*v*u*k[0]+u*u*e1[0],y=v*v*e0[1]+2*v*u*k[1]+u*u*e1[1];
  const hx=v*(k[0]-e0[0])+u*(e1[0]-k[0]),hy=v*(k[1]-e0[1])+u*(e1[1]-k[1]);
- return{T,x,y,hx,hy};}
+ return{T,x,y,hx,hy,u,din,dout};}
 function carDepth(c){const q=carPose(c);return q.x+q.y;}
 function drawCar(c){const z=cam.z;const q=carPose(c);const p=P2(q.x,q.y);
  // 4 directions : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
- let dx=0,dy=0;if(Math.abs(q.hx)>=Math.abs(q.hy))dx=Math.sign(q.hx);else dy=Math.sign(q.hy);
+ // demi-tour : de côté au milieu (elle passe sur l'autre file), sinon direction d'arrivée puis de sortie
+ const ut=q.din[0]*q.dout[0]+q.din[1]*q.dout[1]<0;const dd=ut&&q.u>0.3&&q.u<0.7?[q.din[1],-q.din[0]]:q.u<0.5?q.din:q.dout;let dx=dd[0],dy=dd[1];
  const k='car-'+(c.k||1)+'-'+((dx>0||dy>0)?'f':'b'),m=OBJ[k],im=IMG[k];
  if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256*0.85;const flip=dy!==0;ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
  const w=5*z,hgt=3*z;ctx.fillStyle=c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
@@ -734,6 +735,10 @@ function updCars(dt){
   const cg=Math.max(R.cong[c.i],R.cong[c.j]);const sp=1.6/(1+4*Math.max(0,cg-0.6));let np=c.p+sp*dt;
   if(c.n===-2)c.n=nextRoad(c.j,c.i);
   if(q>0){const lead=l[q-1];if(!dead.has(lead))np=Math.min(np,lead.p-GAP);else np=Math.min(np,0.999);}
+  else if(c.p<=0.45&&np>0.45&&c.n>=0){ // n'entre dans le carrefour que si la sortie est libre : on attend tout droit avant le virage
+   const nl=L.get(laneKey(c.j,c.n));let room=true;if(nl)for(const o of nl)if(o!==c&&o.p<0.5){room=false;break;}
+   if(!room){np=0.45;c.wait+=dt;if(c.wait>8){dead.add(c);continue;}}
+  }
   else if(np>=1){ // passe à la case suivante si la place est libre
    if(c.n===-2)c.n=nextRoad(c.j,c.i);
    if(c.n<0||c.life<=1||cars.length>target+10){dead.add(c);continue;}
@@ -990,7 +995,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 19</small></div>`);
+ <small>Lili City · version 20</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
@@ -1060,7 +1065,7 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
 let lastEpi=false;function side0(){const e=!!(S.epi&&!S.epi.over);if(e!==lastEpi){lastEpi=e;side();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){save(true);}});
 window.addEventListener('pagehide',()=>save(true));
-if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam,cars});
+if(DEV)window.__T=()=>({S,R,simMonth,place,applyTile,canPlace,cam,cars,carPose});
 const lastP=LS.get('lcity-last',null);const profs=LS.get('lcity-profiles',[]);
 if(lastP&&profs.find(p=>p.id===lastP)){PID=lastP;PROF=profs.find(p=>p.id===lastP);showHome();}else showHome();
 requestAnimationFrame(loop);
