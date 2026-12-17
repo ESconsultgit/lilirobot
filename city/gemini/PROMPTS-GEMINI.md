@@ -436,3 +436,35 @@ Same style as Image 1: cute cartoon isometric city-builder game art for children
 ```
 
 ✅ 12g reçu (`sources/supermarche-C2-1.jpg`). Étape 12 terminée (v19).
+
+## Étape 13 — Nouveaux monuments
+
+Joindre seulement la planche de style (Image 1). Dalle de 3 × 3 cases comme les autres monuments.
+
+### 13a — Statue de la Liberté
+
+```
+Image 1 is the style reference. Draw ONE monument on ONE large diamond-shaped ground plate that covers 3 x 3 tiles, exactly the same plate shape, thickness and angle as in Image 1.
+
+A cartoon Statue of Liberty: the green copper statue holding a golden torch up high and a tablet, wearing her spiky crown, standing on a tall stone pedestal on a star-shaped stone fort. The fort sits on a small green island in the middle of the plate, with blue water all around it on the plate, a little dock with a small ferry boat, a few trees and benches. The plate takes about 85% of the image width, at the bottom; the statue is tall and uses all the space above it. Zoom out so the whole statue and torch fit in the image.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Portrait image, 2:3.
+```
+
+✅ 13a reçu (`sources/statue-liberte.jpg`, sprite `liberty`, 765 × 997 : plus haute que la Tour Eiffel, 773).
+
+### 13b — Burj Khalifa (immense)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE monument on ONE large diamond-shaped ground plate that covers 3 x 3 tiles, exactly the same plate shape, thickness and angle as in Image 1.
+
+A cartoon Burj Khalifa, the tallest tower in the world: a slender silver and blue glass skyscraper with its Y-shaped base and many setbacks that step back higher and higher, ending in a very long thin needle spire. At its foot, on the plate: a turquoise lake with dancing fountains, palm trees and a paved plaza.
+
+The ground plate must be SMALL in the picture: only about 55% of the image width, at the very bottom. The tower is EXTREMELY tall: its height is about five times the width of the plate, from the plate up to the very top of the image. Zoom out so the whole tower and its spire fit in the image.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Very tall portrait image, 9:16.
+```
+
+✅ 13b reçu (`sources/burj-khalifa.jpg`, sprite `burj`, 759 × 1467). Monuments en ligne (v24).

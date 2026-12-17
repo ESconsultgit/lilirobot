@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 23), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 24), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -118,7 +118,9 @@ Réglages : `QUESTS` (`obj`, `rw` récompense, `more` texte de déblocage), `S.q
 | ⚛️ Atomium | 20 000 L$ | 800 hab. | 150 |
 | 🏟️ Colisée | 30 000 L$ | 1 500 hab. | 250 |
 | 🗼 Tour Eiffel | 45 000 L$ | 2 500 hab. | 400 |
+| 🗽 Statue de la Liberté | 50 000 L$ | 3 000 hab. | 450 |
 | ⛪ Sagrada Família | 60 000 L$ | 3 500 hab. | 550 |
+| 🏙️ Burj Khalifa | 90 000 L$ | 4 500 hab. | 800 |
 | 🏰 Château de Lili | 15 000 L$ | quête 2 | 100 |
 
 Onglet **Monuments** (3 × 3 cases, un seul de chaque). Il faut une route et l'électricité. Touristes = somme × (0,5 + bonheur/200) × (1 − bouchons/2) (`calcTourism`). Effets : recette **🎡 Tourisme** (3 L$ par touriste), demande de commerces, un peu de trafic devant le monument, PIB. Les monuments comptent aussi comme des parcs.
@@ -184,6 +186,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v24 (17/12)** — deux nouveaux monuments : Statue de la Liberté (`liberty`, sur son île, 3 000 hab.) et Burj Khalifa (`burj`, environ deux fois la hauteur de la Tour Eiffel, 4 500 hab.). Images `sources/statue-liberte.jpg` et `sources/burj-khalifa.jpg`.
 - **v23 (15/12)** — vraie cause des voitures de travers : sur la planche Gemini, la vue de face du cabriolet, du 4×4 et de la camionnette (`car-4/5/6-f`) regarde vers le bas à gauche, pas à droite comme les 3 autres ; elles sont retournées dans l'autre sens (`FRONTL`).
 - **v22 (15/12)** — ponts : une route sur la rivière devient un pont dessiné par le code (`drawBridge`) : tablier surélevé avec rampes vers les berges, face en pierre avec une arche, ombre sur l'eau, garde-corps en bois (celui de devant passe devant les voitures, pas de garde-corps sur un carrefour). Les voitures montent sur le tablier (`bridgeLift`).
 - **v21 (15/12)** — mise à jour automatique : quand l'app revient au premier plan (et toutes les 30 min), elle cherche une nouvelle version ; si elle s'installe, la partie est sauvegardée et la page se recharge (`controllerchange`). Le numéro de version est affiché en bas du ☰ Menu.
