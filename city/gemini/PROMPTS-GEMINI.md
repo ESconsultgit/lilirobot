@@ -473,7 +473,7 @@ Same style as Image 1: cute cartoon isometric city-builder game art for children
 
 Joindre seulement la planche de style (Image 1).
 
-### 14a — Centrale nucléaire (3 × 3)
+### 14a — Centrale nucléaire (3 × 3) ✅ (`sources/centrale-nucleaire.jpg`)
 
 ```
 Image 1 is the style reference. Draw ONE building on ONE large diamond-shaped ground plate that covers 3 x 3 tiles, exactly the same plate shape, thickness and angle as in Image 1.

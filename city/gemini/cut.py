@@ -37,6 +37,7 @@ PLANCHES = {
     'supermarche-C2-1.jpg': (1, ['C2-1']),
     'statue-liberte.jpg': (3, ['liberty']),
     'burj-khalifa.jpg': (3, ['burj']),
+    'centrale-nucleaire.jpg': (3, ['nuke']),
     'industries-faible.jpg': (1, ['I1-1', 'I1-2', 'I1-3']),
     'industries-moyenne.jpg': (1, ['I2-1', 'I2-2', 'I2-3']),
     'industries-forte.jpg': (1, ['I3-1', 'I3-2', 'I3-3']),
