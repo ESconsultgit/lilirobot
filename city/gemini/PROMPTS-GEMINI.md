@@ -507,7 +507,7 @@ Bottom row, the SAME two vehicles seen from the BACK, every vehicle drives towar
 Isometric view, exactly the same angle as the roads in Image 1. Same style as Image 1: cute cartoon city-builder game art for children, bright saturated colors, soft clean dark outlines. No text, no letters, no numbers, no logos, no people visible. Landscape image, 16:9.
 ```
 
-## Étape 15 — Parking à étages (2 × 2)
+## Étape 15 — Parking à étages (2 × 2) ✅ (`sources/parking.jpg`)
 
 Joindre seulement la planche de style (Image 1).
 
