@@ -506,3 +506,15 @@ Bottom row, the SAME two vehicles seen from the BACK, every vehicle drives towar
 
 Isometric view, exactly the same angle as the roads in Image 1. Same style as Image 1: cute cartoon city-builder game art for children, bright saturated colors, soft clean dark outlines. No text, no letters, no numbers, no logos, no people visible. Landscape image, 16:9.
 ```
+
+## Étape 15 — Parking à étages (2 × 2)
+
+Joindre seulement la planche de style (Image 1).
+
+```
+Image 1 is the style reference. Draw ONE building on ONE diamond-shaped ground plate that covers 2 x 2 tiles, exactly the same plate shape, thickness and angle as in Image 1.
+
+A cute multi-storey car park: 4 open concrete floors with low walls, we can see small colorful cars parked on each floor, a ramp spiraling up on one side, a flat top floor with more parked cars and a few lamp posts, a barrier gate at the entrance, a big plain blue sign panel without letters, a few small trees on the sidewalk. The plate takes about 80% of the image width.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no "P" letter, no logos, no people. Square image, 1:1.
+```

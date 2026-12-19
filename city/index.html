@@ -167,6 +167,7 @@ const T={
  nuke:{n:'Centrale nucléaire',e:'☢️',s:3,cost:40000,up:500,mw:2000,poll:14,pr:5,cat:'elec',col:'#d7dde3',h:44,un:3000,d:'2000 MW sans fumée. Les habitants n’aiment pas vivre juste à côté : plante des arbres autour'},
  busstop:{n:'Arrêt de bus',e:'🚏',s:1,cost:200,up:8,tr:'bus',r:5,cat:'transp',col:'#4fc3f7',h:8,un:1000,nearRoad:1,d:'Moins de voitures : les habitants autour (5 cases) prennent le bus'},
  tramst:{n:'Station de tram',e:'🚉',s:1,cost:900,up:25,tr:'tram',r:8,cat:'transp',col:'#ef5350',h:10,un:2500,nearTram:1,d:'Beaucoup moins de voitures autour (8 cases). À poser à côté d’une ligne de tram'},
+ parking:{n:'Parking à étages',e:'🅿️',s:2,cost:3000,up:40,cat:'transp',col:'#9aa5b1',h:22,un:1500,nearRoad:1,r:6,d:'Les clients des magasins (6 cases) s’y garent : moins de bouchons. Personne ne veut habiter juste à côté : à construire près des magasins ou en bord de ville'},
  castle:{n:'Château de Lili',e:'🏰',s:3,cost:15000,up:50,r:24,svc:'parc',cat:'spec',col:'#f5b8d6',h:42,unQ:2,uniq:1,tour:100,d:'+8 de bonheur, gros parc, 100 touristes par mois'},
 };
 // Outils en ligne, zones
@@ -230,7 +231,7 @@ function newCity(diff,seed){const sc=1;
 function initR(){
  R={bid:new Int32Array(NN),byId:new Map(),pow:new Uint8Array(NN),wat:new Uint8Array(NN),comp:new Int32Array(NN),wcomp:new Int32Array(NN),
   poll:new Float32Array(NN),traf:new Float32Array(NN),cong:new Float32Array(NN),wcov:new Uint8Array(NN),
-  cov:{bus:new Float32Array(NN),tram:new Float32Array(NN),sante:new Float32Array(NN),police:new Float32Array(NN),pomp:new Float32Array(NN),edu:new Float32Array(NN),parc:new Float32Array(NN)},
+  cov:{park:new Float32Array(NN),parkN:new Float32Array(NN),bus:new Float32Array(NN),tram:new Float32Array(NN),sante:new Float32Array(NN),police:new Float32Array(NN),pomp:new Float32Array(NN),edu:new Float32Array(NN),parc:new Float32Array(NN)},
   vis:new Int32Array(NN),par:new Int32Array(NN),dist:new Int16Array(NN),tok:0,st:{pop:0},hot:[],maxTraf:1};
  rebuildIndex();
 }
@@ -352,6 +353,7 @@ function calcCoverage(){
  for(const b of S.B){const t=T[b.t];if(!t)continue;
   if(t.svc&&t.r&&(b.p||t.cat==='loisir'||b.t==='castle')){let f=eff(t.svc);if(t.svc!=='parc'&&S.closed&&t.svc==='edu')f=0;if(t.svc==='parc'&&S.closed)f*=0.3;stamp(R.cov[t.svc],b,t.r,f,true);}
   if(t.tr&&(t.tr==='bus'||b.p))stamp(R.cov[t.tr],b,t.r,1,true);
+  if(b.t==='parking'){stamp(R.cov.park,b,t.r,1,true);stamp(R.cov.parkN,b,3,1,true);}
   if(t.rad&&(b.p||b.t==='dump')){const cx=b.x+b.s/2,cy=b.y+b.s/2;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+0.5-cx,y+0.5-cy)<=t.rad)R.wcov[idx(x,y)]=1;}
  }
 }
@@ -387,9 +389,9 @@ function calcTraffic(){
    for(const[dx,dy]of D4){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(S.road[j]&&vis[j]!==tok){vis[j]=tok;par[j]=i;dist[j]=dist[i]+1;q.push(j);}}}
  }
  const tshare=tripsT?tripsC/tripsT:share;st.transit=tripsT?clamp(1-tripsC/(tripsT*share),0,1):0;st.carShareReal=tshare;
- for(const b of S.B){if(b.a<0||b.ab)continue;if(b.t==='C'&&b.p)traf[b.a]+=b.jobs*0.6*tshare;if(b.t==='I'&&b.p)traf[b.a]+=b.jobs*0.3;}
+ for(const b of S.B){if(b.a<0||b.ab)continue;if(b.t==='C'&&b.p)traf[b.a]+=b.jobs*0.6*tshare*(1-0.5*R.cov.park[idx(b.x,b.y)]);if(b.t==='I'&&b.p)traf[b.a]+=b.jobs*0.3;}
  const rf=0.6+0.4*Math.min(1,S.bud.routes/100);let nr=0,nj=0,mx=1;R.hot=[];
- for(let i=0;i<NN;i++){if(!S.road[i]){cong[i]=0;continue;}nr++;const cap=(S.road[i]>=2?170:60)*rf;cong[i]=traf[i]/cap;if(cong[i]>1)nj++;if(traf[i]>0){R.hot.push(i);if(traf[i]>mx)mx=traf[i];}}
+ for(let i=0;i<NN;i++){if(!S.road[i]){cong[i]=0;continue;}nr++;const cap=(S.road[i]>=2?170:60)*rf*(1+0.3*R.cov.park[i]);cong[i]=traf[i]/cap;if(cong[i]>1)nj++;if(traf[i]>0){R.hot.push(i);if(traf[i]>mx)mx=traf[i];}}
  R.maxTraf=mx;st.jam=nr?nj/nr:0;st.cars=cars;st.roads=nr;
  for(const b of Rs){let s=0,n=0;for(const p of b.paths){for(const k of p.t)s+=cong[k]*p.n;n+=p.t.length*p.n;}b.cg=n?s/n:0;}
 }
@@ -453,10 +455,10 @@ function calcHappy(){
  let pollS=0,pollN=0;
  for(const b of S.B){if(!isZ(b))continue;const i=idx(b.x,b.y),c=R.cov;
   const near=(()=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=b.x+dx,y=b.y+dy;if(inb(x,y)&&S.ter[idx(x,y)]===1)return 1;}return 0;})();
-  b.lv=clamp(35+Math.min(8,(R.green?R.green[i]:0)*0.8)+26*c.parc[i]+12*c.edu[i]+8*c.police[i]+6*c.sante[i]+near*10-R.poll[i]*0.5-(b.cr||0)*0.2-(R.cong[b.a]||0)*6,0,100);
+  b.lv=clamp(35+Math.min(8,(R.green?R.green[i]:0)*0.8)+26*c.parc[i]+12*c.edu[i]+8*c.police[i]+6*c.sante[i]+near*10-R.poll[i]*0.5-c.parkN[i]*(b.t==='R'?10:0)-(b.cr||0)*0.2-(R.cong[b.a]||0)*6,0,100);
   pollS+=R.poll[i]*(b.pop+b.jobs);pollN+=b.pop+b.jobs;
   if(b.t!=='R')continue;
-  let h=56+bonus+10*c.sante[i]+8*c.police[i]+6*c.pomp[i]+8*c.edu[i]+10*c.parc[i]-R.poll[i]*0.45-(b.cr||0)*0.25-(trashy(b)?14:0)-Math.min(2,b.cg||0)*10
+  let h=56+bonus+10*c.sante[i]+8*c.police[i]+6*c.pomp[i]+8*c.edu[i]+10*c.parc[i]-R.poll[i]*0.45-c.parkN[i]*12-(b.cr||0)*0.25-(trashy(b)?14:0)-Math.min(2,b.cg||0)*10
    -(S.tax.r-9)*2*DIFF[S.diff].k-S.tax.car*1-job*40*clamp((R.st.pop-80)/300,0,1)-(b.p?0:25)-(b.w?0:25)-(S.epi&&!S.epi.over?12:0)-(S.closed?8:0)+(near?4:0);
   b.hap=clamp(h,0,100);hs+=b.hap*b.pop;hn+=b.pop;eduS+=c.edu[i]*b.pop;
  }
@@ -469,12 +471,12 @@ function grow(){
  const dem=S.dem;
  for(let i=0;i<NN;i++){if(!S.zt[i]||R.bid[i])continue;const x=i%N,y=(i/N)|0;const d=dem[ZT[S.zt[i]]];
   // près des usines et des centrales, les habitants viennent difficilement (sauf si des arbres réduisent la pollution)
-  const pf=S.zt[i]===1?clamp(1-(R.poll[i]-15)/35,0.08,1):1;
+  const pf=S.zt[i]===1?clamp(1-(R.poll[i]-15)/35,0.08,1)*(1-0.6*R.cov.parkN[i]):1;
   if(d>0&&R.pow[i]&&R.wat[i]&&roadNear(x,y,1)>=0&&rnd()<(0.05+0.25*d)*boost()*pf)addZB(x,y);}
  for(const b of [...S.B]){if(!isZ(b))continue;const d=dem[b.t];
   const ok=b.p&&b.w&&b.a>=0;
   if(b.ab){if(ok&&d>0.2&&rnd()<0.1){b.ab=0;b.bad=0;b.occ=0.2;}else{b.pop=0;b.jobs=0;continue;}}
-  const pf=b.t==='R'?clamp(1-(R.poll[idx(b.x,b.y)]-15)/35,0.1,1):1;
+  const pf=b.t==='R'?clamp(1-(R.poll[idx(b.x,b.y)]-15)/35,0.1,1)*(1-0.6*R.cov.parkN[idx(b.x,b.y)]):1;
   if(ok&&!(b.t==='R'&&b.hap<25)){b.bad=0;b.occ=clamp(b.occ+0.08*d*boost()*pf,0.05,1);if(b.t==='R'&&pf<0.4&&b.occ>0.6)b.occ-=0.05;
    const mx=b.lv<42?1:b.lv<65?2:3;
    if(b.occ>0.95&&d>0.1&&b.lvl<mx&&rnd()<0.15){b.lvl++;b.occ=0.65;}
@@ -520,7 +522,8 @@ function events(){
  if(st.mwShort>0)hooks.alert('pow','E','⚡ Il manque de l’électricité ! Des maisons sont dans le noir : construis une autre centrale.');
  if(st.wShort>0)hooks.alert('wat','L','💧 Il n’y a plus assez d’eau : construis un pompage ou un château d’eau.');
  if((st.trashShare||0)>0.15)hooks.alert('tr','L','🗑️ Les poubelles s’entassent ! Il faut une décharge ou un centre de tri près des maisons.');
- if((st.jam||0)>0.12)hooks.alert('jam','E',S.maxPop>=1000?'🚗 Bouchons ! Pose des arrêts de bus 🚏'+(S.maxPop>=2500?' et des lignes de tram 🚋':'')+' près des maisons, ou des avenues.':'🚗 Bouchons ! Ajoute des routes, transforme-les en avenues, ou mets une taxe sur les voitures.');
+ if((st.jam||0)>0.12)hooks.alert('jam','E',S.maxPop>=1000?'🚗 Bouchons ! Pose des arrêts de bus 🚏'+(S.maxPop>=2500?' et des lignes de tram 🚋':'')+' près des maisons'+(S.maxPop>=1500?', et des parkings 🅿️ près des magasins.':', ou des avenues.'):'🚗 Bouchons ! Ajoute des routes, transforme-les en avenues, ou mets une taxe sur les voitures.');
+ {let pk=0;for(const b of S.B)if(b.t==='R'&&R.cov.parkN[idx(b.x,b.y)]>0)pk++;if(pk>=2)hooks.alert('parkR','L','🅿️ Personne ne veut habiter à côté d’un parking : construis-les près des magasins 🏪 ou au bord de la ville.');}
  {let pr=0;for(const b of S.B)if(b.t==='R'&&R.poll[idx(b.x,b.y)]>35)pr++;if(pr>=3)hooks.alert('pollR','L','🏭 Les habitants n’aiment pas vivre près des usines et des centrales : plante des arbres 🌳 autour pour réduire la pollution !');}
  if((st.crime||0)>35)hooks.alert('crime','L','🚨 Il y a beaucoup de vols : construis des postes de police.');
  if(S.money<0)hooks.alert('money','E','💸 La caisse est vide ! Monte un peu les impôts ou baisse les dépenses dans 💰 Budget.');
@@ -906,7 +909,7 @@ const CATS=[
  {k:'road',i:'bus',n:'Routes',t:['road','ave']},
  {k:'zone',s:'R1-1',n:'Zones',t:['zR1','zR2','zR3','zC1','zC2','zC3','zI1','zI2','zI3','zF1','unzone']},
  {k:'tour',s:'eiffel',n:'Monuments',t:['atomium','colisee','eiffel','liberty','sagrada','burj']},
- {k:'transp',s:'busstop',n:'Transports',t:['busstop','tram','tramst']},
+ {k:'transp',s:'busstop',n:'Transports',t:['busstop','tram','tramst','parking']},
  {k:'elec',s:'wind',n:'Électricité',t:['coal','wind','solar','nuke','line']},
  {k:'eau',i:'goutte',n:'Eau',t:['pump','tower','sewage','pipe']},
  {k:'dech',i:'poubelle',n:'Déchets',t:['dump','recycle','incin']},
@@ -1064,7 +1067,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 28</small></div>`);
+ <small>Lili City · version 29</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};
