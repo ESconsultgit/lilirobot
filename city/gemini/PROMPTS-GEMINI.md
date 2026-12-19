@@ -483,7 +483,7 @@ A friendly cartoon nuclear power plant: two big round white cooling towers with 
 Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no radiation symbol, no people. Square image, 1:1.
 ```
 
-### 14b — Arrêt de bus et station de tram (2 × une case)
+### 14b — Arrêt de bus et station de tram (2 × une case) ✅ (`sources/bus-tram-arrets.jpg`)
 
 ```
 Image 1 is the style reference. Draw TWO small buildings side by side, each on its own small diamond-shaped ground plate of ONE tile, exactly the same plate shape, thickness and angle as in Image 1, with magenta space between them.

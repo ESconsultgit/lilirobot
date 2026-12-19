@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 26), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 27), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -186,6 +186,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v27 (19/12)** — images Gemini de l'arrêt de bus et de la station de tram (`sources/bus-tram-arrets.jpg`, sprites `busstop`, `tramst`) ; l'onglet Transports a l'image de l'arrêt.
 - **v26 (19/12)** — image Gemini de la centrale nucléaire (`sources/centrale-nucleaire.jpg`, sprite `nuke`).
 - **v25 (19/12)** — transports en commun, centrale nucléaire, habitants qui fuient la pollution :
   - onglet 🚌 **Transports** : 🚏 arrêt de bus (dès 1 000 hab., 200 L$, près d'une route, portée 5 cases : −35 % de voitures pour les maisons autour), 🚋 ligne de tram (dès 2 500 hab., 60 L$/case : une avenue avec rails, `S.road = 3`), 🚉 station de tram (900 L$, à côté d'une ligne, électricité, portée 8 cases : −60 % de voitures). Part de la voiture par maison (`b.share`), stats « 🚌 Bus et tram : x % des trajets ». Des bus roulent parmi les voitures (`k = 7`), des trams sur les rails (`k = 8`, 2 par station). Entretien compté dans « Routes et transports ».
