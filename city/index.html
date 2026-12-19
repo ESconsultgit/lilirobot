@@ -766,9 +766,13 @@ function carPose(c){
  const oi=[-din[1]*L,din[0]*L],oo=[-dout[1]*L,dout[0]*L];
  const e0=[cx-din[0]/2+oi[0],cy-din[1]/2+oi[1]],e1=[cx+dout[0]/2+oo[0],cy+dout[1]/2+oo[1]];
  const dot=din[0]*dout[0]+din[1]*dout[1];
- let k;if(dot>0)k=[(e0[0]+e1[0])/2,(e0[1]+e1[1])/2];else if(dot===0)k=[cx+oi[0]+oo[0],cy+oi[1]+oo[1]];else k=[cx+din[0]*0.35,cy+din[1]*0.35];
- const v=1-u;const x=v*v*e0[0]+2*v*u*k[0]+u*u*e1[0],y=v*v*e0[1]+2*v*u*k[1]+u*u*e1[1];
- const hx=v*(k[0]-e0[0])+u*(e1[0]-k[0]),hy=v*(k[1]-e0[1])+u*(e1[1]-k[1]);
+ // trajet en segments droits (tout droit, puis on tourne au croisement des files) : la voiture avance toujours dans l'axe de son image, jamais de biais
+ let pts;if(dot>0)pts=[e0,e1];else if(dot===0)pts=[e0,[cx+oi[0]+oo[0],cy+oi[1]+oo[1]],e1];
+ else pts=[e0,[cx+din[0]*0.1+oi[0],cy+din[1]*0.1+oi[1]],[cx+din[0]*0.1+oo[0],cy+din[1]*0.1+oo[1]],e1];
+ const seg=[];let tot=0;for(let q=0;q<pts.length-1;q++){const l=Math.hypot(pts[q+1][0]-pts[q][0],pts[q+1][1]-pts[q][1]);seg.push(l);tot+=l;}
+ let dd=u*tot,q=0;while(q<seg.length-1&&dd>seg[q]){dd-=seg[q];q++;}
+ const A=pts[q],B=pts[q+1],f=seg[q]?Math.min(1,dd/seg[q]):0;
+ const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f,hx=B[0]-A[0],hy=B[1]-A[1];
  return{T,x,y,hx,hy,u,din,dout};}
 // vues de face dessinées vers le bas à gauche (et non à droite) par Gemini : cabriolet, 4x4, camionnette
 const FRONTL={4:1,5:1,6:1};
@@ -776,7 +780,7 @@ function carDepth(c){const q=carPose(c);return q.x+q.y;}
 function drawCar(c){const z=cam.z;const q=carPose(c);const p=P2(q.x,q.y);p[1]-=bridgeLift(q.x,q.y);
  // 4 directions : vue de face (vers le bas) ou de dos (vers le haut), retournée pour l'autre axe
  // demi-tour : de côté au milieu (elle passe sur l'autre file), sinon direction d'arrivée puis de sortie
- const ut=q.din[0]*q.dout[0]+q.din[1]*q.dout[1]<0;const dd=ut&&q.u>0.3&&q.u<0.7?[q.din[1],-q.din[0]]:q.u<0.5?q.din:q.dout;let dx=dd[0],dy=dd[1];
+ let dx=0,dy=0;if(Math.abs(q.hx)>=Math.abs(q.hy))dx=Math.sign(q.hx)||1;else dy=Math.sign(q.hy);
  const k='car-'+(c.k||1)+'-'+((dx>0||dy>0)?'f':'b'),m=OBJ[k],im=IMG[k];
  if(m&&im&&im.complete&&im.naturalWidth){const sc=TW*z/256*0.85;const flip=(dy!==0)!==(FRONTL[c.k]&&(dx>0||dy>0));ctx.save();ctx.translate(p[0],p[1]);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-m[2]*sc,-m[3]*sc,m[0]*sc,m[1]*sc);ctx.restore();return;}
  const w=(c.k>=7?10:5)*z,hgt=(c.k>=7?4:3)*z;ctx.fillStyle=c.k===7?'#fbc02d':c.k===8?'#e53935':c.c;ctx.fillRect(p[0]-w/2,p[1]-hgt-1*z,w,hgt);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(p[0]-w/4,p[1]-hgt-1*z,w/2,hgt*0.5);}
@@ -1067,7 +1071,7 @@ function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div style="display:fl
  <button class="btn" id="mQuit">${ic('joueurs')}Changer de joueur</button><button class="btn g" id="mHelp">${ic('regles')}Comment on joue ?</button>
  <button class="btn g" id="mFull">${ic('plein-ecran')}Plein écran</button><button class="btn r" id="mReset">${ic('recommencer')}Recommencer ma ville</button>
  ${DEV?'<button class="btn p" id="mDev">🧪 +50 000 L$</button><button class="btn p" id="mDev2">🧪 +12 mois</button>':''}
- <small>Lili City · version 30</small></div>`);
+ <small>Lili City · version 31</small></div>`);
  $('#mQuit').onclick=()=>{save(true);closePanel();showHome();};$('#mHelp').onclick=openHelp;
  $('#mFull').onclick=()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});closePanel();};
  $('#mReset').onclick=()=>{if(!confirmBox())return;};

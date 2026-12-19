@@ -5,7 +5,7 @@
 
 - **Adresse prévue** : https://lilirobot.com/city/
 - **Code** : `city/index.html` (tout le jeu tient dans ce fichier), `city/sw.js` (hors connexion), `city/manifest.webmanifest`, icônes, `city/img/b/` (sprites des bâtiments), `city/gemini/` (prompts, planches sources, script de découpage)
-- **Statut** : en ligne (version 30), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
+- **Statut** : en ligne (version 31), avec les bâtiments Gemini, l'icône et le mode hors connexion ; dans le menu Détente du site (`assets/menu.js`, ligne dans `JEUX`).
 
 _Ce document est à mettre à jour à chaque évolution du jeu._
 
@@ -186,6 +186,7 @@ Voir `gemini/PROMPTS-GEMINI.md` : planche de style, puis maisons, commerces, ind
 
 ## Historique des versions
 
+- **v31 (19/12)** — virages des voitures, bus et trams en segments droits (`carPose`) : la voiture va tout droit dans sa file jusqu'au croisement des files, puis repart tout droit dans la nouvelle direction (demi-tour : avance, traverse, repart). Avant, la courbe faisait avancer les véhicules en biais dans chaque carrefour, avec une image qui ne peut regarder que dans 4 directions : ils paraissaient de travers. L'image suit maintenant exactement le segment parcouru.
 - **v30 (19/12)** — image Gemini du parking à étages (`sources/parking.jpg`, sprite `parking`).
 - **v29 (19/12)** — 🅿️ parking à étages (onglet Transports, dès 1 500 hab., 3 000 L$, 2 × 2, près d'une route) : les clients des magasins à 6 cases s'y garent (moitié moins de voitures autour des commerces) et les routes autour ont 30 % de place en plus ; mais à 3 cases autour, les maisons poussent mal (−60 %), le bonheur baisse (−12) et la valeur du terrain aussi. Livia prévient si des maisons sont à côté d'un parking. Test : 3 parkings près des commerces, bouchons de 8 % à 5 %. 
 - **v28 (19/12)** — images Gemini du bus et du tram (`sources/bus-tram.jpg`, découpée en deux moitiés pour `cut_objets.py` : `car-7-f/b` bus, `car-8-f/b` tram, échelle 0,2). Les voitures laissent plus de place derrière un bus ou un tram. Les véhicules sont aussi chargés avec `?v=taille`.
