@@ -468,3 +468,41 @@ Same style as Image 1: cute cartoon isometric city-builder game art for children
 ```
 
 ✅ 13b reçu (`sources/burj-khalifa.jpg`, sprite `burj`, 759 × 1467). Monuments en ligne (v24).
+
+## Étape 14 — Centrale nucléaire, bus et tram
+
+Joindre seulement la planche de style (Image 1).
+
+### 14a — Centrale nucléaire (3 × 3)
+
+```
+Image 1 is the style reference. Draw ONE building on ONE large diamond-shaped ground plate that covers 3 x 3 tiles, exactly the same plate shape, thickness and angle as in Image 1.
+
+A friendly cartoon nuclear power plant: two big round white cooling towers with soft white steam clouds coming out of the top, a round reactor dome building with a light grey roof, a small office building, yellow and green stripes on the walls, a fence, a few trees and a parking lot. Clean and friendly, not scary. The plate takes about 85% of the image width; zoom out so the whole plant and the steam fit in the image.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no radiation symbol, no people. Square image, 1:1.
+```
+
+### 14b — Arrêt de bus et station de tram (2 × une case)
+
+```
+Image 1 is the style reference. Draw TWO small buildings side by side, each on its own small diamond-shaped ground plate of ONE tile, exactly the same plate shape, thickness and angle as in Image 1, with magenta space between them.
+
+Left: a cute bus stop: a small glass shelter with a curved blue roof, a bench inside, a tall pole with a round plain yellow sign without letters, a small flower bed, on a paved sidewalk plate.
+Right: a cute tram station: a longer platform with a red and white canopy roof on thin posts, two benches, a ticket machine, a plain red sign panel without letters, a small tree, on a paved plate.
+
+Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Landscape image, 16:9.
+```
+
+### 14c — Bus et tram (véhicules, sans dalle)
+
+Découpage : `cut_objets.py` comme les voitures (2 rangées).
+
+```
+Image 1 is the style reference. Draw 4 vehicles on a solid flat #FF00FF magenta background, well separated, in 2 rows, with a soft dark shadow under each, no ground plate.
+
+Top row, seen from the FRONT, every vehicle drives towards the BOTTOM RIGHT corner of the image (its front, windshield and headlights face the bottom right): left a cute yellow city bus, right a cute red and white modern tram (one long tram car with a pantograph on the roof).
+Bottom row, the SAME two vehicles seen from the BACK, every vehicle drives towards the TOP LEFT corner of the image (we see the rear lights at the bottom right): left the yellow bus, right the red and white tram.
+
+Isometric view, exactly the same angle as the roads in Image 1. Same style as Image 1: cute cartoon city-builder game art for children, bright saturated colors, soft clean dark outlines. No text, no letters, no numbers, no logos, no people visible. Landscape image, 16:9.
+```
