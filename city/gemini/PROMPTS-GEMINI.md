@@ -494,7 +494,7 @@ Right: a cute tram station: a longer platform with a red and white canopy roof o
 Same style as Image 1: cute cartoon isometric city-builder game art for children, bright saturated colors, soft clean dark outlines, friendly rounded shapes. Isometric view seen from the south, exactly the same angle as Image 1, no perspective, vertical edges perfectly vertical. Light from the top-left. Solid flat #FF00FF magenta background, no cast shadow on the background, no text, no letters, no numbers, no logos, no people. Landscape image, 16:9.
 ```
 
-### 14c — Bus et tram (véhicules, sans dalle)
+### 14c — Bus et tram (véhicules, sans dalle) ✅ (`sources/bus-tram.jpg` ; les deux rangées se touchaient : couper l’image en deux moitiés avant `cut_objets.py`)
 
 Découpage : `cut_objets.py` comme les voitures (2 rangées).
 
