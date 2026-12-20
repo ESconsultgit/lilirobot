@@ -16,6 +16,6 @@ for r in range(2):
     assert len(rows[r])==5,len(rows[r])
     for c,o in enumerate(rows[r]):
         sub=rgba[o].copy();im=Image.fromarray(sub);bb=im.getbbox();im=im.crop(bb)
-        h=im.height;im=im.resize((max(1,round(im.width*160/h)),160),Image.LANCZOS) if h>160 else im
+        import os;os.makedirs('img/ag',exist_ok=True);im.copy().resize((round(im.width*min(1,420/im.height)),min(420,im.height)),Image.LANCZOS).save(f'img/ag/{NOMS[r][c]}.webp',quality=88);h=im.height;im=im.resize((max(1,round(im.width*160/h)),160),Image.LANCZOS) if h>160 else im
         im.save(f'img/a/{NOMS[r][c]}.webp',quality=90);out[NOMS[r][c]]=[im.width,im.height];print(NOMS[r][c],im.size)
 json.dump(out,open('img/a/betes.json','w'))

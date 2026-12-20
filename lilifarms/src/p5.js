@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 44';
+const VERSION_TXT='version 45';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -196,7 +196,7 @@ function forageInfo(){const st=S.stock,V=S.an.vache;const need=V.c.length*18+V.h
  const have=st.ensil*330+st.foin*850+st.paille*440;const m=month(),past=S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&m>=4&&m<=9;
  return{need,have,days:need?have/need/(past?0.35:1):999,past,herb:past?S.P[S.pasture].herb:0};}
 function feedBox(k){if(!['vache','bbb','brebis'].includes(k)||!nAn(k))return'';const f=forageInfo(),a=S.an[k];const ms=a.ms??1;
- const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',f.days>=999?'—':'environ '+fmt(Math.floor(f.days))+' jours'],['Pâture',f.past?parName(S.pasture)+(f.herb<0.6?' (presque plus d’herbe !)':' (de l’herbe fraîche)'):'non (dans l’étable)']]);
+ const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',f.days>=365?'plus d’un an':'environ '+fmt(Math.floor(f.days))+' jours'],['Pâture',f.past?parName(S.pasture)+(f.herb<0.6?' (presque plus d’herbe !)':' (de l’herbe fraîche)'):'non (dans l’étable)']]);
  if(ms<0.85&&f.days>=3)t+=`<p class="okb">${fi('ok')} Il y a de nouveau à manger : ${k==='vache'?'le lait revient':'elles reprennent des forces'} dès demain.</p>`;
  else if(ms<0.85)t+=`<p class="kob">${fi('attention')} Elles n’ont pas assez à manger (${pct(Math.min(1,ms))}) : ${k==='vache'?'presque plus de lait, et ':''}elles vont tomber malades. Achète du foin, mets-les en pâture (mai à octobre) ou récolte de l’herbe et du maïs pour l’ensilage.</p>`;
  else if(f.days<20)t+=`<p class="kob">${fi('attention')} Les réserves seront bientôt vides : pense au foin ou à l’ensilage.</p>`;
@@ -216,7 +216,7 @@ function openAnimals(focus){const A=S.an;const V=A.vache;let h=`<h2>${fi('animau
  const sick=k=>nAn(k)&&A[k].h<60;
  if(focus){const k=focus,sp=SP[k],a=A[k],n=nAn(k),c=capSp(k),built=S.bld[sp.b];const yg={vache:'veau',bbb:'veauB',porc:'porcelet',brebis:'agneau',poule:'coq'}[k];
   const body=`<p>${sp.d}.</p>${ADESC[k]?`<p>${ADESC[k]}</p>`:''}`+(built?`${rowsT([['Dans la ferme',fmt(n)+' / '+fmt(c)+' places'],...(n?[['Santé',wbar(a.h/100,true)+' '+Math.round(a.h)+' %'],['Nourriture',wbar(a.ms??1,true)+' '+pct(Math.min(1,a.ms??1))]]:[])])}<div class="small">${D[k][0]}</div>${feedBox(k)}${sick(k)?'<p class="kob">'+fi('malade')+' Tes bêtes sont malades : appelle la vétérinaire !</p>':''}`:`<p class="kob">⚠️ Il faut d’abord construire : ${BLD[sp.b].n}.</p>`);
-  openPanel(fiche(`<img class="pic" src="img/a/${k}.webp" alt=""><img class="pic2" src="img/a/${yg}.webp" alt="">`,sp.n,'',body,built?`${D[k][1]}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">${fi('veto')} Vétérinaire ${money(150+n*8)}</button>`:''}`:`<button class="btn" id="goB">Voir les bâtiments</button>`,1));zoomable();
+  openPanel(fiche(`<img class="pic" src="img/ag/${k}.webp" alt=""><img class="pic2" src="img/ag/${yg}.webp" alt="">`,sp.n,'',body,built?`${D[k][1]}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">${fi('veto')} Vétérinaire ${money(150+n*8)}</button>`:''}`:`<button class="btn" id="goB">Voir les bâtiments</button>`,1));zoomable();
   $('#back').onclick=()=>openAnimals();const bf=$('#bFoin');if(bf)bf.onclick=()=>{const c=10*price('foin')*1.25;if(S.money<c){toast('Pas assez de L$');return;}pay('Fourrage',c);S.stock.foin+=10;toast('Foin livré !');openAnimals(k);hud();};const gb=$('#goB');if(gb)gb.onclick=()=>openBld(sp.b);}
  else{h+='<div class="cards2">'+Object.keys(SP).map(k=>{const sp=SP[k],n=nAn(k),built=S.bld[sp.b];return`<button class="mc" data-an="${k}"><img class="pic" src="img/a/${k}.webp" alt=""><b>${sp.n}</b><small>${built?fmt(n)+' / '+fmt(capSp(k)):'🔒 '+BLD[sp.b].n+' à construire'}</small>${built&&n?`<i class="wb"><i style="width:${Math.round(A[k].h)}%;background:${A[k].h>70?'#43a047':A[k].h>40?'#ffb300':'#e53935'}"></i></i>`:''}${sick(k)?'<span class="tag r">malades</span>':''}</button>`;}).join('')+'</div>';
  const pre=[...ownIt()].filter(id=>S.P[id].kind==='pre');
