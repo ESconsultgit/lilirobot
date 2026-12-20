@@ -128,7 +128,10 @@ function drawBld(k){const b=BLD[k],lv=S.bld[k]||0;const[dx,dy,w,d]=b.at;const x=
   if(k==='maison'&&isNight()){const p=P2(x+w-0.12,y+0.9);ctx.fillStyle='#ffe27a';ctx.fillRect(p[0]-2*z,p[1]-10*z,4*z,4*z);}}
  if(top&&z>0.55&&k!=='maison'&&k!=='hangar'){ctx.globalAlpha=0.9;emoji(b.e,top[0],top[1]-8*z,13*z);ctx.globalAlpha=1;}
 }
-function drawPoi(p){const z=cam.z;const h={coop:30,laiterie:16,notaire:18,conc:14,abattoir:12,marche:6,eglise:34,sucrerie:24}[p.k]||14;let top;
+// taille (en cases) de l'image Gemini d'un bâtiment du village, posée dans le coin bas de sa place
+const PSZ={coop:3,conc:3,sucrerie:3,laiterie:2,notaire:2,abattoir:2,marche:2,eglise:1};
+function drawPoi(p){const z=cam.z;
+ if(SPR[p.k]){const s=PSZ[p.k]||2;const top=bSprite(p.k,p.x+p.w-s,p.y+p.h-s);if(top){if(z>0.45)label(p.n,top[0],top[1]+4*z,clamp(12*z,9,15));return;}}const h={coop:30,laiterie:16,notaire:18,conc:14,abattoir:12,marche:6,eglise:34,sucrerie:24}[p.k]||14;let top;
  if(p.k==='coop'){for(let s=0;s<3;s++)top=cyl(p.x+0.6+s,p.y+1.6,0.45,48,'#cfd6dc','#e9edf0');box(p.x+0.2,p.y+2.4,p.w-0.4,1.4,14,'#b0b8c0',4,'#8d9aa6');}
  else if(p.k==='sucrerie'){box(p.x+0.3,p.y+0.4,p.w-0.6,p.h-0.8,h,p.col,6,'#8d8d85');const c=P2(p.x+1,p.y+1);cyl(p.x+1,p.y+1,0.2,60,'#a85a3a');top=P2(p.x+p.w/2,p.y+p.h/2);top[1]-=40*z;}
  else if(p.k==='marche'){for(let s=0;s<3;s++)box(p.x+0.2+s*1.25,p.y+0.4,1,1.1,8,['#ff9ac2','#ffd84d','#8fd0ff'][s],5,['#e0569b','#e0a800','#2f7dd1'][s]);top=P2(p.x+p.w/2,p.y+p.h/2);top[1]-=26*z;}
