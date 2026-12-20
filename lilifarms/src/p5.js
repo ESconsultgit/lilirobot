@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 37';
+const VERSION_TXT='version 38';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -233,7 +233,7 @@ function openObj(){const q=QUESTS[S.q];let h=`<h2>${ic('objectif')} Objectifs</h
  h+='<h3>Toutes les quêtes</h3><div class="list">'+QUESTS.map((x,k)=>`<div class="it${k>S.q?' lock':''}"><span class="e">${k<S.q?'✅':x.e}</span><span class="t"><b>${x.n}</b><small>${x.d}</small></span></div>`).join('')+'</div>';
  h+=`<p>${['Papy Jules ne donne plus de conseils : c’est toi le chef !','Papy Jules ne prévient plus que des gros oublis.','Papy Jules te propose chaque étape.'][helpLevel()]} Toutes les infos restent dans 📖 Aide.</p>`;openPanel(h);}
 function openWin(q){const nx=QUESTS[S.q];openPanel(`<img src="img/papy-content.webp" alt="" style="float:right;height:150px;margin:28px 0 0 8px"><h2>${ic('trophee')} Quête réussie : ${q.e} ${q.n} !</h2><p style="font-size:18px">Récompense : <b>${q.rw?money(q.rw)+' L$':''}${q.gift||''}</b></p>${S.q===3?'<p>À partir de maintenant, Papy Jules te laisse faire : il ne prévient plus que des oublis importants.</p>':''}${S.q===6?'<p>Papy Jules ne donne plus de conseils : tu sais tout faire ! Toutes les infos sont dans 📖 Aide.</p>':''}${nx?`<p>Quête suivante : <b>${nx.e} ${nx.n}</b> — ${nx.d}</p>`:''}<div class="btns"><button class="btn" id="wOk">Continuer</button></div>`);$('#wOk').onclick=closePanel;hud();}
-function openHelp(tab){const T=[['cal','📅 Calendrier'],['iti','🌾 Les travaux'],['bet','🐄 Les bêtes'],['mac','🚜 Machines'],['ter','🗺️ Terres et argent'],['ast','💡 Astuces']];
+function openHelp(tab){const T=[['cal','📅 Calendrier'],['iti','🌾 Les travaux'],['bet','🐄 Les bêtes'],['mac','🚜 Machines'],['ter','🗺️ Terres et argent'],['ast','✨ Astuces']];
  let h=`<h2>📖 Aide</h2><div class="tabs">${T.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div><div class="help">`;
  if(tab==='cal')h+=`<table class="t"><tr><th>Culture</th><th>Semis</th><th>Récolte</th><th>Rendement</th><th>Semer avec</th><th>Récolter avec</th></tr>${Object.keys(CROPS).map(k=>{const c=CROPS[k];return`<tr><td>${c.e} ${c.n}${c.leg&&S.q<6?' 🔒':''}</td><td>${c.sow.map(m=>MOISC[m]).join(', ')}</td><td>${c.grass?'—':MOISC[Math.round(c.sow[0]+c.m)%12]}</td><td>${c.y?c.y+' t/ha'+(c.st?' + '+c.st+' t de paille':''):'—'}</td><td>${TYN[c.sem]}</td><td>${c.rec?TYN[c.rec]+(c.coupe?' + coupe à maïs':''):'—'}</td></tr>`;}).join('')}</table><p>Le mois de semis compte : un mois avant ou après, c’est encore possible mais −15 %. Hors saison, on ne peut pas semer.</p>`;
  if(tab==='iti')h+=`<p><b>Un champ, dans l’ordre :</b></p><ol><li>⛏️ <b>Labourer</b> (charrue) ou 🔱 <b>déchaumer</b> (plus rapide, mais garde la moitié des mauvaises herbes).</li><li>💩 <b>Fumure de fond</b> : lisier ou fumier de tes bêtes (gratuit !) ou 🧂 engrais acheté. Sans : −15 %.</li><li>〰️ <b>Herser</b> pour avoir une terre fine.</li><li>🌱 <b>Semer</b> à la bonne saison.</li><li>🛢️ <b>Rouler</b> juste après le semis (+3 %, facultatif).</li><li>💦 <b>Désherber</b> quand il y a des mauvaises herbes (jusqu’à −25 %).</li><li>🧂 <b>Azote</b> au printemps (février à juin) : engrais, ou lisier sur le maïs et les betteraves. Sans : −20 %.</li><li>🌾 <b>Récolter</b> quand c’est mûr. Trop tard, on perd une partie de la récolte, puis tout.</li><li>🎞️ <b>Presser la paille</b> (blé, orge) : elle sert de litière et de nourriture.</li></ol>
@@ -306,6 +306,16 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;tnow+=dt;
  draw();requestAnimationFrame(loop);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save(true);});
 window.addEventListener('pagehide',()=>save(true));
+
+// les émojis du jeu sont remplacés par les icônes dessinées (img/i, img/a)
+const EMO={'🌾':'i/ble','🟡':'i/colza','🌽':'i/mais','🍬':'i/bett','🥔':'i/pdt','🥕':'i/carotte','🧅':'i/poireau','🌱':'i/herbe','🟨':'i/paille','🟩':'i/foin','🟢':'i/ensil','🥣':'i/aliment','🥛':'i/laitb','🥚':'i/oeufs','🧶':'i/laine','💪':'i/mot','🛞':'i/jum','🛰':'i/gps','💡':'i/led','🏋':'i/rel',
+ '🚜':'i/machines','🔧':'i/reparer','📅':'i/calendrier','☀':'i/sun','⛅':'i/cloud','🌧':'i/rain','⛈':'i/storm','🥶':'i/frost','🌨':'i/snow','🎯':'i/objectifs','📖':'i/aide','😴':'i/dormir','📈':'i/marche','🗺':'i/terres','📜':'i/enchere',
+ '🐄':'a/vache','🐂':'a/bbb','🐖':'a/porc','🐔':'a/poule','🐑':'a/brebis'};
+const EMORX=new RegExp('(?<!\u200D)('+Object.keys(EMO).join('|')+')\uFE0F?(?!\u200D)','gu');
+function emoize(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const todo=[];let n;
+ while(n=w.nextNode()){EMORX.lastIndex=0;if(EMORX.test(n.nodeValue)&&!n.parentNode.closest('select,option,textarea,canvas,#tip'))todo.push(n);}
+ for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
+new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1)emoize(nd);else if(nd.nodeType===3&&nd.parentNode)emoize(nd.parentNode);}).observe(document.body,{childList:true,subtree:true});
 if(DEV)window.__T=()=>({S,M,advance,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
 showHome();requestAnimationFrame(loop);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;let rl=false;
