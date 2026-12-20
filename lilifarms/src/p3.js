@@ -161,7 +161,8 @@ function animalsDay(){const rd=RD(),st=S.stock,A=S.an,dm=1/S.dpm;
    if(V.c[j]>=12){V.c[j]-=12;if(Math.random()<0.5)V.hf.push(0);else earn('Veaux',120*S.pr.viande);}}
   for(let j=V.hf.length-1;j>=0;j--){V.hf[j]+=dm;if(V.hf[j]>=24){V.hf.splice(j,1);if(V.c.length<capSp('vache'))V.c.push(0);else{earn('Bêtes',1500*S.pr.viande);hooks.alert('heif','L','Une génisse est devenue vache, mais l’étable est pleine : elle a été vendue (1 500 L$). Agrandis l’étable !');}}}
   const tc=cap('tank');S.stock.lait+=milk;if(S.stock.lait>tc){hooks.alert('tank','E',`Le tank à lait déborde : ${fmt(S.stock.lait-tc)} L perdus ! Agrandis le tank dans 🏠 Bâtiments.`);S.stock.lait=tc;}
-  st.lisier+=(nc+nh*0.5)*0.05*rd;killSome(null,'vache');V.ms=s;V.ak=ak;}
+  st.lisier+=(nc+nh*0.5)*0.05*rd;killSome(null,'vache');V.ms=s;V.ak=ak;
+  if(s<0.6)hooks.alert('faimV','L',`🐄 Tes vaches n’ont plus assez à manger (${Math.round(s*100)} %) : elles ne donnent presque plus de lait ! Achète du foin au 📈 Marché, mets-les en pâture ou fais de l’ensilage.`);}
  // taurillons Blanc-Bleu
  const B=A.bbb;let nb=nAn('bbb');
  if(nb){const s=forage(nb*9*rd,false);alimentTake(nb*2*rd);const pa=nb*5*rd/1000;if(st.paille>=pa)st.paille-=pa;else{st.paille=0;B.h-=2;hooks.alert('pail','L','Plus de paille pour la litière des Blanc-Bleu !');}

@@ -478,7 +478,8 @@ function animalsDay(){const rd=RD(),st=S.stock,A=S.an,dm=1/S.dpm;
    if(V.c[j]>=12){V.c[j]-=12;if(Math.random()<0.5)V.hf.push(0);else earn('Veaux',120*S.pr.viande);}}
   for(let j=V.hf.length-1;j>=0;j--){V.hf[j]+=dm;if(V.hf[j]>=24){V.hf.splice(j,1);if(V.c.length<capSp('vache'))V.c.push(0);else{earn('Bêtes',1500*S.pr.viande);hooks.alert('heif','L','Une génisse est devenue vache, mais l’étable est pleine : elle a été vendue (1 500 L$). Agrandis l’étable !');}}}
   const tc=cap('tank');S.stock.lait+=milk;if(S.stock.lait>tc){hooks.alert('tank','E',`Le tank à lait déborde : ${fmt(S.stock.lait-tc)} L perdus ! Agrandis le tank dans 🏠 Bâtiments.`);S.stock.lait=tc;}
-  st.lisier+=(nc+nh*0.5)*0.05*rd;killSome(null,'vache');V.ms=s;V.ak=ak;}
+  st.lisier+=(nc+nh*0.5)*0.05*rd;killSome(null,'vache');V.ms=s;V.ak=ak;
+  if(s<0.6)hooks.alert('faimV','L',`🐄 Tes vaches n’ont plus assez à manger (${Math.round(s*100)} %) : elles ne donnent presque plus de lait ! Achète du foin au 📈 Marché, mets-les en pâture ou fais de l’ensilage.`);}
  // taurillons Blanc-Bleu
  const B=A.bbb;let nb=nAn('bbb');
  if(nb){const s=forage(nb*9*rd,false);alimentTake(nb*2*rd);const pa=nb*5*rd/1000;if(st.paille>=pa)st.paille-=pa;else{st.paille=0;B.h-=2;hooks.alert('pail','L','Plus de paille pour la litière des Blanc-Bleu !');}
@@ -1028,7 +1029,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 43';
+const VERSION_TXT='version 44';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1048,7 +1049,7 @@ function nextBubble(){const b=$('#bubble');if(!bq.length){b.hidden=true;return;}
  $('#btxt').innerHTML=`<span><b style="color:#8a5a2b">${MENTOR} :</b> ${t}</span>`;b.hidden=false;clearTimeout(bt);bt=setTimeout(nextBubble,Math.max(6000,t.length*75));}
 $('#bubble').addEventListener('click',()=>{clearTimeout(bt);nextBubble();});
 let toastT=0;function toast(t){const tip=$('#tip');tip.textContent=t;tip.hidden=false;tip.style.left='50%';tip.style.top='45%';tip.style.transform='translate(-50%,-50%)';clearTimeout(toastT);toastT=setTimeout(()=>{tip.hidden=true;tip.style.transform='';},2000);}
-const CRIT=/^(fosse$|die|tank|lost|panne|alim|heif)/;
+const CRIT=/^(fosse$|die|tank|lost|panne|alim|heif|faim)/;
 hooks.msg=(who,txt)=>say(null,'c',txt);
 hooks.alert=(k,who,txt)=>{if(!CRIT.test(k)&&helpLevel()<1)return;const d=S.alerts[k];if(d!==undefined&&S.day-d<4)return;S.alerts[k]=S.day;say(null,/^ripe/.test(k)?'e':'i',txt);};
 hooks.win=q=>{save(true);setTimeout(()=>openWin(q),300);};
@@ -1221,6 +1222,15 @@ function openUpg(m){const c=MC(m);let h=`<h2>⬆️ Améliorer : ${c.n}</h2><p>$
  on('[data-u]',d=>{const p=upPrice(m,d.u);if(S.money<p)return;pay('Machines',p);m.up[d.u]=1;toast(UPG[d.u].e+' Installé !');openUpg(m);hud();});
  on('[data-p]',d=>{if(S.money<500)return;pay('Machines',500);m.col=d.p;toast('🎨 Repeint !');openUpg(m);});}
 // ---------- bêtes
+function forageInfo(){const st=S.stock,V=S.an.vache;const need=V.c.length*18+V.hf.length*7+nAn('bbb')*9+S.an.brebis.n*2;
+ const have=st.ensil*330+st.foin*850+st.paille*440;const m=month(),past=S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&m>=4&&m<=9;
+ return{need,have,days:need?have/need/(past?0.35:1):999,past,herb:past?S.P[S.pasture].herb:0};}
+function feedBox(k){if(!['vache','bbb','brebis'].includes(k)||!nAn(k))return'';const f=forageInfo(),a=S.an[k];const ms=a.ms??1;
+ const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',f.days>=999?'—':'environ '+fmt(Math.floor(f.days))+' jours'],['Pâture',f.past?parName(S.pasture)+(f.herb<0.6?' (presque plus d’herbe !)':' (de l’herbe fraîche)'):'non (dans l’étable)']]);
+ if(ms<0.85&&f.days>=3)t+=`<p class="okb">${fi('ok')} Il y a de nouveau à manger : ${k==='vache'?'le lait revient':'elles reprennent des forces'} dès demain.</p>`;
+ else if(ms<0.85)t+=`<p class="kob">${fi('attention')} Elles n’ont pas assez à manger (${pct(Math.min(1,ms))}) : ${k==='vache'?'presque plus de lait, et ':''}elles vont tomber malades. Achète du foin, mets-les en pâture (mai à octobre) ou récolte de l’herbe et du maïs pour l’ensilage.</p>`;
+ else if(f.days<20)t+=`<p class="kob">${fi('attention')} Les réserves seront bientôt vides : pense au foin ou à l’ensilage.</p>`;
+ return t+`<div class="btns"><button class="btn s" id="bFoin" ${S.money>=c?'':'disabled'}>${fi('foin')} Acheter 10 t de foin (${money(c)} L$)</button></div>`;}
 const ADESC={vache:'Une vache donne du lait tous les jours. Elle mange de l’ensilage, du foin et un peu d’aliment. Chaque année elle a un veau, et elle se repose deux mois avant (elle est « tarie »).',bbb:'La Blanc-Bleu Belge est une vache très musclée, élevée pour sa viande. On achète un jeune veau et on le revend quand il est grand.',porc:'Les cochons mangent de l’aliment (fait avec ton orge et ton blé). En 4 mois, un porcelet devient un gros cochon prêt à vendre.',poule:'Les poules pondent presque un œuf par jour. Les œufs sont vendus tous les jours.',brebis:'Les brebis broutent l’herbe des prairies. Au printemps naissent les agneaux, et en mai on tond la laine.'};
 function openAnimals(focus){const A=S.an;const V=A.vache;let h=`<h2>${fi('animaux')} Animaux</h2>`;const D={};
  const card=(k,body,btns)=>{D[k]=[body,btns];return'';};
@@ -1235,9 +1245,9 @@ function openAnimals(focus){const A=S.an;const V=A.vache;let h=`<h2>${fi('animau
 
  const sick=k=>nAn(k)&&A[k].h<60;
  if(focus){const k=focus,sp=SP[k],a=A[k],n=nAn(k),c=capSp(k),built=S.bld[sp.b];const yg={vache:'veau',bbb:'veauB',porc:'porcelet',brebis:'agneau',poule:'coq'}[k];
-  const body=`<p>${sp.d}.</p>${ADESC[k]?`<p>${ADESC[k]}</p>`:''}`+(built?`${rowsT([['Dans la ferme',fmt(n)+' / '+fmt(c)+' places'],...(n?[['Santé',wbar(a.h/100,true)+' '+Math.round(a.h)+' %'],['Nourriture',wbar(a.ms??1,true)+' '+pct(Math.min(1,a.ms??1))]]:[])])}<div class="small">${D[k][0]}</div>${sick(k)?'<p class="kob">'+fi('malade')+' Tes bêtes sont malades : appelle la vétérinaire !</p>':''}`:`<p class="kob">⚠️ Il faut d’abord construire : ${BLD[sp.b].n}.</p>`);
+  const body=`<p>${sp.d}.</p>${ADESC[k]?`<p>${ADESC[k]}</p>`:''}`+(built?`${rowsT([['Dans la ferme',fmt(n)+' / '+fmt(c)+' places'],...(n?[['Santé',wbar(a.h/100,true)+' '+Math.round(a.h)+' %'],['Nourriture',wbar(a.ms??1,true)+' '+pct(Math.min(1,a.ms??1))]]:[])])}<div class="small">${D[k][0]}</div>${feedBox(k)}${sick(k)?'<p class="kob">'+fi('malade')+' Tes bêtes sont malades : appelle la vétérinaire !</p>':''}`:`<p class="kob">⚠️ Il faut d’abord construire : ${BLD[sp.b].n}.</p>`);
   openPanel(fiche(`<img class="pic" src="img/a/${k}.webp" alt=""><img class="pic2" src="img/a/${yg}.webp" alt="">`,sp.n,'',body,built?`${D[k][1]}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">${fi('veto')} Vétérinaire ${money(150+n*8)}</button>`:''}`:`<button class="btn" id="goB">Voir les bâtiments</button>`,1));zoomable();
-  $('#back').onclick=()=>openAnimals();const gb=$('#goB');if(gb)gb.onclick=()=>openBld(sp.b);}
+  $('#back').onclick=()=>openAnimals();const bf=$('#bFoin');if(bf)bf.onclick=()=>{const c=10*price('foin')*1.25;if(S.money<c){toast('Pas assez de L$');return;}pay('Fourrage',c);S.stock.foin+=10;toast('Foin livré !');openAnimals(k);hud();};const gb=$('#goB');if(gb)gb.onclick=()=>openBld(sp.b);}
  else{h+='<div class="cards2">'+Object.keys(SP).map(k=>{const sp=SP[k],n=nAn(k),built=S.bld[sp.b];return`<button class="mc" data-an="${k}"><img class="pic" src="img/a/${k}.webp" alt=""><b>${sp.n}</b><small>${built?fmt(n)+' / '+fmt(capSp(k)):'🔒 '+BLD[sp.b].n+' à construire'}</small>${built&&n?`<i class="wb"><i style="width:${Math.round(A[k].h)}%;background:${A[k].h>70?'#43a047':A[k].h>40?'#ffb300':'#e53935'}"></i></i>`:''}${sick(k)?'<span class="tag r">malades</span>':''}</button>`;}).join('')+'</div>';
  const pre=[...ownIt()].filter(id=>S.P[id].kind==='pre');
  h+=`<h3>🌱 Pâture (mai à octobre)</h3><div class="btns">${pre.map(id=>`<button class="btn s ${S.pasture===id?'v':'g'}" data-pa="${id}">${parName(id)}</button>`).join('')||'<small>Tu n’as pas de prairie.</small>'}<button class="btn s ${!S.pasture?'v':'g'}" data-pa="0">À l’étable</button></div>`;
