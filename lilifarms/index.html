@@ -778,7 +778,7 @@ function drawField(x,y,i,L,soil){const z=cam.z,h=hash(i)*0.06-0.03;const sc=SOIL
 const BLH={maison:16,hangar:20,grange:22,silo:0,moulin:26,atelier:14,etable:16,traite:12,tank:0,melange:0,couloir:6,fosse:0,fumiere:4,magasin:14,etableV:15,porcherie:12,poulailler:11,bergerie:12};
 const ROOF={maison:'#b8483d',hangar:'#8d9aa6',grange:'#9a4a32',moulin:'#7b5a3a',atelier:'#6f7b86',etable:'#9c3d33',traite:'#7a8590',magasin:'#e0569b',etableV:'#8a4a2c',porcherie:'#b8483d',poulailler:'#c07a2a',bergerie:'#7a6a50'};
 //SPR-START (généré par gemini/cut_bat.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
-const SPR={"etable":[760,487,379.6,3,0.528],"hangar":[760,515,379.6,3,0.539]};
+const SPR={"etable":[760,487,379.6,3,0.528],"hangar":[760,515,379.6,3,0.539],"etableV":[761,473,380.2,3,0.529]};
 //SPR-END
 const BIMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp?v='+SPR[k][0]+'x'+SPR[k][1];BIMG[k]=im;}
 // image Gemini d'un bâtiment : la pointe du bas de sa dalle sur le coin bas de sa place
@@ -973,7 +973,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 15';
+const VERSION_TXT='version 16';
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
 const avImg=(a,sz)=>`<img src="../city/img/av/${a}.webp" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`;

@@ -24,6 +24,7 @@ PX = 256  # largeur d'une case dans les sprites
 PLANCHES = {
     'etable.jpg': (3, ['etable']),
     'hangar.jpg': (3, ['hangar']),
+    'etable-viande.jpg': (3, ['etableV']),
 }
 
 
