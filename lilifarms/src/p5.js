@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 34';
+const VERSION_TXT='version 35';
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
 const avImg=(a,sz)=>`<img src="../city/img/av/${a}.webp" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`;
@@ -110,6 +110,7 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  $('#eta').onclick=()=>{startJob(act,id,{eta:1,crop});closePanel();bar();toast('👷 L’entrepreneur arrive bientôt !');};}
 // ---------- machines
 const GROUPS=[['Tracteurs',['trac']],['Travail du sol',['charrue','dech','herse','rouleau']],['Semis',['semoir','mono','plant']],['Soins',['pulve','engrais','lisier','fumier']],['Récolte',['moiss','coupe','ensileuse','arrBett','arrPdt','recLeg','remorque']],['Fourrage',['fauche','fane','andain','presse','autochar']]];
+function machIc(c,k){const n=c.ty==='trac'?c.br+'-'+c.tier+'-f':VEH[k+'-f']?k+'-f':VEH[c.ty+'-f']?c.ty+'-f':'';return n?`<img src="img/v/${n}.webp" alt="" style="height:38px;width:52px;object-fit:contain">`:TYE[c.ty];}
 function machSpec(c){if(c.ty==='trac')return`${c.ch} ch · ${c.cl} · ${fmt(c.conso)} L/h · ${BR[c.br].d}`;if(c.self)return`${c.ch} ch · largeur ${String(c.w).replace('.',',')} m${c.cap?' · trémie '+c.cap+' t':''} · ${c.conso} L/h`;
  if(c.ty==='coupe')return'Pour récolter le maïs grain avec une moissonneuse';if(c.ty==='remorque')return`${c.cap} t · il faut ${c.need} ch`;return`largeur ${String(c.w).replace('.',',')} m · ${c.v} km/h · il faut ${c.need} ch${c.cap?' · '+c.cap+(c.ty==='lisier'?' m³':' t'):''} · ${(Math.round(c.w*c.v/10*0.8*10)/10).toLocaleString('fr-FR')} ha/h`;}
 function openMach(tab,ty){let h=`<h2>🚜 Machines</h2><div class="tabs">${[['mine','Mes machines'],['conc','Concessionnaire'],['occ','Occasions']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -118,8 +119,8 @@ function openMach(tab,ty){let h=`<h2>🚜 Machines</h2><div class="tabs">${[['mi
   ${m.wear>0.04?`<button class="btn s g" data-rep="${m.id}">🔧 ${money(repairCost(m))}</button>`:''}${c.ty==='trac'?`<button class="btn s" data-up="${m.id}">⬆️</button>`:''}${!b?`<button class="btn s r" data-sell="${m.id}">${money(machValue(m))}</button>`:''}</div>`;}).join('')+'</div>';}
  if(tab==='conc'){const g=GROUPS.find(g=>ty?g[1].includes(ty):g[0]===S.cg)||GROUPS[0];S.cg=g[0];
   h+=`<div class="tabs">${GROUPS.map(x=>`<button data-g="${x[0]}" class="${x===g?'on':''}">${x[0]}</button>`).join('')}</div><div class="list">`;
-  for(const k in CAT){const c=CAT[k];if(!g[1].includes(c.ty))continue;const lock=c.leg&&S.q<6;
-   h+=`<div class="it${lock?' lock':''}${ty===c.ty?' sel':''}"><span class="e" style="color:${c.br?BR[c.br].c:'#555'}">${TYE[c.ty]}</span><span class="t"><b>${c.n}</b><small>${lock?'🔒 Avec les légumes (quête « Vente directe »)':machSpec(c)}</small></span>${lock?'':`<button class="btn s" data-buy="${k}" ${S.money>=c.p?'':'disabled'}>${money(c.p)} L$</button>`}</div>`;}h+='</div>';}
+  let lb='';for(const k in CAT){const c=CAT[k];if(!g[1].includes(c.ty))continue;const lock=c.leg&&S.q<6;if(c.ty==='trac'&&c.br!==lb){lb=c.br;h+=`<div class="brh"><img src="img/marques/${c.br}.webp" alt="${BR[c.br].n}"><small>${BR[c.br].d}</small></div>`;}
+   h+=`<div class="it${lock?' lock':''}${ty===c.ty?' sel':''}"><span class="e" style="color:${c.br?BR[c.br].c:'#555'}">${machIc(c,k)}</span><span class="t"><b>${c.n}</b><small>${lock?'🔒 Avec les légumes (quête « Vente directe »)':machSpec(c)}</small></span>${lock?'':`<button class="btn s" data-buy="${k}" ${S.money>=c.p?'':'disabled'}>${money(c.p)} L$</button>`}</div>`;}h+='</div>';}
  if(tab==='occ'){h+=`<p>Des machines déjà usées, moins chères. La liste change chaque mois.</p><div class="list">`+S.occ.map((o,k)=>{const c=CAT[o.k];return`<div class="it"><span class="e">${TYE[c.ty]}</span><span class="t"><b>${c.n}</b><small>${machSpec(c)}</small><small>Usure ${wbar(o.wear,false)} ${pct(o.wear)} · neuve : ${money(c.p)} L$</small></span><button class="btn s" data-occ="${k}" ${S.money>=o.p?'':'disabled'}>${money(o.p)} L$</button></div>`;}).join('')+'</div>';}
  openPanel(h);
  on('[data-t]',d=>openMach(d.t));on('[data-g]',d=>{S.cg=d.g;openMach('conc');});
