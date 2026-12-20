@@ -40,7 +40,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .bubble{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(46px + env(safe-area-inset-top));max-width:min(460px,52vw);background:#fff;border-radius:18px;padding:7px 12px 7px 56px;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:7;min-height:52px;display:flex;align-items:center}
 .bubble[hidden]{display:none}
 .bubble .who{position:absolute;left:7px;top:6px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px}
-.bubble .who.J{background:#f6e7c9}.bubble .who img{width:46px;height:46px;object-fit:contain;margin-top:-4px}
+.bubble .who.J{background:#f6e7c9;overflow:hidden}
+.ph{display:inline-block;border-radius:50%;background-color:#f6e7c9;background-size:190% auto;background-position:50% 3%;background-repeat:no-repeat;vertical-align:middle;flex:0 0 auto}
+.papyH{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:0;height:min(46vh,340px);pointer-events:none}
+@media (max-width:760px){.papyH{height:30vh;opacity:.9}}.bubble .who img{width:46px;height:46px;object-fit:contain;margin-top:-4px}
 .tip{position:fixed;pointer-events:none;background:rgba(35,50,74,.9);color:#fff;border-radius:10px;padding:2px 8px;font-size:13px;font-weight:700;z-index:45;white-space:nowrap}
 .tip[hidden]{display:none}
 .ov{position:fixed;inset:0;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;z-index:40;padding:8px}
@@ -936,7 +939,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 1';
+const VERSION_TXT='version 2';
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
 const avImg=(a,sz)=>`<img src="../city/img/av/${a}.webp" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`;
@@ -948,13 +951,16 @@ const hrs=h=>h<1?Math.max(1,Math.round(h*60))+' min':h<10?(Math.round(h*10)/10).
 const bq=[];let bt=0;
 function say(key,who,txt){if(!S)return;if(key){if(S.seen[key])return;S.seen[key]=1;}if(bq.length>6)bq.shift();bq.push([who,txt]);if($('#bubble').hidden)nextBubble();}
 const MENTOR='Papy Jules';
-function nextBubble(){const b=$('#bubble');if(!bq.length){b.hidden=true;return;}const[w,t]=bq.shift();$('#bwho').className='who J';$('#bwho').innerHTML=`<img src="img/papy.webp" alt="" onerror="this.replaceWith('👴')">`;
+// humeur de Papy Jules : c = content, e = il explique, i = inquiet
+const MOOD={c:'content',e:'explique',i:'inquiet'};
+const papyHead=(m,sz)=>`<span class="ph" style="width:${sz}px;height:${sz}px;background-image:url(img/papy-${MOOD[m]||'explique'}.webp)"></span>`;
+function nextBubble(){const b=$('#bubble');if(!bq.length){b.hidden=true;return;}const[w,t]=bq.shift();$('#bwho').className='who J';$('#bwho').innerHTML=papyHead(MOOD[w]?w:'e',46);
  $('#btxt').innerHTML=`<span><b style="color:#8a5a2b">${MENTOR} :</b> ${t}</span>`;b.hidden=false;clearTimeout(bt);bt=setTimeout(nextBubble,Math.max(6000,t.length*75));}
 $('#bubble').addEventListener('click',()=>{clearTimeout(bt);nextBubble();});
 let toastT=0;function toast(t){const tip=$('#tip');tip.textContent=t;tip.hidden=false;tip.style.left='50%';tip.style.top='45%';tip.style.transform='translate(-50%,-50%)';clearTimeout(toastT);toastT=setTimeout(()=>{tip.hidden=true;tip.style.transform='';},2000);}
 const CRIT=/^(fosse$|die|tank|lost|panne|alim|heif)/;
-hooks.msg=(who,txt)=>say(null,who,txt);
-hooks.alert=(k,who,txt)=>{if(!CRIT.test(k)&&helpLevel()<1)return;const d=S.alerts[k];if(d!==undefined&&S.day-d<4)return;S.alerts[k]=S.day;say(null,who,txt);};
+hooks.msg=(who,txt)=>say(null,'c',txt);
+hooks.alert=(k,who,txt)=>{if(!CRIT.test(k)&&helpLevel()<1)return;const d=S.alerts[k];if(d!==undefined&&S.day-d<4)return;S.alerts[k]=S.day;say(null,/^ripe/.test(k)?'e':'i',txt);};
 hooks.win=q=>{save(true);setTimeout(()=>openWin(q),300);};
 hooks.done=()=>{bar();};
 hooks.auction=()=>{if($('#home').hidden)openAuction();};
@@ -1000,7 +1006,7 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
    if(P.prev)h+=`<div><span>Culture d’avant</span><b>${CROPS[P.prev].e} ${CROPS[P.prev].n}</b></div>`;if(P.straw>0.5)h+=`<div><span>Paille au champ</span><b>${fmt(P.straw)} t</b></div>`;}}
  h+='</div>';
  if(own){h+=stepsHtml(id);
-  if(helpLevel()===2){const ns=nextStep(id);if(ns.t)h+=`<p style="background:#f6e7c9;border-radius:12px;padding:4px 10px">💡 <b>${MENTOR} :</b> ${ns.t}</p>`;}
+  if(helpLevel()===2){const ns=nextStep(id);if(ns.t)h+=`<p style="background:#f6e7c9;border-radius:12px;padding:4px 10px">${papyHead('e',30)} <b>${MENTOR} :</b> ${ns.t}</p>`;}
   const j=S.jobs.find(x=>x.pid===id);
   if(j){h+=`<h3>En cours : ${ACTS[j.act].e} ${ACTS[j.act].n.toLowerCase()} (${Math.round(j.prog*100)} %)</h3><div class="btns"><button class="btn r s" id="jCancel">Arrêter ce travail</button></div>`;}
   else{const ns=helpLevel()===2?nextStep(id):{};h+=`<h3>Que faire ?</h3><div class="acts">${actsFor(id).map(a=>{const why=canAct(id,a);return`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}" ${why?'disabled':''}><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why||ACTS[a].d}</small></button>`;}).join('')}</div>`;}
@@ -1040,7 +1046,7 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  $('#back').onclick=()=>showParcel(id);const gc=$('#goConc');if(gc)gc.onclick=()=>openMach('conc',ty);
  on('[data-k]',d=>{const c=cs[+d.k];const o={tool:c.tool,trac:c.trac,crop,who:d.w};if(rem&&remT&&remT!==c.trac){o.rem=rem;}
   const j=startJob(act,id,o);if(o.rem){j.remT=remT.id;j.mids.push(remT.id);}closePanel();bar();toast(`${ACTS[act].e} C’est parti !`);
-  if(!S.seen.night&&helpLevel()>=1){say('night','L','La nuit (de 21 h à 6 h), on ne travaille pas aux champs, sauf avec des phares LED. Touche 😴 Dormir pour passer la nuit.');}});
+  if(!S.seen.night&&helpLevel()>=1){say('night','e','La nuit (de 21 h à 6 h), on ne travaille pas aux champs, sauf avec des phares LED. Touche 😴 Dormir pour passer la nuit.');}});
  $('#eta').onclick=()=>{startJob(act,id,{eta:1,crop});closePanel();bar();toast('👷 L’entrepreneur arrive bientôt !');};}
 // ---------- machines
 const GROUPS=[['Tracteurs',['trac']],['Travail du sol',['charrue','dech','herse','rouleau']],['Semis',['semoir','mono','plant']],['Soins',['pulve','engrais','lisier','fumier']],['Récolte',['moiss','coupe','ensileuse','arrBett','arrPdt','recLeg','remorque']],['Fourrage',['fauche','fane','andain','presse','autochar']]];
@@ -1164,7 +1170,7 @@ function openObj(){const q=QUESTS[S.q];let h=`<h2>${ic('objectif')} Objectifs</h
  else h+='<p class="ok">🏆 Toutes les quêtes sont réussies ! Tu es un vrai grand fermier.</p>';
  h+='<h3>Toutes les quêtes</h3><div class="list">'+QUESTS.map((x,k)=>`<div class="it${k>S.q?' lock':''}"><span class="e">${k<S.q?'✅':x.e}</span><span class="t"><b>${x.n}</b><small>${x.d}</small></span></div>`).join('')+'</div>';
  h+=`<p>${['Papy Jules ne donne plus de conseils : c’est toi le chef !','Papy Jules ne prévient plus que des gros oublis.','Papy Jules te propose chaque étape.'][helpLevel()]} Toutes les infos restent dans 📖 Aide.</p>`;openPanel(h);}
-function openWin(q){const nx=QUESTS[S.q];openPanel(`<h2>${ic('trophee')} Quête réussie : ${q.e} ${q.n} !</h2><p style="font-size:18px">Récompense : <b>${q.rw?money(q.rw)+' L$':''}${q.gift||''}</b></p>${S.q===3?'<p>À partir de maintenant, Papy Jules te laisse faire : il ne prévient plus que des oublis importants.</p>':''}${S.q===6?'<p>Papy Jules ne donne plus de conseils : tu sais tout faire ! Toutes les infos sont dans 📖 Aide.</p>':''}${nx?`<p>Quête suivante : <b>${nx.e} ${nx.n}</b> — ${nx.d}</p>`:''}<div class="btns"><button class="btn" id="wOk">Continuer</button></div>`);$('#wOk').onclick=closePanel;hud();}
+function openWin(q){const nx=QUESTS[S.q];openPanel(`<img src="img/papy-content.webp" alt="" style="float:right;height:150px;margin:28px 0 0 8px"><h2>${ic('trophee')} Quête réussie : ${q.e} ${q.n} !</h2><p style="font-size:18px">Récompense : <b>${q.rw?money(q.rw)+' L$':''}${q.gift||''}</b></p>${S.q===3?'<p>À partir de maintenant, Papy Jules te laisse faire : il ne prévient plus que des oublis importants.</p>':''}${S.q===6?'<p>Papy Jules ne donne plus de conseils : tu sais tout faire ! Toutes les infos sont dans 📖 Aide.</p>':''}${nx?`<p>Quête suivante : <b>${nx.e} ${nx.n}</b> — ${nx.d}</p>`:''}<div class="btns"><button class="btn" id="wOk">Continuer</button></div>`);$('#wOk').onclick=closePanel;hud();}
 function openHelp(tab){const T=[['cal','📅 Calendrier'],['iti','🌾 Les travaux'],['bet','🐄 Les bêtes'],['mac','🚜 Machines'],['ter','🗺️ Terres et argent'],['ast','💡 Astuces']];
  let h=`<h2>📖 Aide</h2><div class="tabs">${T.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div><div class="help">`;
  if(tab==='cal')h+=`<table class="t"><tr><th>Culture</th><th>Semis</th><th>Récolte</th><th>Rendement</th><th>Semer avec</th><th>Récolter avec</th></tr>${Object.keys(CROPS).map(k=>{const c=CROPS[k];return`<tr><td>${c.e} ${c.n}${c.leg&&S.q<6?' 🔒':''}</td><td>${c.sow.map(m=>MOISC[m]).join(', ')}</td><td>${c.grass?'—':MOISC[Math.round(c.sow[0]+c.m)%12]}</td><td>${c.y?c.y+' t/ha'+(c.st?' + '+c.st+' t de paille':''):'—'}</td><td>${TYN[c.sem]}</td><td>${c.rec?TYN[c.rec]+(c.coupe?' + coupe à maïs':''):'—'}</td></tr>`;}).join('')}</table><p>Le mois de semis compte : un mois avant ou après, c’est encore possible mais −15 %. Hors saison, on ne peut pas semer.</p>`;
@@ -1207,7 +1213,7 @@ function tap(sx,sy){const[x,y]=s2t(sx,sy);if(!inb(x,y))return;const i=idx(x,y);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 function save(force){if(!S||!PID)return;const now=Date.now();if(!force&&now-lastSave<4000)return;lastSave=now;LS.set('lfarm-f-'+PID,S);}
 function showHome(){if(S)save(true);S=null;closePanel();const profs=LS.get('lfarm-profiles',[]);const h=$('#home');h.hidden=false;
- h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lilifarms</div><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit"><img src="../city/img/ui/supprimer.webp" alt="" data-del="${p.id}" style="width:26px;height:26px"></span><div class="av">${avImg(p.av,64)}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
+ h.innerHTML=`<div class="logo"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;vertical-align:middle;box-shadow:0 3px 8px rgba(0,0,0,.25)"> Lilifarms</div><img class="papyH" src="img/papy-content.webp" alt=""><h2>Qui joue ?</h2><div class="cards">${profs.map(p=>`<button class="card" data-p="${p.id}"><span class="edit"><img src="../city/img/ui/supprimer.webp" alt="" data-del="${p.id}" style="width:26px;height:26px"></span><div class="av">${avImg(p.av,64)}</div>${p.name}<small>${DIFF[p.diff].st} ${DIFF[p.diff].n}</small></button>`).join('')}
  <button class="card" id="newP"><div class="av">${ic('libre','')}</div>Nouveau joueur</button></div>`;
  h.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{if(e.target.dataset.del){delProf(e.target.dataset.del);return;}PID=b.dataset.p;PROF=profs.find(p=>p.id===PID);LS.set('lfarm-last',PID);startFarm(false);});
  $('#newP').onclick=newProf;}
@@ -1223,13 +1229,13 @@ function newProf(){let av=AVID[0],diff=2;
 function startFarm(fresh){const old=fresh?null:LS.get('lfarm-f-'+PID,null);
  if(old){S=old;M=genMap(S.seed);}else{newFarm(PROF.diff,Math.floor(Math.random()*1e6));}
  $('#home').hidden=true;bq.length=0;$('#bubble').hidden=true;centerCam();paused=false;speed=1;hud();side();bar();save(true);
- if(!old){say(null,'E',`Bienvenue à Lilifarms, ${PROF.name} ! Je suis Papy Jules : je te laisse ma ferme, avec 10 vaches, une prairie et deux champs (bordés de blanc). Je t’aiderai au début.`);
-  say(null,'L',`Ton blé est presque mûr et ton colza aussi ! Touche un champ pour voir ce qu’il faut faire. Tu n’as pas de moissonneuse : appelle l’entrepreneur 👷.`);
+ if(!old){say(null,'c',`Bienvenue à Lilifarms, ${PROF.name} ! Je suis Papy Jules : je te laisse ma ferme, avec 10 vaches, une prairie et deux champs (bordés de blanc). Je t’aiderai au début.`);
+  say(null,'e',`Ton blé est presque mûr et ton colza aussi ! Touche un champ pour voir ce qu’il faut faire. Tu n’as pas de moissonneuse : appelle l’entrepreneur 👷.`);
   const c=PRC(S.start.c1);setTimeout(()=>focus(c.cx,c.cy),30);}}
 // conseils de Papy Jules, une fois par jour de jeu
 let lastHint=-1;
 function hintTick(){if(!S||helpLevel()<2||S.day===lastHint||S.jobs.length>2)return;lastHint=S.day;
- for(const id of ownIt()){if(S.jobs.some(j=>j.pid===id))continue;const ns=nextStep(id);if(ns.a&&ns.a!=='fane'){say(`h${id}-${ns.a}-${S.mAbs}`,'L',`${parName(id)} : ${ns.t}`);return;}}}
+ for(const id of ownIt()){if(S.jobs.some(j=>j.pid===id))continue;const ns=nextStep(id);if(ns.a&&ns.a!=='fane'){say(`h${id}-${ns.a}-${S.mAbs}`,'e',`${parName(id)} : ${ns.t}`);return;}}}
 // ---------- boucle
 let last=performance.now(),hudT=0;
 function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;tnow+=dt;
