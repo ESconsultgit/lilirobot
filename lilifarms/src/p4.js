@@ -236,22 +236,23 @@ function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.l
  else out.push({x,y,ax,ay,tier:c.tier,br:c.br,paint:main.col,col:main.col||BR[c.br].c,tool:tool?MC(tool).ty:null,w:tool?MC(tool).w:0,cap:tool?MC(tool).cap||0:0,work,led:main.up.led,gold:main.gold});
  if(j.rem&&work){const rm=S.mach.find(m=>m.id===j.rem);if(rm){const ox=x+(-ay)*0.7,oy=y+ax*0.7;const rt=S.mach.find(m=>m.id===j.remT);out.push({x:ox,y:oy,ax,ay,tier:rt?MC(rt).tier:2,br:rt?MC(rt).br:null,paint:rt?rt.col:null,col:rt?(rt.col||BR[MC(rt).br].c):'#3f9e45',tool:'remorque',w:0,cap:MC(rm).cap,work:false});}}
  return out;}
-// bêtes dans la prairie
+// bêtes dans la prairie (images Gemini : img/a, tournées vers la droite)
+const ANI={vache:19,bbb:19,veau:12,veauB:12,brebis:13,agneau:9,porc:12,porcelet:8,poule:7,coq:8};const AIMG={};
+for(const k in ANI){const im=new Image();im.src='img/a/'+k+'.webp';AIMG[k]=im;}
 function grazers(){const out=[];if(!S.pasture||!S.P[S.pasture]||!S.P[S.pasture].own)return out;const m=month();if(m<4||m>9||isNight())return out;
- const T=PRC(S.pasture).tiles;const nc=Math.min(14,nCows()),ns=Math.min(8,S.an.brebis.n);
- for(let k=0;k<nc+ns;k++){const i=T[Math.floor(hash(k*17+3)*T.length)];const t=tnow*0.05+k*1.7;out.push({i,x:i%N+0.5+Math.sin(t)*0.3,y:((i/N)|0)+0.5+Math.cos(t*0.8)*0.3,sheep:k>=nc,d:Math.cos(t)>0});}
+ const T=PRC(S.pasture).tiles;const nv=Math.min(10,nCows()),nb=Math.min(6,nAn('bbb')),ns=Math.min(8,S.an.brebis.n);const lambs=m>=2&&m<=6;
+ const list=[];for(let k=0;k<nv;k++)list.push(k%4===3?'veau':'vache');for(let k=0;k<nb;k++)list.push(k%3===2?'veauB':'bbb');for(let k=0;k<ns;k++)list.push(lambs&&k%2?'agneau':'brebis');
+ list.forEach((sp,k)=>{const i=T[Math.floor(hash(k*17+3)*T.length)];const t=tnow*0.05+k*1.7;out.push({i,x:i%N+0.5+Math.sin(t)*0.3,y:((i/N)|0)+0.5+Math.cos(t*0.8)*0.3,sp,d:Math.cos(t)>0});});
  return out;}
 function yardAnimals(){const out=[];const m=month();const inside=m<4||m>9||!S.pasture||isNight();
- if(inside&&nCows()){for(let k=0;k<Math.min(5,nCows());k++)out.push({x:YARD.x+3.4+k*0.55,y:YARD.y+6.4+hash(k)*0.2,d:1});}
- if(nAn('poule')&&!isNight())for(let k=0;k<6;k++){const t=tnow*0.3+k;out.push({x:YARD.x+6.3+((k*0.37+Math.sin(t)*0.2)%2.4),y:YARD.y+6.55+Math.cos(t)*0.15,hen:1});}
+ if(inside&&nCows()){for(let k=0;k<Math.min(5,nCows());k++)out.push({x:YARD.x+3.4+k*0.55,y:YARD.y+6.4+hash(k)*0.2,d:1,sp:k===4?'veau':'vache'});}
+ if(nAn('poule')&&!isNight())for(let k=0;k<6;k++){const t=tnow*0.3+k;out.push({x:YARD.x+6.3+((k*0.37+Math.sin(t)*0.2)%2.4),y:YARD.y+6.55+Math.cos(t)*0.15,sp:k===0?'coq':'poule',d:Math.sin(t*0.7+k)>0});}
  return out;}
-function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);
- if(a.hen){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(p[0],p[1]-3*z,2.6*z,2*z,0,0,7);ctx.fill();ctx.fillStyle='#e53935';ctx.fillRect(p[0]+1.5*z,p[1]-6*z,1.4*z,1.4*z);return;}
- const s=a.sheep?0.8:1,f=a.d?1:-1;ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p[0],p[1],7*z*s,2.6*z*s,0,0,7);ctx.fill();
- ctx.fillStyle='#3a3a3a';ctx.fillRect(p[0]-5*z*s,p[1]-4*z*s,1.4*z,4*z*s);ctx.fillRect(p[0]+3.5*z*s,p[1]-4*z*s,1.4*z,4*z*s);
- ctx.fillStyle=a.sheep?'#f1ede4':'#fafafa';ctx.beginPath();ctx.ellipse(p[0],p[1]-6*z*s,7*z*s,4*z*s,0,0,7);ctx.fill();
- if(!a.sheep){ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(p[0]-2*z,p[1]-7*z,2.6*z,1.8*z,0.4,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(p[0]+3*z,p[1]-5*z,1.8*z,1.4*z,0,0,7);ctx.fill();}
- ctx.fillStyle=a.sheep?'#333':'#f3d1d1';ctx.beginPath();ctx.ellipse(p[0]+f*7.5*z*s,p[1]-7.5*z*s,2.6*z*s,2.1*z*s,0,0,7);ctx.fill();}
+function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);const im=AIMG[a.sp];
+ const h=ANI[a.sp]*z,w=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*1.2;
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p[0],p[1],w*0.38,w*0.13,0,0,7);ctx.fill();
+ if(!im||!im.complete||!im.naturalWidth)return;
+ ctx.save();ctx.translate(p[0],p[1]);if(!a.d)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*0.97,w,h);ctx.restore();}
 function draw(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);if(!S)return;
  const z=cam.z,hw=TW/2*z,hh=TH/2*z;const vis=(x,y)=>{const sx=(x-y)*hw+cam.x,sy=(x+y)*hh+cam.y;return sx>-hw*3&&sx<W+hw*3&&sy>-hh*4&&sy<H+hh*40;};
