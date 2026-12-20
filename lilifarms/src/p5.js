@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 40';
+const VERSION_TXT='version 41';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -314,13 +314,15 @@ function openHelp(tab){const T=[['cal','📅 Calendrier'],['iti','🌾 Les trava
  if(tab==='ter')h+=`<p><b>Ventes publiques :</b> tous les 2 ou 3 mois, le notaire met une terre aux enchères. D’autres fermiers enchérissent aussi : décide jusqu’où tu montes. Le prix d’une terre dépend du sol (limon le plus cher, sable le moins cher), de la distance à la ferme, et une prairie vaut moins qu’un champ. Le notaire ajoute 12,5 % de frais (comme en Wallonie).</p><p><b>Location :</b> parfois, un fermier loue une terre (300 L$/ha par an, pendant 9 ans). Moins cher qu’acheter, mais elle n’est pas à toi.</p><p><b>Banque :</b> tu peux emprunter jusqu’à 70 % de ce que vaut ta ferme (terres, bâtiments, machines), moins tes dettes. Remboursé chaque mois sur 10 ans.</p><p><b>Chaque mois :</b> assurances et entretien (250 L$ + 6 L$/ha), locations, remboursements.</p>`;
  if(tab==='ast')h+=`<ul><li>👷 Pas la machine ? L’<b>entrepreneur</b> vient faire le travail (plus cher, mais pas besoin d’acheter une moissonneuse au début).</li><li>👨‍🌾 Tes <b>ouvriers</b> travaillent pendant que tu fais autre chose (18 L$ de l’heure).</li><li>🌙 La nuit, on ne travaille pas aux champs, sauf avec des <b>phares LED</b>. Touche 😴 pour passer la nuit.</li><li>🧺 Garde tes céréales dans les <b>silos</b> et vends-les en hiver, quand le prix monte.</li><li>🍬 Les betteraves ne se vendent qu’à la sucrerie, d’octobre à janvier.</li><li>🥣 Avec un <b>moulin</b>, ton orge devient de l’aliment pour les bêtes : moins cher que d’en acheter.</li><li>⏩ Le bouton ▶ change la vitesse : ×1, ×3, ×10, pause. Dans ☰ Menu, tu peux choisir combien de jours dure un mois.</li></ul>`;
  openPanel(h+'</div>');on('[data-t]',d=>openHelp(d.t));}
-function openMenu(){openPanel(`<h2>${ic('menu')} Menu</h2><div class="btns" style="flex-direction:column;align-items:flex-start">
- <button class="btn" id="mPl">${ic('joueurs')} Changer de joueur</button><button class="btn g" id="mFs">${ic('plein-ecran')} Plein écran</button>
- <div><b>Jours par mois :</b> ${[1,2,3].map(d=>`<button class="btn s ${S.dpm===d?'':'g'}" data-dpm="${d}">${d}</button>`).join(' ')} <small>(plus de jours = une année plus longue)</small></div>
- <button class="btn r" id="mRe">${ic('recommencer')} Recommencer ma ferme</button>${DEV?'<button class="btn p" id="dM">+100 000 L$</button><button class="btn p" id="dT">+1 mois</button>':''}</div><p><small>Lilifarms · ${VERSION_TXT} · ${PROF.name} · ${DIFF[S.diff].st} ${DIFF[S.diff].n}</small></p>`);
+function openMenu(){openPanel(`<h2>${fi('menu')} Menu</h2><div class="cards2 menuG">
+ <button class="mc" id="mPl"><img class="pic" src="../city/img/ui/joueurs.webp" alt=""><b>Changer de joueur</b><small>Ta ferme est gardée</small></button>
+ <button class="mc" id="mFs"><img class="pic" src="../city/img/ui/plein-ecran.webp" alt=""><b>Plein écran</b><small>Le jeu prend tout l’écran</small></button>
+ <button class="mc" id="mRe"><img class="pic" src="img/i/refaire.webp" alt=""><b>Recommencer</b><small>Repartir de zéro</small></button></div>
+ <h3>${fi('calendrier')} Jours par mois</h3><div class="btns">${[1,2,3].map(d=>`<button class="btn s ${S.dpm===d?'':'g'}" data-dpm="${d}">${d} jour${d>1?'s':''}</button>`).join('')}</div><p><small>Plus de jours par mois = une année plus longue, et plus de temps pour faire les travaux.</small></p>
+ ${DEV?'<div class="btns"><button class="btn p" id="dM">+100 000 L$</button><button class="btn p" id="dT">+1 mois</button></div>':''}<p class="ver"><small>Lilifarms · ${VERSION_TXT} · ${PROF.name} · ${DIFF[S.diff].st} ${DIFF[S.diff].n}</small></p>`);
  $('#mPl').onclick=()=>{save(true);showHome();};$('#mFs').onclick=()=>{try{document.documentElement.requestFullscreen();}catch(e){}closePanel();};
  on('[data-dpm]',d=>{S.dpm=+d.dpm;S.dim=Math.min(S.dim,S.dpm-1);openMenu();hud();});
- $('#mRe').onclick=()=>{openPanel(`<h2>🔄 Recommencer ?</h2><p>Ta ferme sera effacée et tu repartiras de zéro.</p><button class="btn r" id="rY">Recommencer</button>`);$('#rY').onclick=()=>{closePanel();startFarm(true);};};
+ $('#mRe').onclick=()=>{openPanel(`<h2>${fi('attention')} Recommencer ?</h2><p>Ta ferme sera effacée et tu repartiras de zéro. Tu es sûr ?</p><div class="btns"><button class="btn g" id="rN">Non, je garde ma ferme</button><button class="btn r" id="rY">Oui, recommencer</button></div>`);$('#rN').onclick=openMenu;$('#rY').onclick=()=>{closePanel();startFarm(true);};};
  if(DEV){$('#dM').onclick=()=>{S.money+=100000;hud();};$('#dT').onclick=()=>{for(let k=0;k<24*S.dpm;k++)hourTick();hud();bar();};}}
 // ---------- entrées
 const ptrs=new Map();let drag=null;
