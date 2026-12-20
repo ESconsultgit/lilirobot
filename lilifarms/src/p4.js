@@ -130,7 +130,8 @@ const TOOLC={charrue:'#c0392b',dech:'#d35400',herse:'#e67e22',semoir:'#2e86c1',m
 const VEH=__VEH__;
 //VEH-END
 const VIMG={};for(const k in VEH){const im=new Image();im.src='img/v/'+k+'.webp?v='+VEH[k][0]+'x'+VEH[k][1];VIMG[k]=im;}
-const VSPR=0.235; // taille des images de véhicules (dans le repère déjà agrandi par VS)
+const VSPR=0.235;
+const SELFK={ab6:0.72}; // planches dessinées plus grandes par Gemini // taille des images de véhicules (dans le repère déjà agrandi par VS)
 const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();
 const BRHUE={lili:330,robusto:120,bleuet:215,titanor:28};
 function hexHue(h){const[r,g,b]=hexRgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<0.15)return null;let hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(hh*60+360)%360;}
@@ -141,7 +142,7 @@ function drawSprV(v,s,mul){const z=cam.z,p=P2(v.x,v.y),sc=VSPR*z*(mul||1);const[
 const VS=1.45; // véhicules dessinés plus grands que nature pour bien les voir
 function drawVehicle(v){const c0=P2(v.x,v.y);ctx.save();ctx.translate(c0[0],c0[1]);ctx.scale(VS,VS);ctx.translate(-c0[0],-c0[1]);try{drawVehicle0(v);}finally{ctx.restore();}}
 function drawVehicle0(v){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;const near=(px+py)>0?1:-1;
- if(v.self){const sk=v.k&&(v.k+(v.ax>0||v.ay>0?'-f':'-b'));const si=sk&&VIMG[sk];if(si&&si.complete&&si.naturalWidth){drawSprV(v,{im:si,m:VEH[sk],flip:v.ay!==0},1.3);return;}const col=v.col;const L=0.56,Wd=0.3;
+ if(v.self){const sk=v.k&&(v.k+(v.ax>0||v.ay>0?'-f':'-b'));const si=sk&&VIMG[sk];if(si&&si.complete&&si.naturalWidth){drawSprV(v,{im:si,m:VEH[sk],flip:v.ay!==0},1.3*(SELFK[v.k]||1));return;}const col=v.col;const L=0.56,Wd=0.3;
   // roues du côté caché d'abord
   wheel(x+ax*0.12-px*near*0.17,y+ay*0.12-py*near*0.17,8);wheel(x-ax*0.18-px*near*0.13,y-ay*0.18-py*near*0.13,5);
   obox(x,y,ax,ay,L,Wd,5,18,col);obox(x-ax*0.05,y-ay*0.05,ax,ay,0.3,0.24,23,8,col);
