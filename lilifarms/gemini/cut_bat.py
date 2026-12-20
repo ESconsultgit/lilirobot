@@ -23,6 +23,7 @@ PX = 256  # largeur d'une case dans les sprites
 # planche -> (taille en cases, noms des bâtiments de gauche à droite)
 PLANCHES = {
     'etable.jpg': (3, ['etable']),
+    'hangar.jpg': (3, ['hangar']),
 }
 
 
