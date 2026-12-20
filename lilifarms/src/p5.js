@@ -1,5 +1,6 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 36';
+const VERSION_TXT='version 37';
+const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
 const avImg=(a,sz)=>`<img src="../city/img/av/${a}.webp" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`;
@@ -26,12 +27,12 @@ hooks.done=()=>{bar();};
 hooks.auction=()=>{if($('#home').hidden)openAuction();};
 // ---------- haut de l'écran et boutons
 function hud(){if(!S)return;const w=WX[wxToday()];const V=S.an.vache;
- $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}">${ic('argent')} ${money(S.money)} L$</div><div class="chip">📅 ${dateTxt()} <small>${hourTxt()}</small></div>`+
- `<button class="chip" id="cWx">${w[0]} <small>${w[1]}</small></button>`+
- (nCows()?`<div class="chip">🥛 ${fmt(S.stock.lait)} L <small>/ ${fmt(cap('tank'))}</small></div><div class="chip">🐄 ${nCows()} <small>${V.h>70?'😊':V.h>40?'😐':'🤒'}</small></div>`:'');
+ $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
+ `<button class="chip" id="cWx">${fi(wxToday(),'ic')} <small>${w[1]}</small></button>`+
+ (nCows()?`<div class="chip">${fi('lait','ic')} ${fmt(S.stock.lait)} L <small>/ ${fmt(cap('tank'))}</small></div><div class="chip">${fi('animaux','ic')} ${nCows()} <small>${V.h>70?'😊':V.h>40?'😐':'🤒'}</small></div>`:'');
  $('#cWx').onclick=openWx;}
 function side(){const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
- const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep','😴','Dormir'],['bMach','🚜','Machines'],['bAn','🐄','Animaux'],['bBld','🏠','Bâtiments'],['bMkt','📈','Marché'],['bLand','🗺️','Terres'],['bObj',ic('objectif','ib'),'Objectifs'],['bHelp','📖','Aide'],['bMenu',ic('menu','ib'),'Menu']];
+ const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep',fi('dormir','ib'),'Dormir'],['bMach',fi('machines','ib'),'Machines'],['bAn',fi('animaux','ib'),'Animaux'],['bBld',fi('batiments','ib'),'Bâtiments'],['bMkt',fi('marche','ib'),'Marché'],['bLand',fi('terres','ib'),'Terres'],['bObj',fi('objectifs','ib'),'Objectifs'],['bHelp',fi('aide','ib'),'Aide'],['bMenu',fi('menu','ib'),'Menu']];
  $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small></button>`).join('');
  $('#bSpeed').onclick=()=>{if(paused){paused=false;speed=1;}else if(speed===1)speed=3;else if(speed===3)speed=10;else paused=true;side();};
  $('#bSleep').onclick=sleep;$('#bMach').onclick=()=>openMach('mine');$('#bAn').onclick=openAnimals;$('#bBld').onclick=()=>openBld();$('#bMkt').onclick=()=>openMarket('vente');$('#bLand').onclick=openLand;$('#bObj').onclick=openObj;$('#bHelp').onclick=()=>openHelp('cal');$('#bMenu').onclick=openMenu;}
@@ -116,7 +117,7 @@ function machSpec(c){if(c.ty==='trac')return`${c.ch} ch · ${c.cl} · ${fmt(c.co
 function openMach(tab,ty){let h=`<h2>🚜 Machines</h2><div class="tabs">${[['mine','Mes machines'],['conc','Concessionnaire'],['occ','Occasions']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
  if(tab==='mine'){const hc=cap('hangar');h+=`<p>${S.mach.length} machines, ${hc} places dans le hangar${S.mach.length>hc?' : <span class="ko">les autres sont dehors et s’usent plus vite</span>':''}.</p><div class="list">`+
   S.mach.map(m=>{const c=MC(m);const b=busy(m);return`<div class="it"><span class="e" style="color:${m.col||(c.br?BR[c.br].c:'#555')}">${TYE[c.ty]}</span><span class="t"><b>${c.n}${m.gold?' ✨':''}</b><small>${machSpec(Object.assign({},c,{ch:chOf(m)||c.ch}))}</small><small>Usure ${wbar(m.wear,false)} ${pct(m.wear)} · ${fmt(m.hrs)} h${m.broken?' · <span class="ko">🔧 en panne</span>':''}${b?' · au travail':''}${Object.keys(m.up).length?' · '+Object.keys(m.up).map(u=>UPG[u].e).join(''):''}</small></span>
-  ${m.wear>0.04?`<button class="btn s g" data-rep="${m.id}">🔧 ${money(repairCost(m))}</button>`:''}${c.ty==='trac'?`<button class="btn s" data-up="${m.id}">⬆️</button>`:''}${!b?`<button class="btn s r" data-sell="${m.id}">${money(machValue(m))}</button>`:''}</div>`;}).join('')+'</div>';}
+  ${m.wear>0.04?`<button class="btn s g" data-rep="${m.id}">${fi('reparer')} ${money(repairCost(m))}</button>`:''}${c.ty==='trac'?`<button class="btn s" data-up="${m.id}">⬆️</button>`:''}${!b?`<button class="btn s r" data-sell="${m.id}">${money(machValue(m))}</button>`:''}</div>`;}).join('')+'</div>';}
  if(tab==='conc'){const g=GROUPS.find(g=>ty?g[1].includes(ty):g[0]===S.cg)||GROUPS[0];S.cg=g[0];
   h+=`<div class="tabs">${GROUPS.map(x=>`<button data-g="${x[0]}" class="${x===g?'on':''}">${x[0]}</button>`).join('')}</div><div class="list">`;
   let lb='';for(const k in CAT){const c=CAT[k];if(!g[1].includes(c.ty))continue;const lock=c.leg&&S.q<6;if(c.ty==='trac'&&c.br!==lb){lb=c.br;h+=`<div class="brh"><img src="img/marques/${c.br}.webp" alt="${BR[c.br].n}"><small>${BR[c.br].d}</small></div>`;}
@@ -187,7 +188,7 @@ function openMarket(tab){let h=`<h2>📈 Marché</h2><div class="tabs">${[['vent
 // ---------- terres, notaire, banque
 function openLand(){let h=`<h2>🗺️ Terres et banque</h2><h3>Tes terres : ${fmtHa(ownHa())}</h3><div class="list">`;
  for(const id of ownIt()){const P=S.P[id],pc=PRC(id);h+=`<div class="it"><span class="e">${P.kind==='pre'?'🌱':P.crop?CROPS[P.crop].e:'🟫'}</span><span class="t"><b>${parName(id)} · ${fmtHa(pc.ha)}${P.own===2?' · loué':''}</b><small>${lookTxt(id)}${S.jobs.some(j=>j.pid===id)?' · travail en cours':''}</small></span><button class="btn s g" data-v="${id}">👁️ Voir</button></div>`;}
- h+='</div><h3>📜 Vente publique chez le notaire</h3>';
+ h+='</div><h3>'+fi('enchere')+' Vente publique chez le notaire</h3>';
  if(S.sale&&!S.sale.done){const pc=PRC(S.sale.pid);h+=`<div class="it"><span class="e">📜</span><span class="t"><b>${parName(S.sale.pid)} · ${fmtHa(pc.ha)} · ${SOILS[pc.soil].n.toLowerCase()} · à ${fmt(pc.dist*50)} m de la ferme</b><small>${S.day>=S.sale.day?'Aujourd’hui !':'Dans '+(S.sale.day-S.day)+' jour(s) de jeu'} · prix de départ ${money(S.sale.start)} L$ · ${S.sale.bid.length} autres fermiers intéressés · + 12,5 % de frais (droits d’enregistrement)</small></span><button class="btn s g" data-v="${S.sale.pid}">👁️ Voir</button>${S.day>=S.sale.day?'<button class="btn s p" id="goAuc">Aller à la vente</button>':''}</div>`;}
  else h+='<p>Pas de vente pour le moment. Le notaire en annonce une tous les 2 ou 3 mois.</p>';
  if(S.rent){const pc=PRC(S.rent.pid);h+=`<h3>🤝 Terre à louer</h3><div class="it"><span class="e">🤝</span><span class="t"><b>${parName(S.rent.pid)} · ${fmtHa(pc.ha)}</b><small>${FARMERS[pc.owner]} la loue ${money(pc.ha*300)} L$ par an, pendant 9 ans. Offre valable jusqu’en ${MOIS[S.rent.until%12]}.</small></span><button class="btn s g" data-v="${S.rent.pid}">👁️</button><button class="btn s v" id="rent">Louer</button></div>`;}
@@ -204,7 +205,7 @@ function openAuction(){const s=S.sale;if(!s||s.done)return;const pc=PRC(s.pid);i
  const step=Math.max(500,Math.round(s.start*0.03/500)*500);auc={cur:s.start,lead:null,idle:0,step,t:0,end:false};
  const maxPay=()=>S.money+loanCap();
  const render=()=>{const a=auc;if(!a)return;const nx=a.cur+a.step,can=(a.lead==='moi'?false:nx*1.125<=maxPay());
-  $('#pn').innerHTML=`<h2>📜 Vente publique : ${parName(s.pid)}</h2><p>${fmtHa(pc.ha)} · ${SOILS[pc.soil].n} (${SOILS[pc.soil].d}) · à ${fmt(pc.dist*50)} m de ta ferme · ${S.P[s.pid].kind==='pre'?'prairie':'champ'}. Le notaire ajoute 12,5 % de frais.</p>
+  $('#pn').innerHTML=`<h2>${fi('enchere')} Vente publique : ${parName(s.pid)}</h2><p>${fmtHa(pc.ha)} · ${SOILS[pc.soil].n} (${SOILS[pc.soil].d}) · à ${fmt(pc.dist*50)} m de ta ferme · ${S.P[s.pid].kind==='pre'?'prairie':'champ'}. Le notaire ajoute 12,5 % de frais.</p>
   <div class="auc"><div class="pr">${money(a.cur)} L$</div><div class="who">${a.lead==='moi'?'🙋 C’est toi qui as la meilleure offre !':a.lead?'🧑‍🌾 '+a.lead+' a la meilleure offre':'Qui commence ?'}</div><div class="hm">${a.end?(a.lead==='moi'?'🔨 Adjugé ! La terre est à toi !':a.lead?'🔨 Adjugé à '+a.lead+'…':'Personne n’a acheté.'):a.idle>=3?['','','','Une fois…','Deux fois…','Trois fois…'][Math.min(5,a.idle)]:''}</div>
   <div class="btns" style="justify-content:center">${a.end?'<button class="btn" id="aOk">Fermer</button>':`<button class="btn p" id="aBid" ${can?'':'disabled'}>🙋 Enchérir : ${money(nx)} L$</button><button class="btn g" id="aQuit">J’arrête</button>`}</div>
   <p style="text-align:center">Tu peux payer jusqu’à ${money(maxPay()/1.125)} L$ (ton argent + ce que la banque peut te prêter).</p></div>`;
@@ -223,7 +224,7 @@ function endAuction(a){const s=S.sale;s.done=1;clearInterval(a.t);const id=s.pid
  else if(a.lead){const k=FARMERS.indexOf(a.lead);if(k>=0)PRC(id).owner=k;}
  S.sale=null;S.lastSale=S.mAbs;save(true);hud();side();}
 // ---------- météo, objectifs, aide, menu
-function openWx(){openPanel(`<h2>🌦️ Météo des prochains jours</h2><div class="meteo">${S.wx.map((w,k)=>`<div><b>${WX[w.w][0]}</b>${k===0?'Aujourd’hui':k===1?'Demain':'Dans '+k+' jours'}<br><small>${WX[w.w][1]}</small></div>`).join('')}</div>
+function openWx(){openPanel(`<h2>🌦️ Météo des prochains jours</h2><div class="meteo">${S.wx.map((w,k)=>`<div><b>${fi(w.w,'fi wx')}</b>${k===0?'Aujourd’hui':k===1?'Demain':'Dans '+k+' jours'}<br><small>${WX[w.w][1]}</small></div>`).join('')}</div>
  <p>🌧️ Sous la pluie, on ne moissonne pas (le grain est trop humide) et on ne fait pas de foin. 🥶 Quand il gèle, on ne travaille pas la terre. ${DIFF[S.diff].tasse?'Avec un gros tracteur sans pneus jumelés, rouler sur un champ mouillé tasse le sol (−5 %).':''}</p>
  ${month()>=3&&month()<=5?`<p>☀️ Au printemps, trop de jours sans pluie de suite font baisser les rendements (en ce moment : ${pct(S.wk)} du rendement normal).</p>`:''}`);}
 function openObj(){const q=QUESTS[S.q];let h=`<h2>${ic('objectif')} Objectifs</h2>`;
