@@ -26,6 +26,8 @@ PLANCHES = {
     'hangar.jpg': (3, ['hangar']),
     'etable-viande.jpg': (3, ['etableV']),
     'porcherie.jpg': (3, ['porcherie']),
+    'maison-grange.jpg': (2, ['maison', 'grange']),
+    'silos-atelier.jpg': (2, ['silo', 'atelier']),
 }
 
 
@@ -74,6 +76,11 @@ def boucher_trous(path):
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
     holes = out & ~np.isin(lab, list(border))
     im[holes] = (52, 40, 32, 255)
+    # reflets du fond magenta (fumée, bords) : on les remet en gris
+    r, g, b = im[..., 0].astype(int), im[..., 1].astype(int), im[..., 2].astype(int)
+    pink = (np.minimum(r, b) - g > 35)
+    grey = ((r + b) // 2 * 0.35 + g * 0.65).clip(0, 255).astype(np.uint8)
+    for c in range(3): im[..., c][pink] = grey[pink]
     Image.fromarray(im, 'RGBA').save(path, 'WEBP', quality=88, method=6)
 
 
