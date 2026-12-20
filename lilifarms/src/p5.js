@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 49';
+const VERSION_TXT='version 50';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -326,12 +326,21 @@ let auc=null;
 function openAuction(){const s=S.sale;if(!s||s.done)return;const pc=PRC(s.pid);if(auc){clearInterval(auc.t);}
  const step=Math.max(500,Math.round(s.start*0.03/500)*500);auc={cur:s.start,lead:null,idle:0,step,t:0,end:false};
  const maxPay=()=>S.money+loanCap();
- const render=()=>{const a=auc;if(!a)return;const nx=a.cur+a.step,can=(a.lead==='moi'?false:nx*1.125<=maxPay());
-  $('#pn').innerHTML=`<h2>${fi('enchere')} Vente publique : ${parName(s.pid)}</h2><p>${fmtHa(pc.ha)} · ${SOILS[pc.soil].n} (${SOILS[pc.soil].d}) · à ${fmt(pc.dist*50)} m de ta ferme · ${S.P[s.pid].kind==='pre'?'prairie':'champ'}. Le notaire ajoute 12,5 % de frais.</p>
-  <div class="auc"><div class="pr">${money(a.cur)} L$</div><div class="who">${a.lead==='moi'?'🙋 C’est toi qui as la meilleure offre !':a.lead?'🧑‍🌾 '+a.lead+' a la meilleure offre':'Qui commence ?'}</div><div class="hm">${a.end?(a.lead==='moi'?'🔨 Adjugé ! La terre est à toi !':a.lead?'🔨 Adjugé à '+a.lead+'…':'Personne n’a acheté.'):a.idle>=3?['','','','Une fois…','Deux fois…','Trois fois…'][Math.min(5,a.idle)]:''}</div>
-  <div class="btns" style="justify-content:center">${a.end?'<button class="btn" id="aOk">Fermer</button>':`<button class="btn p" id="aBid" ${can?'':'disabled'}>🙋 Enchérir : ${money(nx)} L$</button><button class="btn g" id="aQuit">J’arrête</button>`}</div>
-  <p style="text-align:center">Tu peux payer jusqu’à ${money(maxPay()/1.125)} L$ (ton argent + ce que la banque peut te prêter).</p></div>`;
-  const b=$('#aBid');if(b)b.onclick=()=>{a.cur=nx;a.lead='moi';a.idle=0;render();};const q=$('#aQuit');if(q)q.onclick=()=>{a.quit=1;a.idle=Math.max(a.idle,3);render();};const o=$('#aOk');if(o)o.onclick=closePanel;};
+ const render=()=>{const a=auc;if(!a)return;const nx=a.cur+a.step,me=a.lead==='moi',can=(!me&&nx*1.125<=maxPay());
+  const ham=a.end?3:a.idle>=3?Math.min(3,a.idle-2):0;
+  const who=a.lead==='moi'?`<span class="av">${avImg(PROF.av,44)}</span><b>C’est toi qui as la meilleure offre !</b>`:a.lead?`<img src="img/i/voisin.webp" alt=""><b>${a.lead} a la meilleure offre</b>`:'<b>Qui commence ?</b>';
+  $('#pn').innerHTML=`<div class="phead">${fieldPic(s.pid)}<div><h2>${fi('enchere')} Vente publique : ${parName(s.pid)}</h2><small>${fmtHa(pc.ha)} · ${S.P[s.pid].kind==='pre'?'prairie':'champ'} · ${SOILS[pc.soil].n.toLowerCase()} (${SOILS[pc.soil].d}) · à ${fmt(pc.dist*50)} m de ta ferme</small></div></div>
+  <div class="aucw"><img class="not" src="img/b/notaire.webp" alt=""><div class="board${a.end?' end':''}"><small>${a.end?'Prix final':'Prix actuel'}</small><div class="pr">${money(a.cur)} L$</div><div class="who">${who}</div>
+   <div class="ham">${[1,2,3].map(i=>`<span class="${ham>=i?'on':''}">${['Une fois','Deux fois','Trois fois'][i-1]}</span>`).join('')}</div>
+   ${a.end?`<div class="res ${me?'ok':''}">${me?'🔨 Adjugé ! La terre est à toi !':a.lead?'🔨 Adjugé à '+a.lead:'Personne n’a acheté.'}</div>`:''}</div></div>
+  <div class="bidders">${s.bid.map(b=>`<span class="${a.lead===b.n?'lead':b.max<a.cur+a.step?'out':''}"><img src="img/i/voisin.webp" alt="">${b.n}</span>`).join('')}<span class="${me?'lead':''}"><span class="av">${avImg(PROF.av,24)}</span>Toi</span></div>
+  <div class="btns" style="justify-content:center">${a.end?'<button class="btn" id="aOk">Fermer</button>':`${me?'<p class="hint">Attends : si personne ne surenchérit, la terre est à toi.</p>':`<button class="btn p big" id="aBid" ${can?'':'disabled'}>🙋 Enchérir : ${money(nx)} L$</button><button class="btn r" id="aQuit">J’arrête et je pars</button>`}`}</div>
+  <p class="hint" style="text-align:center">Le notaire ajoute 12,5 % de frais. Tu peux aller jusqu’à <b>${money(maxPay()/1.125)} L$</b> (ton argent + ce que la banque peut te prêter).</p></div>`;
+  const b=$('#aBid');if(b)b.onclick=()=>{a.cur=nx;a.lead='moi';a.idle=0;render();};
+  const q=$('#aQuit');if(q)q.onclick=()=>{const o=s.bid.filter(x=>x.max>=a.cur+(a.lead?a.step:0)).sort((x,y)=>y.max-x.max);
+   if(o.length){const w=o[0],sec=o[1]?o[1].max:a.cur;a.lead=w.n;a.cur=Math.max(a.cur,Math.min(w.max,sec+a.step));}
+   a.end=true;endAuction(a);auc=null;closePanel();say(null,'L',a.lead?`Tu as quitté la vente. ${a.lead} a acheté ${parName(s.pid)} pour ${money(a.cur)} L$.`:`Tu as quitté la vente : personne n’a acheté ${parName(s.pid)}.`);};
+  const o=$('#aOk');if(o)o.onclick=closePanel;};
  $('#pn').innerHTML='';$('#ov').hidden=false;render();
  auc.t=setInterval(()=>{const a=auc;if(!a||a.end)return;
   const others=s.bid.filter(b=>b.n!==a.lead&&b.max>=a.cur+a.step);
