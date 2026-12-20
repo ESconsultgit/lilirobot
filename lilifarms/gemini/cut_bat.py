@@ -36,6 +36,7 @@ PLANCHES = {
     'cooperative.jpg': (3, ['coop']),
     'concessionnaire.jpg': (3, ['conc']),
     'sucrerie.jpg': (3, ['sucrerie']),
+    'laiterie-notaire.jpg': (2, ['laiterie', 'notaire']),
 }
 
 
