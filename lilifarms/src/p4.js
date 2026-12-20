@@ -157,7 +157,11 @@ function drawVehicle0(v){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;con
   return;}
  if(v.tool)drawTool(v,0);
  drawTrac(v);}
+function toolSprite(v){const front=v.ax>0||v.ay>0;const k=v.tool+(front?'-f':'-b');const im=VIMG[k];if(!im||!im.complete||!im.naturalWidth)return null;return{k,im,m:VEH[k],flip:v.ay!==0,front};}
 function drawTool(v,spr){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;const near=(px+py)>0?1:-1;const off=spr?0.55:0.3;
+ const ts=toolSprite(v);if(ts){const k=clamp(0.75+0.07*(v.w||4),0.85,1.35);const d=off+0.18*k;const tv={x:x-ax*d,y:y-ay*d};const p=P2(tv.x,tv.y),sc=VSPR*z*k;const[w,h,a0,b0]=ts.m;
+  ctx.save();ctx.translate(p[0],p[1]);if(ts.flip)ctx.scale(-1,1);ctx.drawImage(ts.im,-a0*sc,-b0*sc,w*sc,h*sc);ctx.restore();
+  if(v.work&&z>0.5){ctx.fillStyle='rgba(140,100,60,.22)';const q=P2(tv.x-ax*0.25,tv.y-ay*0.25);ctx.beginPath();ctx.arc(q[0],q[1]-3*z,9*z,0,7);ctx.fill();}return;}
  if(v.tool){const tw=v.tool==='remorque'?0.26:Math.min(1.0,0.12+v.w*0.035),tl=v.tool==='remorque'||v.tool==='lisier'||v.tool==='fumier'||v.tool==='autochar'?0.38:0.14,th=v.tool==='remorque'||v.tool==='autochar'?13:v.tool==='lisier'?12:5;
   const tc=x-ax*(off+tl/2),tcy=y-ay*(off+tl/2);
   if(v.tool==='lisier'){wheel(tc-px*near*0.12,tcy-py*near*0.12,5);obox(tc,tcy,ax,ay,tl,0.22,4,0,'#27ae60');cylH(tc,tcy,ax,ay,tl,0.11,9,'#27ae60');wheel(tc+px*near*0.12,tcy+py*near*0.12,5);}
