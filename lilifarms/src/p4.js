@@ -136,12 +136,12 @@ const BRHUE={lili:330,robusto:120,bleuet:215,titanor:28};
 function hexHue(h){const[r,g,b]=hexRgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<0.15)return null;let hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(hh*60+360)%360;}
 function paintFilter(v){if(v.gold)return'sepia(1) saturate(3.2) hue-rotate(-10deg) brightness(1.2)';if(!v.paint||!v.br)return'none';const hh=hexHue(v.paint);if(hh===null){const l=hexRgb(v.paint)[0];return l>200?'saturate(0) brightness(1.5)':'saturate(0) brightness(0.55)';}return`hue-rotate(${Math.round(hh-BRHUE[v.br])}deg)`;}
 function vSprite(v){if(!v.br||v.self||!v.tier)return null;const front=v.ax>0||v.ay>0;const k=v.br+'-'+v.tier+(front?'-f':'-b');const im=VIMG[k];if(!im||!im.complete||!im.naturalWidth)return null;return{k,im,m:VEH[k],flip:v.ay!==0,front};}
-function drawSprV(v,s){const z=cam.z,p=P2(v.x,v.y),sc=VSPR*z;const[w,h,ax,ay]=s.m;ctx.save();ctx.translate(p[0],p[1]);if(s.flip)ctx.scale(-1,1);
+function drawSprV(v,s,mul){const z=cam.z,p=P2(v.x,v.y),sc=VSPR*z*(mul||1);const[w,h,ax,ay]=s.m;ctx.save();ctx.translate(p[0],p[1]);if(s.flip)ctx.scale(-1,1);
  const f=paintFilter(v);if(f!=='none'&&CANF)ctx.filter=f;ctx.drawImage(s.im,-ax*sc,-ay*sc,w*sc,h*sc);ctx.restore();}
 const VS=1.45; // véhicules dessinés plus grands que nature pour bien les voir
 function drawVehicle(v){const c0=P2(v.x,v.y);ctx.save();ctx.translate(c0[0],c0[1]);ctx.scale(VS,VS);ctx.translate(-c0[0],-c0[1]);try{drawVehicle0(v);}finally{ctx.restore();}}
 function drawVehicle0(v){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;const near=(px+py)>0?1:-1;
- if(v.self){const col=v.col;const L=0.56,Wd=0.3;
+ if(v.self){const sk=v.k&&(v.k+(v.ax>0||v.ay>0?'-f':'-b'));const si=sk&&VIMG[sk];if(si&&si.complete&&si.naturalWidth){drawSprV(v,{im:si,m:VEH[sk],flip:v.ay!==0},1.3);return;}const col=v.col;const L=0.56,Wd=0.3;
   // roues du côté caché d'abord
   wheel(x+ax*0.12-px*near*0.17,y+ay*0.12-py*near*0.17,8);wheel(x-ax*0.18-px*near*0.13,y-ay*0.18-py*near*0.13,5);
   obox(x,y,ax,ay,L,Wd,5,18,col);obox(x-ax*0.05,y-ay*0.05,ax,ay,0.3,0.24,23,8,col);
@@ -193,9 +193,9 @@ function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.l
  let ax=0,ay=0;if(Math.abs(dx)>=Math.abs(dy))ax=dx>=0?1:-1;else ay=dy>=0?1:-1;if(!ax&&!ay)ax=1;
  const eta=j.who==='eta';
  if(eta){const ty=needType(j.act,S.P[j.pid],j.crop);const self=['moiss','ensileuse','arrBett'].includes(ty)&&j.act==='recolte'&&ty!=='arrBett';
-  out.push(self?{x,y,ax,ay,self:1,col:'#ffd23f',w:7,ty,work}:{x,y,ax,ay,tier:3,col:'#ffd23f',tool:ty,w:4,work});return out;}
+  out.push(self?{x,y,ax,ay,self:1,k:ty==='ensileuse'?'es8':'mb9',br:ty==='ensileuse'?'bleuet':'titanor',paint:'#ffd23f',col:'#ffd23f',w:7,ty,work}:{x,y,ax,ay,tier:3,br:'titanor',paint:'#ffd23f',col:'#ffd23f',tool:ty,w:4,work});return out;}
  if(!main)return out;const c=MC(main);
- if(c.self)out.push({x,y,ax,ay,self:1,col:main.col||BR[c.br].col||BR[c.br].c,w:c.w,ty:c.ty,work});
+ if(c.self)out.push({x,y,ax,ay,self:1,k:main.k,br:c.br,paint:main.col,col:main.col||BR[c.br].col||BR[c.br].c,w:c.w,ty:c.ty,work});
  else out.push({x,y,ax,ay,tier:c.tier,br:c.br,paint:main.col,col:main.col||BR[c.br].c,tool:tool?MC(tool).ty:null,w:tool?MC(tool).w:0,cap:tool?MC(tool).cap||0:0,work,led:main.up.led,gold:main.gold});
  if(j.rem&&work){const rm=S.mach.find(m=>m.id===j.rem);if(rm){const ox=x+(-ay)*0.7,oy=y+ax*0.7;const rt=S.mach.find(m=>m.id===j.remT);out.push({x:ox,y:oy,ax,ay,tier:rt?MC(rt).tier:2,br:rt?MC(rt).br:null,paint:rt?rt.col:null,col:rt?(rt.col||BR[MC(rt).br].c):'#3f9e45',tool:'remorque',w:0,cap:MC(rm).cap,work:false});}}
  return out;}
@@ -247,7 +247,7 @@ function draw(){
  for(const p of M.poi)put(p.x+p.y+Math.max(p.w,p.h)-1,()=>drawPoi(p));
  for(const j of S.jobs)for(const v of vehiclesOf(j))put(Math.floor(v.x)+Math.floor(v.y),()=>drawVehicle(v));
  // machines garées dans la cour
- const parked=S.mach.filter(mm=>(MC(mm).ty==='trac'||MC(mm).self)&&!busy(mm));parked.slice(0,5).forEach((mm,k)=>{const c=MC(mm);const v={x:YARD.x+4.4+k*1.5,y:YARD.y+6.45,ax:1,ay:0,tier:c.tier||2,br:c.br,paint:mm.col,col:mm.col||BR[c.br].c,self:c.self,w:c.w,ty:c.ty,gold:mm.gold};put(Math.floor(v.x)+Math.floor(v.y),()=>drawVehicle(v));});
+ const parked=S.mach.filter(mm=>(MC(mm).ty==='trac'||MC(mm).self)&&!busy(mm));parked.slice(0,5).forEach((mm,k)=>{const c=MC(mm);const v={x:YARD.x+4.4+k*1.5,y:YARD.y+6.45,ax:1,ay:0,tier:c.tier||2,br:c.br,paint:mm.col,col:mm.col||BR[c.br].c,self:c.self,k:mm.k,w:c.w,ty:c.ty,gold:mm.gold};put(Math.floor(v.x)+Math.floor(v.y),()=>drawVehicle(v));});
  for(const a of grazers().concat(yardAnimals()))put(Math.floor(a.x)+Math.floor(a.y),()=>drawAnimal(a));
  // balles dans la cour selon le stock
  const nb=Math.min(14,Math.round((S.stock.paille+S.stock.foin)/12));for(let k=0;k<nb;k++){const fx=YARD.x+0.4+(k%7)*0.55,fy=YARD.y+9.6-(k>=7?0.5:0);const col=k<nb*S.stock.paille/Math.max(1,S.stock.paille+S.stock.foin)?'#e6cf7a':'#a9c46a';put(Math.floor(fx)+Math.floor(fy),()=>drawBale(fx,fy,col));}
