@@ -1024,7 +1024,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 41';
+const VERSION_TXT='version 42';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1414,10 +1414,12 @@ function emoize(root){if(!root)return;const w=document.createTreeWalker(root,Nod
  for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
 new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1)emoize(nd);else if(nd.nodeType===3&&nd.parentNode)emoize(nd.parentNode);}).observe(document.body,{childList:true,subtree:true});
 if(DEV)window.__T=()=>({S,M,advance,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
-showHome();requestAnimationFrame(loop);
+(function(){let rp=null;try{rp=sessionStorage.getItem('lfarm-resume');sessionStorage.removeItem('lfarm-resume');}catch(e){}
+ const profs=LS.get('lfarm-profiles',[]);const pr=rp&&profs.find(p=>p.id===rp);
+ if(pr){PID=pr.id;PROF=pr;LS.set('lfarm-last',PID);$('#home').hidden=true;startFarm(false);}else showHome();})();requestAnimationFrame(loop);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});setInterval(()=>reg.update().catch(()=>{}),30*60*1000);}).catch(()=>{});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;try{save(true);}catch(e){}location.reload();});}
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;try{if(S&&PID)sessionStorage.setItem('lfarm-resume',PID);save(true);}catch(e){}location.reload();});}
 })();
 </script>
 </body>
