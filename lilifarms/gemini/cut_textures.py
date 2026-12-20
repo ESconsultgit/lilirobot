@@ -16,11 +16,18 @@ objs.sort(key=lambda o: o[1].start)
 assert len(objs) == len(names), (len(objs), len(names))
 S = 256
 for o, name in zip(objs, names):
+    norows = name.endswith('!'); name = name.rstrip('!')
     y0, y1, x0, x1 = o[0].start, o[0].stop, o[1].start, o[1].stop
     m = 0.04  # on enlève un peu de bord (anti-crénelage avec le magenta)
     dy, dx = int((y1 - y0) * m), int((x1 - x0) * m)
     t = a[y0 + dy:y1 - dy, x0 + dx:x1 - dx]
     # largeur = un nombre entier de rangs, pour que le bord gauche raccorde avec le bord droit
+    if norows:
+        im = Image.fromarray(t.astype(np.uint8)).resize((S, S), Image.LANCZOS); t = np.asarray(im).astype(float)
+        sh = np.roll(np.roll(t, S // 2, 0), S // 2, 1); u = np.abs(np.linspace(-1, 1, S))
+        w = np.clip((np.maximum(u[None, :], u[:, None]) - 0.5) / 0.5, 0, 1)[..., None]
+        Image.fromarray(np.clip(t * (1 - w) + sh * w, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=86, method=6)
+        print(name, 'sans rangs'); continue
     prof = t.mean(axis=(0, 2)); prof = prof - prof.mean(); H0, W0 = t.shape[:2]
     ac = np.correlate(prof, prof, 'full')[W0 - 1:]
     lo, hi = W0 // 14, W0 // 3

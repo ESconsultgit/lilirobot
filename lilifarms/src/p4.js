@@ -265,7 +265,8 @@ function draw(){
    if(M.ter[idx(x,y)]===3&&((inb(x,y-1)&&M.ter[idx(x,y-1)]===1)||(inb(x,y+1)&&M.ter[idx(x,y+1)]===1))){diamond(x,y,x+1,y+1,'#9a8a7a');}}
   else if(t===4){diamond(x,y,x+1,y+1,(x+y)&1?'#c9c6bd':'#c2bfb6');}
   else if(t===5||t===6){diamond(x,y,x+1,y+1,(x+y)&1?'#d8d2c4':'#d2ccbd');}
-  else{diamond(x,y,x+1,y+1,winter?((x+y)&1?'#8fb07a':'#88aa74'):((x+y)&1?'#7fbf55':'#79b850'));}
+  else{const gt=TEX['herbe-rase'];if(gt){diamondPath(x,y);gt.setTransform(texM);ctx.fillStyle=gt;ctx.fill();ctx.fillStyle=winter?'rgba(120,110,90,.35)':'rgba(30,60,10,.10)';ctx.fill();}
+   else diamond(x,y,x+1,y+1,winter?((x+y)&1?'#8fb07a':'#88aa74'):((x+y)&1?'#7fbf55':'#79b850'));}
   if(snow||(winter&&wxToday()==='frost'))diamond(x,y,x+1,y+1,snow?'rgba(255,255,255,.75)':'rgba(230,240,255,.35)');
  }
  // limites des parcelles (haies) et parcelles à toi
