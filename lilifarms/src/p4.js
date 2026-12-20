@@ -139,12 +139,15 @@ function drawPoi(p){const z=cam.z;
  else if(p.k==='eglise'){box(p.x,p.y,1,1,h,'#e0d6c8',18,'#6f6a66');top=P2(p.x+0.5,p.y+0.5);top[1]-=56*z;}
  else top=box(p.x+0.2,p.y+0.2,p.w-0.4,p.h-0.4,h,p.col,8,'#a0524a');
  if(z>0.45&&top){emoji(p.e,top[0],top[1]-12*z,16*z);label(p.n,top[0],top[1]-28*z,clamp(12*z,9,15));}}
-function drawTree(x,y,i){const z=cam.z;for(let k=0;k<(hash(i+5)<0.5?2:3);k++){const fx=x+0.2+hash(i*3+k)*0.6,fy=y+0.2+hash(i*7+k)*0.6;const c=P2(fx,fy);const s=(9+hash(i+k*13)*6)*z;
- const autumn=month()>=9&&month()<=10,winter=month()===11||month()<=1;const pine=hash(i+k*31)<0.35;
- ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.2*z,c[1]-s*0.9,2.4*z,s*0.9);
- if(pine){ctx.fillStyle=winter?'#3e6b48':'#2f6e3a';ctx.beginPath();ctx.moveTo(c[0],c[1]-s*2.4);ctx.lineTo(c[0]+s*0.62,c[1]-s*0.5);ctx.lineTo(c[0]-s*0.62,c[1]-s*0.5);ctx.closePath();ctx.fill();}
- else if(!winter){ctx.fillStyle=autumn?(hash(i+k)<0.5?'#d98b2b':'#c9542f'):'#3f8f3a';ctx.beginPath();ctx.arc(c[0],c[1]-s*1.3,s*0.75,0,Math.PI*2);ctx.fill();ctx.fillStyle=autumn?'#e8a64a':'#57a84a';ctx.beginPath();ctx.arc(c[0]-s*0.22,c[1]-s*1.5,s*0.42,0,Math.PI*2);ctx.fill();}
- else{ctx.strokeStyle='#6d4c41';ctx.lineWidth=1.2*z;ctx.beginPath();ctx.moveTo(c[0],c[1]-s*0.9);ctx.lineTo(c[0]-s*0.4,c[1]-s*1.6);ctx.moveTo(c[0],c[1]-s*1.1);ctx.lineTo(c[0]+s*0.45,c[1]-s*1.7);ctx.stroke();}}}
+// arbres Gemini (img/r) : feuillus été/automne/hiver, épicéas et pins (enneigés quand il neige)
+const TREES=['chene','hetre','tilleul','bouleau'];const RIMG={};
+for(const n of ['chene-e','hetre-e','tilleul-e','bouleau-e','chene-a','hetre-a','tilleul-a','bouleau-a','chene-h','hetre-h','tilleul-h','bouleau-h','epicea','pin','epicea-n','pin-n']){const im=new Image();im.src='img/r/'+n+'.webp';RIMG[n]=im;}
+function drawTree(x,y,i){const z=cam.z;const m=month(),autumn=m>=9&&m<=10,winter=m===11||m<=1,snowy=wxToday()==='snow';
+ const n=hash(i+5)<0.5?2:3;const ks=[];for(let k=0;k<n;k++){const fx=x+0.2+hash(i*3+k)*0.6,fy=y+0.2+hash(i*7+k)*0.6;ks.push([fx,fy,k]);}ks.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);
+ for(const [fx,fy,k] of ks){const c=P2(fx,fy);const s=(9+hash(i+k*13)*6)*z;const r=hash(i+k*31);
+  let key;if(r<0.35)key=(r<0.2?'epicea':'pin')+(snowy?'-n':'');else{key=TREES[Math.floor(hash(i*5+k*7)*4)]+(winter?'-h':autumn?'-a':'-e');}
+  const im=RIMG[key];if(im&&im.complete&&im.naturalWidth){const h=s*2.5,w=h*im.naturalWidth/im.naturalHeight;ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(c[0],c[1],w*0.3,w*0.11,0,0,7);ctx.fill();ctx.drawImage(im,c[0]-w/2,c[1]-h*0.98,w,h);continue;}
+  ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.2*z,c[1]-s*0.9,2.4*z,s*0.9);ctx.fillStyle='#3f8f3a';ctx.beginPath();ctx.arc(c[0],c[1]-s*1.3,s*0.75,0,Math.PI*2);ctx.fill();}}
 function drawStalks(x,y,i,L){const z=cam.z;if(z<0.5)return;const tall=CROPS[L.c].tall,gr=Math.min(1,L.gr);const hgt=(tall?16:L.c==='ble'||L.c==='orge'?5:L.c==='colza'?8:4)*gr*z;if(hgt<2)return;
  const col=cropCol(L.c,L.gr);ctx.strokeStyle=shade(col.startsWith('#')?col:'#4f9e2e',0.8);ctx.lineWidth=Math.max(1,(tall?1.6:1)*z);
  if(tall){ctx.strokeStyle=L.gr>=1?'#b89a48':'#3f8a2a';ctx.beginPath();for(let a=0;a<3;a++)for(let b=0;b<3;b++){const c=P2(x+0.2+a*0.3,y+0.2+b*0.3);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+(hash(i+a+b)-0.5)*2*z,c[1]-hgt);}ctx.stroke();
