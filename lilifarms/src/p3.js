@@ -82,6 +82,11 @@ function newFarm(diff,seed){
 const month=()=>S.mAbs%12;
 const year=()=>2027+Math.floor(S.mAbs/12);
 const RD=()=>30/S.dpm;                // jours réels dans un jour de jeu
+function dateIn(d){const t=S.mAbs*S.dpm+S.dim+Math.max(0,Math.round(d));const ma=Math.floor(t/S.dpm),di=t%S.dpm;const part=S.dpm===1?'':S.dpm===2?['début ','fin '][di]:['début ','mi-','fin '][di];return`${part}${MOIS[ma%12]}${Math.floor(ma/12)!==Math.floor(S.mAbs/12)?' '+(2027+Math.floor(ma/12)):''}`;}
+function durTxt(d){const mo=d/S.dpm;if(mo>=1.5)return`environ ${fmt(Math.round(mo))} mois`;if(mo>=0.75)return'environ 1 mois';const j=Math.max(1,Math.ceil(d));return S.dpm===1?'moins d’un mois':`${j} jour${j>1?'s':''}`;}
+function ripeInfo(id){const P=S.P[id];if(!P||!P.crop)return null;const c=CROPS[P.crop];if(c.grass)return null;const per=c.m*S.dpm;
+ if(P.gr<1){const d=(1-P.gr)*per;return{ripe:false,d,txt:`mûr vers ${dateIn(d)} (dans ${durTxt(d)})`};}
+ const d=(1.95-P.gr)*per;return{ripe:true,d,txt:`mûr ! À récolter avant ${dateIn(d)} (encore ${durTxt(d)})`};}
 function dateTxt(){const part=S.dpm===1?'':S.dpm===2?['début ','fin '][S.dim]:['début ','mi-','fin '][S.dim];return`${part}${MOIS[month()]} ${year()}`;}
 const hourTxt=()=>String(S.h).padStart(2,'0')+':00';
 const isNight=()=>S.h<6||S.h>=21;
@@ -200,7 +205,7 @@ function shopDay(){const lv=S.bld.magasin;if(!lv){return;}const rd=RD()*lv;let t
  if(tot>0){earn('Magasin',tot);S.stat.shop+=tot;}}
 function earn(cat,v){S.money+=v;acc(cat,v);const y=year();S.stat.ca[y]=(S.stat.ca[y]||0)+v;}
 function pay(cat,v){S.money-=v;acc(cat,-v);}
-function acc(cat,v){const y=year();const a=S.acct[y]||(S.acct[y]={});a[cat]=(a[cat]||0)+v;}
+function acc(cat,v){const y=year();const a=S.acct[y]||(S.acct[y]={});a[cat]=(a[cat]||0)+v;if(!S.am)S.am={};const k=S.mAbs;const b=S.am[k]||(S.am[k]={});b[cat]=(b[cat]||0)+v;for(const x in S.am)if(+x<k-13)delete S.am[x];}
 // ================= TERRES ET BANQUE =================
 function landPrice(id){const p=PRC(id),P=S.P[id];return Math.round(p.ha*35000*SOILS[p.soil].pk*(P.kind==='pre'?0.75:1)*(1+0.15*Math.max(0,1-p.dist/25))/100)*100;}
 const ownHa=()=>{let h=0;for(const id of ownIt())h+=PRC(id).ha;return h;};
@@ -356,7 +361,7 @@ function canAct(id,act){const P=S.P[id],m=month();
  switch(act){
   case'herse':if(P.st!=='lab'&&P.st!=='dech')return'Il faut d’abord labourer ou déchaumer';break;
   case'semis':if(P.st!=='herse')return'Il faut d’abord herser';break;
-  case'recolte':if(!P.crop||P.gr<1)return'Ce n’est pas encore mûr';break;
+  case'recolte':if(!P.crop)return'Rien à récolter';if(P.gr<1){const ri=ripeInfo(id);return'Pas encore mûr'+(ri?' : '+ri.txt.replace('mûr ',''):'');}break;
   case'presse':if(P.kind==='pre'){if(!(P.cut>0))return'Il faut d’abord faucher';if(P.dry<24)return`L’herbe n’est pas encore sèche (${Math.round(P.dry/24*100)} %)`;}else if(!(P.straw>0.5))return'Pas de paille au champ';break;
   case'fane':case'autochar':if(!(P.cut>0))return'Il faut d’abord faucher';break;
   case'fauche':if(P.herb<1)return'L’herbe est trop courte';break;

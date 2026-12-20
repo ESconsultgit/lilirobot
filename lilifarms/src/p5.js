@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 48';
+const VERSION_TXT='version 49';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -27,10 +27,10 @@ hooks.done=()=>{bar();};
 hooks.auction=()=>{if($('#home').hidden)openAuction();};
 // ---------- haut de l'écran et boutons
 function hud(){if(!S)return;const w=WX[wxToday()];const V=S.an.vache;
- $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
+ $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}" id="cMoney" role="button">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
  `<button class="chip" id="cWx">${fi(wxToday(),'ic')} <small>${w[1]}</small></button>`+
  (nCows()?`<div class="chip">${fi('lait','ic')} ${fmt(S.stock.lait)} L <small>/ ${fmt(cap('tank'))}</small></div><div class="chip">${fi('animaux','ic')} ${nCows()} <small>${V.h>70?'😊':V.h>40?'😐':'🤒'}</small></div>`:'');
- $('#cWx').onclick=openWx;}
+ $('#cWx').onclick=openWx;$('#cMoney').onclick=()=>openMarket('comptes');}
 function side(){const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
  const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep',fi('dormir','ib'),'Dormir'],['bMach',fi('machines','ib'),'Machines'],['bAn',fi('animaux','ib'),'Animaux'],['bBld',fi('batiments','ib'),'Bâtiments'],['bMkt',fi('marche','ib'),'Marché'],['bLand',fi('terres','ib'),'Terres'],['bObj',fi('objectifs','ib'),'Objectifs'],['bHelp',fi('aide','ib'),'Aide'],['bMenu',fi('menu','ib'),'Menu']];
  $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small></button>`).join('');
@@ -60,7 +60,7 @@ function stepsHtml(id){const P=S.P[id];if(P.kind==='pre')return'';const ns=helpL
 function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
  let h=`<div class="phead">${fieldPic(id)}<div><h2>${parName(id)}</h2><small>${fmtHa(pc.ha)} · ${SOILS[pc.soil].n.toLowerCase()} (${SOILS[pc.soil].d})</small></div></div>`;
  h+=`<div class="grid2"><div><span>Propriétaire</span><b>${own===1?'toi ✅':own===2?'loué ('+Math.max(0,Math.ceil((P.rentEnd-S.mAbs)/12))+' ans)':FARMERS[pc.owner]}</b></div><div><span>Sol</span><b>${SOILS[pc.soil].n}</b></div>`+
-  `<div><span>État</span><b>${lookTxt(id)}</b></div><div><span>Distance</span><b>${fmt(pc.dist*50)} m</b></div>`;
+  `<div><span>État</span><b>${lookTxt(id)}</b></div><div><span>Distance</span><b>${fmt(pc.dist*50)} m</b></div>`+(()=>{const ri=ripeInfo(id);return ri?`<div class="wide ${ri.ripe?'ripe':''}"><span>${fi(P.crop)} Récolte</span><b>${ri.txt}</b></div>`:'';})();
  if(own){if(P.kind==='pre'){h+=`<div><span>Herbe</span><b>${(Math.round(P.herb*10)/10).toLocaleString('fr-FR')} t/ha</b></div><div><span>Fumée cette année</span><b>${P.fo?'✅':'⬜'}</b></div>`;if(P.cut>0)h+=`<div><span>Herbe coupée</span><b>${fmt(P.cut)} t · séchage ${Math.min(100,Math.round(P.dry/24*100))} %</b></div>`;}
   else{if(P.crop&&CROPS[P.crop].y)h+=`<div><span>Rendement prévu</span><b>${(Math.round(estYield(id)*10)/10).toLocaleString('fr-FR')} t/ha</b></div>`;
    h+=`<div><span>Mauvaises herbes</span><b>${wbar(P.weed,false)} ${pct(P.weed)}</b></div><div><span>Fumure de fond / azote</span><b>${P.fo?'✅':'⬜'} / ${P.az?'✅':'⬜'}</b></div>`;
@@ -191,6 +191,32 @@ function openUpg(m){const c=MC(m);const UI={mot:'mot',jum:'jum',gps:'gps',led:'l
  openPanel(h);$('#back').onclick=()=>openMyMach(m.id);
  on('[data-u]',d=>{const p=upPrice(m,d.u);if(S.money<p)return;pay('Machines',p);m.up[d.u]=1;toast(UPG[d.u].e+' Installé !');openUpg(m);hud();});
  on('[data-p]',d=>{if(S.money<500)return;pay('Machines',500);m.col=d.p;toast('🎨 Repeint !');openUpg(m);});}
+// ---------- bilan : d'où vient et où part l'argent
+const CEXPL={'Machines':'achat de tracteurs et d’outils','Bâtiments':'construire ou agrandir','Bêtes':'achat de bêtes','Aliment':'aliment acheté pour les bêtes','Fourrage':'foin et paille achetés','Gasoil':'le carburant des machines (1 L$ le litre)','Salaires':'l’ouvrier : 18 L$ par heure de travail','Entrepreneur':'les travaux faits par l’entrepreneur','Semences':'les graines pour semer','Engrais et produits':'engrais et désherbant','Assurances et entretien':'chaque mois : 250 L$ + 6 L$ par hectare','Location des terres':'chaque mois : 25 L$ par hectare loué','Banque':'remboursement des prêts, chaque mois','Réparations':'réparer les machines','Vétérinaire':'soigner les bêtes','Amendes':'la fosse à lisier a débordé','Moulin':'faire de l’aliment','Terres':'achat de terres','Lait':'la laiterie paie ton lait','Ventes':'ce que tu as vendu au marché','Œufs':'les œufs vendus','Veaux':'veaux vendus','Prêt':'argent emprunté à la banque'};
+function bilanHtml(){const k=S.mAbs,am=S.am||{};const net=x=>Object.values(am[x]||{}).reduce((a,b)=>a+b,0);
+ const cur=am[k]||{},prev=am[k-1]||{};
+ const V=S.an.vache;const milkDay=V.c.reduce((s,ph)=>s+LACT[Math.floor(ph)%12],0)*Math.pow(Math.min(1,V.ms??1),1.3);
+ const ha=ownHa();let rentHa=0;for(const id of ownIt())if(S.P[id].own===2)rentHa+=PRC(id).ha;
+ const fixed=[['Assurances et entretien',250+ha*6],...(rentHa?[['Location des terres',rentHa*25]]:[]),...(S.loans.length?[['Remboursement des prêts',S.loans.reduce((a,l)=>a+l.pay,0)]]:[])];const fixT=fixed.reduce((a,x)=>a+x[1],0);
+ const auto=[...(nCows()?[['Lait (environ)',milkDay*30*milkPrice()]]:[]),...(S.eggs?[['Œufs (environ)',S.eggs*30*eggPrice()]]:[])];const autoT=auto.reduce((a,x)=>a+x[1],0);
+ const stockV=Object.keys(PROD).filter(x=>!PROD[x].buy&&canSell(x)).reduce((a,x)=>a+(S.stock[x]||0)*price(x),0);
+ const months=[];for(let i=5;i>=0;i--){const m=k-i;if(m<0||!am[m])continue;months.push([MOISC[m%12],net(m)]);}const mx=Math.max(1,...months.map(x=>Math.abs(x[1])));
+ const e=Object.entries(cur).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]));const inn=e.filter(x=>x[1]>0),out=e.filter(x=>x[1]<0);const mxc=Math.max(1,...e.map(x=>Math.abs(x[1])));
+ const bars=(l,c)=>l.map(x=>`<div class="cbar"><span>${x[0]}<small>${CEXPL[x[0]]||''}</small></span><i><i style="width:${Math.max(2,Math.round(Math.abs(x[1])/mxc*100))}%;background:${c}"></i></i><b>${money(Math.abs(x[1]))}</b></div>`).join('');
+ // conseils de Papy
+ const tips=[];const big=out[0];
+ if(S.money<0)tips.push(`Tu es dans le rouge (${money(S.money)} L$). ${stockV>500?`Tu as pour <b>${money(stockV)} L$</b> de récoltes à vendre au marché : vends-en une partie. `:''}Sinon, la banque peut te prêter de l’argent (Terres).`);
+ if(nCows()&&(V.ms??1)<0.6)tips.push('Tes vaches n’ont pas assez à manger : elles ne donnent presque plus de lait, donc presque plus d’argent ! Achète du foin.');
+ if(big&&Math.abs(big[1])>(inn.reduce((a,x)=>a+x[1],0)))tips.push(`Ce mois-ci, ta plus grosse dépense, c’est <b>${big[0].toLowerCase()}</b> (${money(-big[1])} L$) : ${CEXPL[big[0]]||''}.`);
+ if(fixT>autoT&&!S.money<0)tips.push(`Chaque mois, ta ferme coûte <b>${money(fixT)} L$</b> toute seule, et tes bêtes rapportent environ <b>${money(autoT)} L$</b>. Le reste doit venir de tes récoltes.`);
+ if(!tips.length)tips.push('Tout va bien : continue comme ça !');
+ return`<div class="tot"><div class="${S.money>=0?'in':'out'}">${fi('pieces')}<small>Dans ta poche</small><b>${money(S.money)} L$</b></div><div class="${net(k)>=0?'in':'out'}">${fi('calendrier')}<small>Ce mois-ci</small><b>${net(k)>=0?'+':'−'}${money(Math.abs(net(k)))} L$</b></div><div class="in">${fi('ble')}<small>Récoltes en stock</small><b>${money(stockV)} L$</b></div></div>
+ <div class="papyb"><img src="img/papy-explique.webp" alt=""><div><b>Papy Jules t’explique :</b><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>
+ ${months.length>1?`<h3>${fi('calendrier')} Gagné ou perdu chaque mois</h3><div class="mbars">${months.map(([n,v])=>`<div><i style="height:${Math.max(3,Math.round(Math.abs(v)/mx*70))}px;background:${v>=0?'#43a047':'#e57373'}"></i><small>${v>=0?'+':'−'}${money(Math.abs(v))}</small><b>${n}</b></div>`).join('')}</div>`:''}
+ <h3>Ce mois-ci (${MOIS[k%12]})</h3><div class="cols2"><div><h4>${fi('pieces')} L’argent qui rentre</h4>${bars(inn,'#43a047')||'<small>Rien pour l’instant.</small>'}</div><div><h4>${fi('attention')} L’argent qui sort</h4>${bars(out,'#e57373')||'<small>Rien pour l’instant.</small>'}</div></div>
+ <div class="cols2"><div class="box"><h4>Ce que la ferme coûte chaque mois, toute seule</h4>${fixed.map(x=>`<div class="ln"><span>${x[0]}</span><b class="ko">−${money(x[1])}</b></div>`).join('')}<div class="ln t"><span>Total</span><b class="ko">−${money(fixT)} L$</b></div></div>
+ <div class="box"><h4>Ce qui rapporte tout seul chaque mois</h4>${auto.map(x=>`<div class="ln"><span>${x[0]}</span><b class="ok">+${money(x[1])}</b></div>`).join('')||'<small>Rien : pas encore de vaches ni de poules.</small>'}<div class="ln t"><span>Total</span><b class="ok">+${money(autoT)} L$</b></div></div></div>
+ ${prev&&Object.keys(prev).length?`<p class="hint">Le mois dernier : ${net(k-1)>=0?'gagné':'perdu'} <b>${money(Math.abs(net(k-1)))} L$</b>. Chiffre d’affaires de ${year()} : <b>${money(S.stat.ca[year()]||0)} L$</b>.</p>`:''}`;}
 // ---------- bêtes
 function forageInfo(){const st=S.stock,V=S.an.vache;const need=V.c.length*18+V.hf.length*7+nAn('bbb')*9+S.an.brebis.n*2;
  const have=st.ensil*330+st.foin*850+st.paille*440;const m=month(),past=S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&m>=4&&m<=9;
@@ -251,7 +277,7 @@ const prTxt=pr=>pr<10?String(Math.round(pr*100)/100).replace('.',','):fmt(pr);
 function gauge(lbl,v,mx,ic){const r=mx?Math.min(1,v/mx):0;return`<div class="gauge">${ic?fi(ic):''}<span>${lbl}</span><i><i style="width:${Math.round(r*100)}%;background:${r>0.9?'#e53935':r>0.7?'#ffb300':'#43a047'}"></i></i><b>${fmt(v)} / ${fmt(mx)} t</b></div>`;}
 function spark(key){const H=S.hist.filter(x=>x[key]);if(H.length<3)return'';const v=H.map(x=>x[key]),mn=Math.min(...v),mx=Math.max(...v)||1,w=160,h=34;
  const pts=v.map((y,i)=>`${Math.round(i/(v.length-1)*w)},${Math.round(h-2-(y-mn)/((mx-mn)||1)*(h-4))}`).join(' ');return`<svg class="spk" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="#2f74cc" stroke-width="2.5" stroke-linejoin="round"/></svg>`;}
-function openMarket(tab){let h=`<h2>${fi('marche')} Marché</h2><div class="tabs">${[['vente','Vendre'],['achat','Acheter'],['comptes','Comptes']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
+function openMarket(tab){let h=`<h2>${fi('marche')} Marché</h2><div class="tabs">${[['vente','Vendre'],['achat','Acheter'],['comptes','Mon argent']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
  if(tab==='vente'){h+=gauge('Silos à grain',GRAIN.reduce((s,g)=>s+S.stock[g],0),cap('silo'),'ble')+gauge('Grange (paille, foin)',S.stock.paille+S.stock.foin,cap('grange'),'paille')+`<p class="hint">Les prix changent chaque jour. Les céréales sont moins chères juste après la moisson et remontent en hiver : garde-les dans tes silos et vends quand la flèche est verte.</p>`;
   const ks=Object.keys(PROD).filter(k=>!PROD[k].buy&&!(PROD[k].leg&&S.q<6&&!S.stock[k])).sort((x,y)=>((S.stock[y]||0)>0.05)-((S.stock[x]||0)>0.05));
   h+='<div class="cards2 prod">';
@@ -269,12 +295,7 @@ function openMarket(tab){let h=`<h2>${fi('marche')} Marché</h2><div class="tabs
   <div class="mc pc"><img class="pic" src="img/i/foin.webp" alt=""><b>Foin</b><div class="stk">${fmt(S.stock.foin)} <small>t</small></div><div class="prc">${fmt(price('foin')*1.25)} L$/t</div><small>Acheté chez un voisin. Pour les vaches et les brebis.</small><div class="btns c"><button class="btn s" data-bf="foin">10 t · ${money(10*price('foin')*1.25)}</button></div></div>
   <div class="mc pc"><img class="pic" src="img/i/paille.webp" alt=""><b>Paille</b><div class="stk">${fmt(S.stock.paille)} <small>t</small></div><div class="prc">${fmt(price('paille')*1.25)} L$/t</div><small>Pour la litière des bêtes.</small><div class="btns c"><button class="btn s" data-bf="paille">10 t · ${money(10*price('paille')*1.25)}</button></div></div></div>
   <p class="hint">Les semences, l’engrais et les produits se paient quand tu lances le travail. Le gasoil coûte 1 L$ le litre.</p>`;}
- if(tab==='comptes'){const y=year(),a=S.acct[y]||{};const e=Object.entries(a).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]));const inn=e.filter(x=>x[1]>0),out=e.filter(x=>x[1]<0);
-  const ti=inn.reduce((s,x)=>s+x[1],0),to=-out.reduce((s,x)=>s+x[1],0),mx=Math.max(1,...e.map(x=>Math.abs(x[1])));
-  const bars=(l,c)=>l.map(x=>`<div class="cbar"><span>${x[0]}</span><i><i style="width:${Math.max(2,Math.round(Math.abs(x[1])/mx*100))}%;background:${c}"></i></i><b>${money(Math.abs(x[1]))}</b></div>`).join('');
-  h+=`<h3>Année ${y}</h3><div class="tot"><div class="in">${fi('pieces')}<small>Rentrées</small><b>+${money(ti)} L$</b></div><div class="out">${fi('attention')}<small>Dépenses</small><b>−${money(to)} L$</b></div><div class="${ti-to>=0?'in':'out'}">${fi(ti-to>=0?'trophee':'attention')}<small>Bénéfice</small><b>${ti-to>=0?'+':'−'}${money(Math.abs(ti-to))} L$</b></div></div>
-  <div class="cols2"><div><h3>${fi('pieces')} D’où vient l’argent</h3>${bars(inn,'#43a047')||'<small>Rien encore.</small>'}</div><div><h3>${fi('attention')} Où part l’argent</h3>${bars(out,'#e57373')||'<small>Rien encore.</small>'}</div></div>
-  <p class="hint">Chiffre d’affaires de l’année : <b>${money(S.stat.ca[y]||0)} L$</b> · lait vendu depuis le début : <b>${fmt(S.stat.milk)} L</b>.</p>`;}
+ if(tab==='comptes')h+=bilanHtml();
  openPanel(h);on('[data-t]',d=>openMarket(d.t));
  on('[data-s]',d=>{const v=sell(d.s,S.stock[d.s]*+d.f);toast('💰 +'+money(v)+' L$');openMarket('vente');hud();});
  on('[data-al]',d=>{if(buyAliment(+d.al))toast('🥣 Aliment livré !');else toast('Pas assez de L$');openMarket('achat');hud();});
