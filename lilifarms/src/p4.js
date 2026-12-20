@@ -78,7 +78,16 @@ function drawField(x,y,i,L,soil){const z=cam.z,h=hash(i)*0.06-0.03;const sc=SOIL
 // ---------- objets
 const BLH={maison:16,hangar:20,grange:22,silo:0,moulin:26,atelier:14,etable:16,traite:12,tank:0,melange:0,couloir:6,fosse:0,fumiere:4,magasin:14,etableV:15,porcherie:12,poulailler:11,bergerie:12};
 const ROOF={maison:'#b8483d',hangar:'#8d9aa6',grange:'#9a4a32',moulin:'#7b5a3a',atelier:'#6f7b86',etable:'#9c3d33',traite:'#7a8590',magasin:'#e0569b',etableV:'#8a4a2c',porcherie:'#b8483d',poulailler:'#c07a2a',bergerie:'#7a6a50'};
+//SPR-START (généré par gemini/cut_bat.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
+const SPR=__SPR__;
+//SPR-END
+const BIMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp?v='+SPR[k][0]+'x'+SPR[k][1];BIMG[k]=im;}
+// image Gemini d'un bâtiment : la pointe du bas de sa dalle sur le coin bas de sa place
+function bSprite(k,x,y){const m=SPR[k],im=BIMG[k];if(!m||!im||!im.complete||!im.naturalWidth)return null;
+ const[w,h,ax,s,sl]=m;const z=cam.z,sx=TW*z/256,vf=(TH/TW)/sl;const p=P2(x+s,y+s);const dw=w*sx,dh=h*sx*vf;
+ ctx.drawImage(im,p[0]-ax*sx,p[1]-dh,dw,dh);return[p[0],p[1]-dh];}
 function drawBld(k){const b=BLD[k],lv=S.bld[k]||0;const[dx,dy,w,d]=b.at;const x=YARD.x+dx,y=YARD.y+dy;
+ if(lv){const key=SPR[k+'-'+lv]?k+'-'+lv:k;const top=bSprite(key,x,y);if(top){if(cam.z>0.55&&k!=='maison'&&lv>1){label('★'.repeat(lv-1),top[0],top[1]+10*cam.z,clamp(11*cam.z,9,14));}return;}}
  if(!lv){ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.7)';const a=P2(x+0.1,y+0.1),bb=P2(x+w-0.1,y+0.1),c=P2(x+w-0.1,y+d-0.1),e=P2(x+0.1,y+d-0.1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(e[0],e[1]);ctx.closePath();ctx.stroke();ctx.setLineDash([]);
   if(cam.z>0.7){const m=P2(x+w/2,y+d/2);ctx.globalAlpha=0.55;emoji(b.e,m[0],m[1],14*cam.z);ctx.globalAlpha=1;}return;}
  const z=cam.z;let top;
@@ -181,7 +190,7 @@ function drawTrac(v){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;const n
  if(isNight()&&v.led){const p=P2(x+ax*0.4,y+ay*0.4);const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],30*z);g.addColorStop(0,'rgba(255,250,200,.55)');g.addColorStop(1,'rgba(255,250,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],30*z,0,7);ctx.fill();}
 }
 function cylH(cx,cy,ax,ay,len,r,h0,col){obox(cx,cy,ax,ay,len,r*2,h0-4,8,col);}
-const GATE=[YARD.x+6.5,YARD.y+0.3];
+const GATE=[YARD.x+9.5,YARD.y+0.3];
 function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.length;const out=[];
  const ms=j.mids.map(id=>S.mach.find(m=>m.id===id)).filter(Boolean);
  const main=ms.find(m=>MC(m).self)||ms.find(m=>MC(m).ty==='trac');const tool=ms.find(m=>!MC(m).self&&MC(m).ty!=='trac'&&m.id!==j.rem);
@@ -206,8 +215,8 @@ function grazers(){const out=[];if(!S.pasture||!S.P[S.pasture]||!S.P[S.pasture].
  for(let k=0;k<nc+ns;k++){const i=T[Math.floor(hash(k*17+3)*T.length)];const t=tnow*0.05+k*1.7;out.push({i,x:i%N+0.5+Math.sin(t)*0.3,y:((i/N)|0)+0.5+Math.cos(t*0.8)*0.3,sheep:k>=nc,d:Math.cos(t)>0});}
  return out;}
 function yardAnimals(){const out=[];const m=month();const inside=m<4||m>9||!S.pasture||isNight();
- if(inside&&nCows()){for(let k=0;k<Math.min(5,nCows());k++)out.push({x:YARD.x+3.3+hash(k)*0.5,y:YARD.y+5.3+k*0.17,d:1});}
- if(nAn('poule')&&!isNight())for(let k=0;k<6;k++){const t=tnow*0.3+k;out.push({x:YARD.x+6.3+((k*0.37+Math.sin(t)*0.2)%2.4),y:YARD.y+9.3+Math.cos(t)*0.15,hen:1});}
+ if(inside&&nCows()){for(let k=0;k<Math.min(5,nCows());k++)out.push({x:YARD.x+3.4+k*0.55,y:YARD.y+6.4+hash(k)*0.2,d:1});}
+ if(nAn('poule')&&!isNight())for(let k=0;k<6;k++){const t=tnow*0.3+k;out.push({x:YARD.x+6.3+((k*0.37+Math.sin(t)*0.2)%2.4),y:YARD.y+6.55+Math.cos(t)*0.15,hen:1});}
  return out;}
 function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);
  if(a.hen){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(p[0],p[1]-3*z,2.6*z,2*z,0,0,7);ctx.fill();ctx.fillStyle='#e53935';ctx.fillRect(p[0]+1.5*z,p[1]-6*z,1.4*z,1.4*z);return;}
@@ -248,10 +257,10 @@ function draw(){
  for(const p of M.poi)put(p.x+p.y+Math.max(p.w,p.h)-1,()=>drawPoi(p));
  for(const j of S.jobs)for(const v of vehiclesOf(j))put(Math.floor(v.x)+Math.floor(v.y),()=>drawVehicle(v));
  // machines garées dans la cour
- const parked=S.mach.filter(mm=>(MC(mm).ty==='trac'||MC(mm).self)&&!busy(mm));parked.slice(0,5).forEach((mm,k)=>{const c=MC(mm);const v={x:YARD.x+4.4+k*1.5,y:YARD.y+6.45,ax:1,ay:0,tier:c.tier||2,br:c.br,paint:mm.col,col:mm.col||BR[c.br].c,self:c.self,k:mm.k,w:c.w,ty:c.ty,gold:mm.gold};put(Math.floor(v.x)+Math.floor(v.y),()=>drawVehicle(v));});
+ const parked=S.mach.filter(mm=>(MC(mm).ty==='trac'||MC(mm).self)&&!busy(mm));parked.slice(0,5).forEach((mm,k)=>{const c=MC(mm);const v={x:YARD.x+0.8+k*1.5,y:YARD.y+2.45,ax:1,ay:0,tier:c.tier||2,br:c.br,paint:mm.col,col:mm.col||BR[c.br].c,self:c.self,k:mm.k,w:c.w,ty:c.ty,gold:mm.gold};put(Math.floor(v.x)+Math.floor(v.y),()=>drawVehicle(v));});
  for(const a of grazers().concat(yardAnimals()))put(Math.floor(a.x)+Math.floor(a.y),()=>drawAnimal(a));
  // balles dans la cour selon le stock
- const nb=Math.min(14,Math.round((S.stock.paille+S.stock.foin)/12));for(let k=0;k<nb;k++){const fx=YARD.x+0.4+(k%7)*0.55,fy=YARD.y+9.6-(k>=7?0.5:0);const col=k<nb*S.stock.paille/Math.max(1,S.stock.paille+S.stock.foin)?'#e6cf7a':'#a9c46a';put(Math.floor(fx)+Math.floor(fy),()=>drawBale(fx,fy,col));}
+ const nb=Math.min(14,Math.round((S.stock.paille+S.stock.foin)/12));for(let k=0;k<nb;k++){const fx=YARD.x+6.4+(k%7)*0.75,fy=YARD.y+9.55-(k>=7?0.45:0);const col=k<nb*S.stock.paille/Math.max(1,S.stock.paille+S.stock.foin)?'#e6cf7a':'#a9c46a';put(Math.floor(fx)+Math.floor(fy),()=>drawBale(fx,fy,col));}
  for(let s=0;s<2*N-1;s++){
   for(let x=Math.max(0,s-N+1);x<=Math.min(N-1,s);x++){const y=s-x;if(!vis(x,y))continue;const i=idx(x,y);
    if(M.ter[i]===2)drawTree(x,y,i);

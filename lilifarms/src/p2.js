@@ -111,27 +111,27 @@ const ACTS={
 };
 const ETA_REC={moiss:160,ensileuse:230,arrBett:280,arrPdt:350,recLeg:600};
 
-// Bâtiments de la cour (place fixe : x, y, largeur, profondeur dans la cour 12 × 10)
+// Bâtiments de la cour (place fixe : x, y, largeur, profondeur dans la cour 12 × 10 ; carrés 1, 2 ou 3 cases pour les images Gemini ; l'entrée est en x = 9, y = 0)
 // lv = [capacité, prix] par niveau ; niveau 0 = pas construit
 const BLD={
  maison:{n:'Maison',e:'🏡',at:[0,0,2,2],col:'#f1e3c6',lv:[[0,0]],fixed:1},
- hangar:{n:'Hangar à machines',e:'🏠',at:[2,0,3,2],col:'#9aa7b3',u:'machines à l’abri',lv:[[0,0],[6,0],[12,50000],[20,70000]],d:'Une machine dehors s’use 2 × plus vite'},
- grange:{n:'Grange (paille, foin)',e:'🛖',at:[5,0,2,2],col:'#b9824f',u:'t',lv:[[0,0],[150,0],[400,40000],[900,60000]]},
- silo:{n:'Silos à grain',e:'🧺',at:[7,0,2,2],col:'#cfd6dc',u:'t',lv:[[0,0],[150,0],[300,25000],[500,30000],[800,40000]],d:'Garde blé, orge, colza et maïs pour les vendre quand le prix monte'},
- moulin:{n:'Moulin à aliment',e:'⚙️',at:[9,0,1,2],col:'#d8c27a',lv:[[0,0],[1,40000]],d:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes'},
- atelier:{n:'Atelier',e:'🧰',at:[10,0,2,2],col:'#c5ccd4',lv:[[0,0],[1,25000]],d:'Réparer coûte 2 × moins cher qu’au garage'},
- etable:{n:'Étable laitière',e:'🐄',at:[0,3,3,3],col:'#e9e1d2',u:'vaches',lv:[[0,0],[30,0],[60,110000],[120,180000],[200,260000]],sp:'vache'},
- traite:{n:'Traite',e:'🥛',at:[3,3,2,2],col:'#f4f6f8',lv:[[0,0],[1,0],[2,180000]],names:['Salle de traite','Robot de traite'],d:'Le robot trait tout seul : +10 % de lait'},
- tank:{n:'Tank à lait',e:'🧊',at:[3,5,1,1],col:'#dfe7ee',u:'L',lv:[[0,0],[6000,0],[12000,15000],[25000,30000]],d:'La laiterie passe chaque matin'},
- melange:{n:'Mélangeuse (désileuse)',e:'🌀',at:[4,5,1,1],col:'#e3743a',lv:[[0,0],[1,30000]],d:'Prépare une ration équilibrée : +8 % de lait'},
- couloir:{n:'Silo couloir (ensilage)',e:'🟢',at:[5,3,3,2],col:'#a9b3a0',u:'t',lv:[[0,0],[400,0],[1000,30000],[2500,50000]]},
- fosse:{n:'Fosse à lisier',e:'💧',at:[8,3,2,2],col:'#7d8a5c',u:'m³',lv:[[0,0],[300,0],[800,35000],[1600,45000]]},
- fumiere:{n:'Fumière',e:'🟫',at:[10,3,2,2],col:'#8a6a4a',u:'t',lv:[[0,0],[60,0],[250,15000],[600,25000]]},
- magasin:{n:'Magasin de la ferme',e:'🛒',at:[10,5,2,2],col:'#ffd6e6',lv:[[0,0],[1,45000],[2,40000]],q:7,d:'Vend œufs, lait cru, pommes de terre et légumes au meilleur prix'},
+ hangar:{n:'Hangar à machines',e:'🏠',at:[0,3,3,3],col:'#9aa7b3',u:'machines à l’abri',lv:[[0,0],[6,0],[12,50000],[20,70000]],d:'Une machine dehors s’use 2 × plus vite'},
+ grange:{n:'Grange (paille, foin)',e:'🛖',at:[2,0,2,2],col:'#b9824f',u:'t',lv:[[0,0],[150,0],[400,40000],[900,60000]]},
+ silo:{n:'Silos à grain',e:'🧺',at:[4,0,2,2],col:'#cfd6dc',u:'t',lv:[[0,0],[150,0],[300,25000],[500,30000],[800,40000]],d:'Garde blé, orge, colza et maïs pour les vendre quand le prix monte'},
+ moulin:{n:'Moulin à aliment',e:'⚙️',at:[8,0,1,1],col:'#d8c27a',lv:[[0,0],[1,40000]],d:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes'},
+ atelier:{n:'Atelier',e:'🧰',at:[6,0,2,2],col:'#c5ccd4',lv:[[0,0],[1,25000]],d:'Réparer coûte 2 × moins cher qu’au garage'},
+ etable:{n:'Étable laitière',e:'🐄',at:[3,3,3,3],col:'#e9e1d2',u:'vaches',lv:[[0,0],[30,0],[60,110000],[120,180000],[200,260000]],sp:'vache'},
+ traite:{n:'Traite',e:'🥛',at:[6,3,2,2],col:'#f4f6f8',lv:[[0,0],[1,0],[2,180000]],names:['Salle de traite','Robot de traite'],d:'Le robot trait tout seul : +10 % de lait'},
+ tank:{n:'Tank à lait',e:'🧊',at:[9,1,1,1],col:'#dfe7ee',u:'L',lv:[[0,0],[6000,0],[12000,15000],[25000,30000]],d:'La laiterie passe chaque matin'},
+ melange:{n:'Mélangeuse (désileuse)',e:'🌀',at:[8,1,1,1],col:'#e3743a',lv:[[0,0],[1,30000]],d:'Prépare une ration équilibrée : +8 % de lait'},
+ couloir:{n:'Silo couloir (ensilage)',e:'🟢',at:[8,3,2,2],col:'#a9b3a0',u:'t',lv:[[0,0],[400,0],[1000,30000],[2500,50000]]},
+ fosse:{n:'Fosse à lisier',e:'💧',at:[10,3,2,2],col:'#7d8a5c',u:'m³',lv:[[0,0],[300,0],[800,35000],[1600,45000]]},
+ fumiere:{n:'Fumière',e:'🟫',at:[10,7,2,2],col:'#8a6a4a',u:'t',lv:[[0,0],[60,0],[250,15000],[600,25000]]},
+ magasin:{n:'Magasin de la ferme',e:'🛒',at:[10,0,2,2],col:'#ffd6e6',lv:[[0,0],[1,45000],[2,40000]],q:7,d:'Vend œufs, lait cru, pommes de terre et légumes au meilleur prix'},
  etableV:{n:'Étable à viande',e:'🐂',at:[0,7,3,3],col:'#ddd2bd',u:'bêtes',lv:[[0,0],[30,90000],[80,140000]],sp:'bbb'},
  porcherie:{n:'Porcherie',e:'🐖',at:[3,7,3,3],col:'#f2c9c4',u:'cochons',lv:[[0,0],[200,150000],[500,220000]],sp:'porc'},
- poulailler:{n:'Poulailler',e:'🐔',at:[6,7,3,2],col:'#f3e6b5',u:'poules',lv:[[0,0],[500,30000],[2000,60000],[5000,110000]],sp:'poule'},
- bergerie:{n:'Bergerie',e:'🐑',at:[9,7,3,2],col:'#e6e0d6',u:'brebis',lv:[[0,0],[50,40000],[150,60000]],sp:'brebis'}
+ poulailler:{n:'Poulailler',e:'🐔',at:[6,7,2,2],col:'#f3e6b5',u:'poules',lv:[[0,0],[500,30000],[2000,60000],[5000,110000]],sp:'poule'},
+ bergerie:{n:'Bergerie',e:'🐑',at:[8,7,2,2],col:'#e6e0d6',u:'brebis',lv:[[0,0],[50,40000],[150,60000]],sp:'brebis'}
 };
 const YARD={x:18,y:17,w:12,h:10};
 
