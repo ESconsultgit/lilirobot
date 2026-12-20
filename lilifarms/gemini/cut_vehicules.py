@@ -8,8 +8,8 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-ECH = 0.3
-ICI = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(ICI, '..', 'img', 'v')
+ECH = float(os.environ.get('LF_ECH', 0.3))
+ICI = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('LF_OUT') or os.path.join(ICI, '..', 'img', 'v')
 args = sys.argv[1:]; src = args.pop(0); nojaune = '--sans-jaune' in args; names = [a for a in args if not a.startswith('--')]
 DIL = int(next((a.split('=')[1] for a in args if a.startswith('--dil=')), 6))  # écart minimal entre deux véhicules
 a = np.asarray(Image.open(os.path.join(ICI, 'sources', src)).convert('RGB')).astype(float)

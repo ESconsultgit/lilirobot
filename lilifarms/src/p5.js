@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 39';
+const VERSION_TXT='version 40';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -111,62 +111,132 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  $('#eta').onclick=()=>{startJob(act,id,{eta:1,crop});closePanel();bar();toast('👷 L’entrepreneur arrive bientôt !');};}
 // ---------- machines
 const GROUPS=[['Tracteurs',['trac']],['Travail du sol',['charrue','dech','herse','rouleau']],['Semis',['semoir','mono','plant']],['Soins',['pulve','engrais','lisier','fumier']],['Récolte',['moiss','coupe','ensileuse','arrBett','arrPdt','recLeg','remorque']],['Fourrage',['fauche','fane','andain','presse','autochar']]];
-function machIc(c,k){const n=c.ty==='trac'?c.br+'-'+c.tier+'-f':VEH[k+'-f']?k+'-f':VEH[c.ty+'-f']?c.ty+'-f':'';return n?`<img src="img/v/${n}.webp" alt="" style="height:38px;width:52px;object-fit:contain">`:TYE[c.ty];}
+function machImgName(c,k){return c.ty==='trac'?c.br+'-'+c.tier+'-f':VEH[k+'-f']?k+'-f':VEH[c.ty+'-f']?c.ty+'-f':'';}
+function machPic(c,k,big,m){const n=machImgName(c,k);const st=m&&(m.col||m.gold)&&c.br?` style="filter:${paintFilter({paint:m.col,br:c.br,gold:m.gold})}"`:'';
+ if(!n)return`<img class="pic" src="img/i/${c.ty==='coupe'?'coupe':'machines'}.webp" alt="">`;
+ return`<img class="pic${big?' zoom':''}"${st} src="img/${big?'vg':'v'}/${n}.webp" onerror="this.onerror=null;this.src='img/v/${n}.webp'" alt="">`;}
+function machIc(c,k){const n=machImgName(c,k);return n?`<img src="img/v/${n}.webp" alt="" style="height:38px;width:52px;object-fit:contain">`:TYE[c.ty];}
 function machSpec(c){if(c.ty==='trac')return`${c.ch} ch · ${c.cl} · ${fmt(c.conso)} L/h · ${BR[c.br].d}`;if(c.self)return`${c.ch} ch · largeur ${String(c.w).replace('.',',')} m${c.cap?' · trémie '+c.cap+' t':''} · ${c.conso} L/h`;
  if(c.ty==='coupe')return'Pour récolter le maïs grain avec une moissonneuse';if(c.ty==='remorque')return`${c.cap} t · il faut ${c.need} ch`;return`largeur ${String(c.w).replace('.',',')} m · ${c.v} km/h · il faut ${c.need} ch${c.cap?' · '+c.cap+(c.ty==='lisier'?' m³':' t'):''} · ${(Math.round(c.w*c.v/10*0.8*10)/10).toLocaleString('fr-FR')} ha/h`;}
-function openMach(tab,ty){let h=`<h2>🚜 Machines</h2><div class="tabs">${[['mine','Mes machines'],['conc','Concessionnaire'],['occ','Occasions']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
- if(tab==='mine'){const hc=cap('hangar');h+=`<p>${S.mach.length} machines, ${hc} places dans le hangar${S.mach.length>hc?' : <span class="ko">les autres sont dehors et s’usent plus vite</span>':''}.</p><div class="list">`+
-  S.mach.map(m=>{const c=MC(m);const b=busy(m);return`<div class="it"><span class="e" style="color:${m.col||(c.br?BR[c.br].c:'#555')}">${TYE[c.ty]}</span><span class="t"><b>${c.n}${m.gold?' ✨':''}</b><small>${machSpec(Object.assign({},c,{ch:chOf(m)||c.ch}))}</small><small>Usure ${wbar(m.wear,false)} ${pct(m.wear)} · ${fmt(m.hrs)} h${m.broken?' · <span class="ko">🔧 en panne</span>':''}${b?' · au travail':''}${Object.keys(m.up).length?' · '+Object.keys(m.up).map(u=>UPG[u].e).join(''):''}</small></span>
-  ${m.wear>0.04?`<button class="btn s g" data-rep="${m.id}">${fi('reparer')} ${money(repairCost(m))}</button>`:''}${c.ty==='trac'?`<button class="btn s" data-up="${m.id}">⬆️</button>`:''}${!b?`<button class="btn s r" data-sell="${m.id}">${money(machValue(m))}</button>`:''}</div>`;}).join('')+'</div>';}
+const MDESC={trac:'Le tracteur tire les outils. Plus il a de chevaux (ch), plus il peut tirer de grands outils, donc travailler vite. Mais un gros tracteur coûte plus cher et boit plus de gasoil.',
+ charrue:'Retourne la terre pour enterrer les restes de la récolte et les mauvaises herbes. C’est le travail le plus dur : il faut beaucoup de chevaux. On laboure avant de semer.',
+ dech:'Gratte la terre juste en surface, juste après la moisson. Il va bien plus vite que la charrue et peut la remplacer.',
+ herse:'Émiette la terre en petits morceaux pour préparer un lit bien fin pour les graines, juste avant le semis.',
+ rouleau:'Tasse la terre après le semis pour que les graines touchent bien la terre humide.',
+ semoir:'Sème le blé, l’orge, le colza et l’herbe en lignes serrées.',
+ mono:'Sème le maïs et les betteraves graine par graine, bien espacées les unes des autres.',
+ plant:'Plante les pommes de terre et les légumes en jolies buttes.',
+ pulve:'Pulvérise un produit qui enlève les mauvaises herbes. Une rampe très large travaille très vite.',
+ engrais:'Lance l’engrais (des petits grains) pour nourrir les plantes : la récolte sera plus grosse.',
+ lisier:'Une grosse tonne qui épand le lisier des vaches et des cochons. C’est un engrais gratuit ! Il faut vider la fosse avant qu’elle déborde.',
+ fumier:'Épand le fumier (la paille sale des étables) sur les champs : un engrais gratuit lui aussi.',
+ fauche:'Coupe l’herbe des prairies pour faire du foin ou de l’ensilage.',
+ fane:'Retourne l’herbe coupée pour qu’elle sèche bien au soleil : c’est comme ça qu’on fait le foin.',
+ andain:'Rassemble l’herbe sèche en longues lignes (des andains) pour que la presse puisse la ramasser.',
+ presse:'Ramasse la paille ou le foin et en fait de belles balles bien serrées.',
+ autochar:'Ramasse l’herbe coupée et l’emmène au silo couloir pour faire de l’ensilage pour les vaches.',
+ remorque:'Transporte le grain, les betteraves ou les pommes de terre du champ jusqu’à la ferme. Sans remorque, pas de moisson !',
+ arrBett:'Arrache les betteraves sucrières en automne. On les livre ensuite à la sucrerie.',
+ arrPdt:'Arrache les pommes de terre et les sort de la terre sans les abîmer.',
+ recLeg:'Récolte les carottes et les poireaux pour les vendre au marché.',
+ coupe:'Se fixe devant la moissonneuse-batteuse pour récolter le maïs grain.',
+ moiss:'La moissonneuse-batteuse coupe le blé, l’orge et le colza et sépare le grain de la paille. Elle roule toute seule, sans tracteur.',
+ ensileuse:'Hache le maïs entier en petits morceaux pour faire de l’ensilage pour les vaches. Elle roule toute seule.'};
+const TYJ={trac:'Tracteur',charrue:'Labour',dech:'Déchaumage',herse:'Préparer le sol',rouleau:'Rouler',semoir:'Semis',mono:'Semis graine par graine',plant:'Plantation',pulve:'Désherbage',engrais:'Engrais',lisier:'Lisier',fumier:'Fumier',fauche:'Fauchage',fane:'Fanage',andain:'Andainage',presse:'Pressage',autochar:'Ensilage d’herbe',remorque:'Transport',arrBett:'Arrachage des betteraves',arrPdt:'Arrachage des pommes de terre',recLeg:'Récolte des légumes',coupe:'Récolte du maïs',moiss:'Moisson',ensileuse:'Ensilage de maïs'};
+const fmtd=v=>String(v).replace('.',',');
+function machRows(c){const r=[];if(c.ty==='trac'){r.push(['Puissance',c.ch+' ch'],['Taille',c.cl],['Gasoil',fmt(c.conso)+' L par heure'],['Marque',BR[c.br].n+' : '+BR[c.br].d]);return r;}
+ if(c.w)r.push(['Largeur de travail',fmtd(c.w)+' m']);if(c.v)r.push(['Vitesse au champ',c.v+' km/h']);if(c.w&&c.v)r.push(['Surface par heure',(Math.round(c.w*c.v/10*0.8*10)/10).toLocaleString('fr-FR')+' ha']);
+ if(c.need)r.push(['Tracteur nécessaire','au moins '+c.need+' ch']);if(c.self)r.push(['Moteur',c.ch+' ch (pas besoin de tracteur)'],['Gasoil',c.conso+' L par heure']);if(c.cap)r.push([c.self?'Trémie':'Capacité',c.cap+(c.ty==='lisier'?' m³':' t')]);return r;}
+function pullInfo(c){if(c.ty==='trac'||c.self||c.ty==='coupe'||!c.need)return'';const tr=S.mach.filter(m=>MC(m).ty==='trac');const mx=Math.max(0,...tr.map(m=>chOf(m)*(m.up.rel?2:1)));
+ return mx>=c.need?`<p class="okb">✅ Ton tracteur de ${fmt(mx)} ch peut la tirer.</p>`:`<p class="kob">⚠️ Il te faut un tracteur d’au moins ${c.need} ch (le plus fort que tu as : ${fmt(mx)} ch).</p>`;}
+function machCard(c,k,m,attrs,price,extra,cls){return`<button class="mc${cls?' '+cls:''}" ${attrs}>${c.br&&c.ty==='trac'?`<img class="lg" src="img/marques/${c.br}.webp" alt="">`:''}${machPic(c,k,false,m)}<b>${c.n}</b>${extra||''}${price}</button>`;}
+function openMach(tab,ty){let h=`<h2>${fi('machines')} Machines</h2><div class="tabs">${[['mine','Mes machines'],['conc','Concessionnaire'],['occ','Occasions']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
+ if(tab==='mine'){const hc=cap('hangar');h+=`<p>${S.mach.length} machines, ${hc} places dans le hangar${S.mach.length>hc?' : <span class="ko">les autres sont dehors et s’usent plus vite</span>':''}. Touche une machine pour la réparer, l’améliorer ou la vendre.</p><div class="cards2">`+
+  S.mach.map(m=>{const c=MC(m);const b=busy(m);return machCard(c,m.k,m,`data-mm="${m.id}"`,'',`<small>Usure ${pct(m.wear)}</small><i class="wb"><i style="width:${Math.round(m.wear*100)}%;background:${m.wear>0.6?'#e53935':m.wear>0.3?'#ffb300':'#43a047'}"></i></i>${m.broken?'<span class="tag r">🔧 en panne</span>':b?'<span class="tag">au travail</span>':''}${m.gold?'<span class="tag g">✨</span>':''}`);}).join('')+'</div>';}
  if(tab==='conc'){const g=GROUPS.find(g=>ty?g[1].includes(ty):g[0]===S.cg)||GROUPS[0];S.cg=g[0];
-  h+=`<div class="tabs">${GROUPS.map(x=>`<button data-g="${x[0]}" class="${x===g?'on':''}">${x[0]}</button>`).join('')}</div><div class="list">`;
-  let lb='';for(const k in CAT){const c=CAT[k];if(!g[1].includes(c.ty))continue;const lock=c.leg&&S.q<6;if(c.ty==='trac'&&c.br!==lb){lb=c.br;h+=`<div class="brh"><img src="img/marques/${c.br}.webp" alt="${BR[c.br].n}"><small>${BR[c.br].d}</small></div>`;}
-   h+=`<div class="it${lock?' lock':''}${ty===c.ty?' sel':''}"><span class="e" style="color:${c.br?BR[c.br].c:'#555'}">${machIc(c,k)}</span><span class="t"><b>${c.n}</b><small>${lock?'🔒 Avec les légumes (quête « Vente directe »)':machSpec(c)}</small></span>${lock?'':`<button class="btn s" data-buy="${k}" ${S.money>=c.p?'':'disabled'}>${money(c.p)} L$</button>`}</div>`;}h+='</div>';}
- if(tab==='occ'){h+=`<p>Des machines déjà usées, moins chères. La liste change chaque mois.</p><div class="list">`+S.occ.map((o,k)=>{const c=CAT[o.k];return`<div class="it"><span class="e">${TYE[c.ty]}</span><span class="t"><b>${c.n}</b><small>${machSpec(c)}</small><small>Usure ${wbar(o.wear,false)} ${pct(o.wear)} · neuve : ${money(c.p)} L$</small></span><button class="btn s" data-occ="${k}" ${S.money>=o.p?'':'disabled'}>${money(o.p)} L$</button></div>`;}).join('')+'</div>';}
+  h+=`<div class="tabs">${GROUPS.map(x=>`<button data-g="${x[0]}" class="${x===g?'on':''}">${x[0]}</button>`).join('')}</div>`;
+  let lb=null;let open=false;for(const k in CAT){const c=CAT[k];if(!g[1].includes(c.ty))continue;const lock=c.leg&&S.q<6;
+   const sec=c.ty==='trac'?c.br:c.ty;if(sec!==lb){if(open)h+='</div>';lb=sec;h+=c.ty==='trac'?`<div class="brh"><img src="img/marques/${c.br}.webp" alt="${BR[c.br].n}"><small>${BR[c.br].d}</small></div>`:`<div class="sech"><b>${TYN[c.ty]||c.ty}</b><small>${MDESC[c.ty]||''}</small></div>`;h+='<div class="cards2">';open=true;}
+   h+=machCard(c,k,null,`data-mk="${k}"`,lock?'<span class="pr no">🔒 Légumes</span>':`<span class="pr${S.money>=c.p?'':' no'}">${money(c.p)} L$</span>`,`<small>${c.ty==='trac'?c.ch+' ch · '+c.cl:c.self?c.ch+' ch'+(c.w?' · '+fmtd(c.w)+' m':''):c.ty==='remorque'?c.cap+' t':c.w?fmtd(c.w)+' m · '+c.need+' ch':''}</small>`,ty===c.ty?'sel':'');}
+  if(open)h+='</div>';}
+ if(tab==='occ'){h+=`<p>${fi('occasion')} Des machines déjà usées, moins chères. La liste change chaque mois.</p><div class="cards2">`+S.occ.map((o,k)=>{const c=CAT[o.k];return machCard(c,o.k,null,`data-oc="${k}"`,`<span class="pr${S.money>=o.p?'':' no'}">${money(o.p)} L$</span>`,`<small>Usure ${pct(o.wear)} · neuve ${money(c.p)}</small>`);}).join('')+'</div>';}
  openPanel(h);
  on('[data-t]',d=>openMach(d.t));on('[data-g]',d=>{S.cg=d.g;openMach('conc');});
- on('[data-buy]',d=>{const m=buyMach(d.buy,CAT[d.buy].p);if(m){toast('🎉 '+CAT[d.buy].n+' achetée !');openMach('conc',CAT[d.buy].ty);hud();}});
- on('[data-occ]',d=>{const o=S.occ[+d.occ];const m=buyMach(o.k,o.p,o.wear);if(m){S.occ.splice(+d.occ,1);toast('🎉 Achetée !');openMach('occ');hud();}});
- on('[data-rep]',d=>{const m=S.mach.find(x=>x.id==d.rep);if(repair(m))toast('🔧 Réparée !');else toast('Pas assez de L$');openMach('mine');hud();});
- on('[data-sell]',d=>{const m=S.mach.find(x=>x.id==d.sell);if(S.mach.filter(x=>MC(x).ty==='trac').length===1&&MC(m).ty==='trac'){toast('Garde au moins un tracteur !');return;}const v=sellMach(m);if(v)toast('Vendue '+money(v)+' L$');openMach('mine');hud();});
- on('[data-up]',d=>openUpg(S.mach.find(x=>x.id==d.up)));}
+ on('[data-mk]',d=>openMachInfo(d.mk));on('[data-oc]',d=>openOccInfo(+d.oc));on('[data-mm]',d=>openMyMach(+d.mm));}
+function fiche(pic,title,sub,body,btns,back){return`<div class="fiche"><div class="big" title="Voir en grand">${pic}<span class="zm">🔍</span></div><div class="info"><h2>${title}</h2>${sub?`<div class="sub">${sub}</div>`:''}${body}</div></div><div class="btns fb">${back?`<button class="btn g" id="back">⬅️ Retour</button>`:''}${btns||''}</div>`;}
+function rowsT(r){return r.length?`<table class="spec">${r.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table>`:'';}
+function zoomable(){const b=$('#pn .big');if(b)b.onclick=()=>{const im=b.querySelector('img');if(im)lightbox(im.src);};}
+function lightbox(src){let lb=$('#lbx');if(!lb){lb=document.createElement('div');lb.id='lbx';document.body.append(lb);lb.onclick=()=>lb.hidden=true;}lb.innerHTML=`<img src="${src}" alt=""><span>Touche pour fermer</span>`;lb.hidden=false;}
+function openMachInfo(k){const c=CAT[k];const lock=c.leg&&S.q<6;
+ openPanel(fiche(machPic(c,k,true),c.n,`${c.ty==='trac'?`<img class="lgs" src="img/marques/${c.br}.webp" alt="">`:''}${TYJ[c.ty]||''} · <b>${money(c.p)} L$</b>`,
+  `<p>${MDESC[c.ty]||''}</p>${rowsT(machRows(c))}${pullInfo(c)}${lock?'<p class="kob">🔒 Débloqué avec la quête « Vente directe ».</p>':''}`,
+  lock?'':`<button class="btn" id="buy" ${S.money>=c.p?'':'disabled'}>Acheter ${money(c.p)} L$</button>`,1));zoomable();
+ $('#back').onclick=()=>openMach('conc',c.ty);const bb=$('#buy');if(bb)bb.onclick=()=>{const m=buyMach(k,c.p);if(m){toast('🎉 '+c.n+' achetée !');openMach('mine');hud();}};}
+function openOccInfo(i){const o=S.occ[i];if(!o)return openMach('occ');const c=CAT[o.k];
+ openPanel(fiche(machPic(c,o.k,true),c.n,`${fi('occasion')} Occasion · neuve ${money(c.p)} L$`,`<p>${MDESC[c.ty]||''}</p>${rowsT([['Usure',pct(o.wear)],...machRows(c)])}${pullInfo(c)}<p>Une machine usée tombe plus souvent en panne : pense à la réparer.</p>`,
+  `<button class="btn" id="buy" ${S.money>=o.p?'':'disabled'}>Acheter ${money(o.p)} L$</button>`,1));zoomable();
+ $('#back').onclick=()=>openMach('occ');$('#buy').onclick=()=>{const m=buyMach(o.k,o.p,o.wear);if(m){S.occ.splice(i,1);toast('🎉 Achetée !');openMach('mine');hud();}};}
+function openMyMach(id){const m=S.mach.find(x=>x.id===id);if(!m)return openMach('mine');const c=MC(m);const b=busy(m);
+ const r=[['Usure',pct(m.wear)+(m.broken?' · en panne':'')],['Heures de travail',fmt(m.hrs)+' h'],...machRows(Object.assign({},c,{ch:chOf(m)||c.ch})),['Valeur si tu la vends',money(machValue(m))+' L$']];
+ const ups=Object.keys(m.up);if(ups.length)r.push(['Améliorations',ups.map(u=>UPG[u].n).join(', ')]);
+ openPanel(fiche(machPic(c,m.k,true,m),c.n+(m.gold?' ✨':''),`${TYJ[c.ty]||''}${b?' · au travail':''}`,`<p>${MDESC[c.ty]||''}</p>${rowsT(r)}${m.wear>0.5?'<p class="kob">⚠️ Elle est bien usée : elle risque de tomber en panne. Répare-la !</p>':''}`,
+  `${m.wear>0.04?`<button class="btn g" id="rep">🔧 Réparer ${money(repairCost(m))} L$</button>`:''}${c.ty==='trac'?`<button class="btn" id="upg">⬆️ Améliorer</button>`:''}${!b?`<button class="btn r" id="sell">Vendre ${money(machValue(m))} L$</button>`:''}`,1));zoomable();
+ $('#back').onclick=()=>openMach('mine');
+ const rp=$('#rep');if(rp)rp.onclick=()=>{if(repair(m))toast('🔧 Réparée !');else toast('Pas assez de L$');openMyMach(id);hud();};
+ const up=$('#upg');if(up)up.onclick=()=>openUpg(m);
+ const sl=$('#sell');if(sl)sl.onclick=()=>{if(S.mach.filter(x=>MC(x).ty==='trac').length===1&&c.ty==='trac'){toast('Garde au moins un tracteur !');return;}const v=sellMach(m);if(v)toast('Vendue '+money(v)+' L$');openMach('mine');hud();};}
 function openUpg(m){const c=MC(m);let h=`<h2>⬆️ Améliorer : ${c.n}</h2><p>${chOf(m)} ch · usure ${pct(m.wear)}</p><div class="list">`+
  Object.entries(UPG).map(([u,g])=>`<div class="it"><span class="e">${g.e}</span><span class="t"><b>${g.n}</b><small>${g.d}</small></span>${m.up[u]?'<b class="ok">✅</b>':`<button class="btn s" data-u="${u}" ${S.money>=upPrice(m,u)?'':'disabled'}>${money(upPrice(m,u))} L$</button>`}</div>`).join('')+
  `</div><h3>🎨 Peinture (500 L$)</h3><div class="btns">${PAINT.map(p=>`<button class="btn s" data-p="${p}" style="background:${p};width:38px;height:32px;border:2px solid #fff"></button>`).join('')}</div><div class="btns"><button class="btn g" id="back">⬅️ Retour</button></div>`;
- openPanel(h);$('#back').onclick=()=>openMach('mine');
+ openPanel(h);$('#back').onclick=()=>openMyMach(m.id);
  on('[data-u]',d=>{const p=upPrice(m,d.u);if(S.money<p)return;pay('Machines',p);m.up[d.u]=1;toast(UPG[d.u].e+' Installé !');openUpg(m);hud();});
  on('[data-p]',d=>{if(S.money<500)return;pay('Machines',500);m.col=d.p;toast('🎨 Repeint !');openUpg(m);});}
 // ---------- bêtes
-function openAnimals(){const A=S.an;const V=A.vache;let h=`<h2>🐄 Animaux</h2>`;
- const card=(k,body,btns)=>{const sp=SP[k],a=A[k],n=nAn(k),c=capSp(k),built=S.bld[sp.b];
-  return`<div class="it" style="align-items:flex-start"><span class="e">${sp.e}</span><span class="t"><b>${sp.n} : ${fmt(n)}${built?' / '+fmt(c):''}</b><small>${sp.d}</small>${built?`${n?`<small>Santé ${wbar(a.h/100,true)} ${Math.round(a.h)} % · Nourriture ${wbar(a.ms??1,true)} ${pct(Math.min(1,a.ms??1))}</small>`:''}${body}<div class="btns">${btns}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">🩺 Vétérinaire ${money(150+n*8)}</button>`:''}</div>`:`<small class="warn">Il faut d’abord construire : ${BLD[sp.b].e} ${BLD[sp.b].n} (🏠 Bâtiments)</small>`}</span></div>`;};
+const ADESC={vache:'Une vache donne du lait tous les jours. Elle mange de l’ensilage, du foin et un peu d’aliment. Chaque année elle a un veau, et elle se repose deux mois avant (elle est « tarie »).',bbb:'La Blanc-Bleu Belge est une vache très musclée, élevée pour sa viande. On achète un jeune veau et on le revend quand il est grand.',porc:'Les cochons mangent de l’aliment (fait avec ton orge et ton blé). En 4 mois, un porcelet devient un gros cochon prêt à vendre.',poule:'Les poules pondent presque un œuf par jour. Les œufs sont vendus tous les jours.',brebis:'Les brebis broutent l’herbe des prairies. Au printemps naissent les agneaux, et en mai on tond la laine.'};
+function openAnimals(focus){const A=S.an;const V=A.vache;let h=`<h2>${fi('animaux')} Animaux</h2>`;const D={};
+ const card=(k,body,btns)=>{D[k]=[body,btns];return'';};
  const rd=RD();const milkDay=V.c.reduce((s,ph)=>s+LACT[Math.floor(ph)%12],0)*Math.pow(Math.min(1,V.ms??1),1.3);
  const tarie=V.c.filter(p=>p>=10).length;
- h+='<div class="list">'+card('vache',`<small>${tarie} taries (avant le vêlage) · ${V.hf.length} génisses (deviennent vaches à 2 ans) · environ ${fmt(milkDay)} L de lait par jour · ${fmt(milkDay*30)} L par mois · prix ${String(Math.round(milkPrice()*100)/100).replace('.',',')} L$/L</small>`,
+ h+=''+card('vache',`<small>${tarie} taries (avant le vêlage) · ${V.hf.length} génisses (deviennent vaches à 2 ans) · environ ${fmt(milkDay)} L de lait par jour · ${fmt(milkDay*30)} L par mois · prix ${String(Math.round(milkPrice()*100)/100).replace('.',',')} L$/L</small>`,
   `<button class="btn s" data-buy="vache" data-n="1">+1 vache ${money(SP.vache.buy)}</button><button class="btn s" data-buy="vache" data-n="5">+5</button>${nCows()?`<button class="btn s r" data-sc="1">Vendre la plus vieille (${money(1100*S.pr.viande)})</button>`:''}`)+
  card('bbb',`<small>${A.bbb.l.map(l=>`${l.n} de ${Math.floor(l.a)} mois`).join(' · ')||'Aucune bête'}</small>`,`<button class="btn s" data-buy="bbb" data-n="1">+1 veau ${money(SP.bbb.buy)}</button><button class="btn s" data-buy="bbb" data-n="5">+5</button>${A.bbb.l.map((l,k)=>`<button class="btn s ${l.a>=18?'v':'g'}" data-sl="bbb" data-k="${k}">Vendre ${l.n} (${money(l.n*animalValue('bbb',l))})</button>`).join('')}`)+
  card('porc',`<small>${A.porc.l.map(l=>`${l.n} de ${(Math.round(l.a*10)/10).toLocaleString('fr-FR')} mois`).join(' · ')||'Aucun cochon'}</small>`,`<button class="btn s" data-buy="porc" data-n="1">+10 porcelets ${money(SP.porc.buy*10)}</button>${A.porc.l.map((l,k)=>`<button class="btn s ${l.a>=4?'v':'g'}" data-sl="porc" data-k="${k}">Vendre ${l.n} (${money(l.n*animalValue('porc',l))})</button>`).join('')}`)+
  card('poule',`<small>${fmt(S.eggs||0)} œufs par jour de jeu · vendus chaque jour (${String(Math.round(eggPrice()*100)/100).replace('.',',')} L$, 0,25 au magasin)</small>`,`<button class="btn s" data-buy="poule" data-n="1">+100 poules ${money(600)}</button>${A.poule.l.map((l,k)=>`<button class="btn s g" data-sl="poule" data-k="${k}">Vendre ${l.n} (${Math.floor(l.a)} mois)</button>`).join('')}`)+
- card('brebis',`<small>${A.brebis.ag.map(l=>`${l.n} agneaux de ${Math.floor(l.a)} mois`).join(' · ')||''} ${S.stock.laine?'· '+fmt(S.stock.laine)+' kg de laine':''}</small>`,`<button class="btn s" data-buy="brebis" data-n="1">+5 brebis ${money(1000)}</button>${A.brebis.ag.some(l=>l.a>=4)?`<button class="btn s v" id="sLamb">Vendre les agneaux de 4 mois</button>`:''}`)+'</div>';
+ card('brebis',`<small>${A.brebis.ag.map(l=>`${l.n} agneaux de ${Math.floor(l.a)} mois`).join(' · ')||''} ${S.stock.laine?'· '+fmt(S.stock.laine)+' kg de laine':''}</small>`,`<button class="btn s" data-buy="brebis" data-n="1">+5 brebis ${money(1000)}</button>${A.brebis.ag.some(l=>l.a>=4)?`<button class="btn s v" id="sLamb">Vendre les agneaux de 4 mois</button>`:''}`)+'';
+
+ const sick=k=>nAn(k)&&A[k].h<60;
+ if(focus){const k=focus,sp=SP[k],a=A[k],n=nAn(k),c=capSp(k),built=S.bld[sp.b];const yg={vache:'veau',bbb:'veauB',porc:'porcelet',brebis:'agneau',poule:'coq'}[k];
+  const body=`<p>${sp.d}.</p>${ADESC[k]?`<p>${ADESC[k]}</p>`:''}`+(built?`${rowsT([['Dans la ferme',fmt(n)+' / '+fmt(c)+' places'],...(n?[['Santé',wbar(a.h/100,true)+' '+Math.round(a.h)+' %'],['Nourriture',wbar(a.ms??1,true)+' '+pct(Math.min(1,a.ms??1))]]:[])])}<div class="small">${D[k][0]}</div>${sick(k)?'<p class="kob">'+fi('malade')+' Tes bêtes sont malades : appelle la vétérinaire !</p>':''}`:`<p class="kob">⚠️ Il faut d’abord construire : ${BLD[sp.b].n}.</p>`);
+  openPanel(fiche(`<img class="pic" src="img/a/${k}.webp" alt=""><img class="pic2" src="img/a/${yg}.webp" alt="">`,sp.n,'',body,built?`${D[k][1]}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">${fi('veto')} Vétérinaire ${money(150+n*8)}</button>`:''}`:`<button class="btn" id="goB">Voir les bâtiments</button>`,1));zoomable();
+  $('#back').onclick=()=>openAnimals();const gb=$('#goB');if(gb)gb.onclick=()=>openBld(sp.b);}
+ else{h+='<div class="cards2">'+Object.keys(SP).map(k=>{const sp=SP[k],n=nAn(k),built=S.bld[sp.b];return`<button class="mc" data-an="${k}"><img class="pic" src="img/a/${k}.webp" alt=""><b>${sp.n}</b><small>${built?fmt(n)+' / '+fmt(capSp(k)):'🔒 '+BLD[sp.b].n+' à construire'}</small>${built&&n?`<i class="wb"><i style="width:${Math.round(A[k].h)}%;background:${A[k].h>70?'#43a047':A[k].h>40?'#ffb300':'#e53935'}"></i></i>`:''}${sick(k)?'<span class="tag r">malades</span>':''}</button>`;}).join('')+'</div>';
  const pre=[...ownIt()].filter(id=>S.P[id].kind==='pre');
  h+=`<h3>🌱 Pâture (mai à octobre)</h3><div class="btns">${pre.map(id=>`<button class="btn s ${S.pasture===id?'v':'g'}" data-pa="${id}">${parName(id)}</button>`).join('')||'<small>Tu n’as pas de prairie.</small>'}<button class="btn s ${!S.pasture?'v':'g'}" data-pa="0">À l’étable</button></div>`;
  h+=`<h3>🥣 Nourriture en stock</h3><div class="grid2"><div><span>Ensilage</span><b>${fmt(S.stock.ensil)} t</b></div><div><span>Foin</span><b>${fmt(S.stock.foin)} t</b></div><div><span>Paille</span><b>${fmt(S.stock.paille)} t</b></div><div><span>Aliment</span><b>${(Math.round(S.stock.aliment*10)/10).toLocaleString('fr-FR')} t</b></div><div><span>Lisier</span><b>${fmt(S.stock.lisier)} / ${fmt(cap('fosse'))} m³</b></div><div><span>Fumier</span><b>${fmt(S.stock.fumier)} / ${fmt(cap('fumiere'))} t</b></div></div>
  <div class="btns"><button class="btn s ${S.autoAl?'v':'g'}" id="aAl">${S.autoAl?'✅':'⬜'} Acheter l’aliment tout seul quand il n’y en a plus</button></div>`;
- openPanel(h);
- on('[data-buy]',d=>{const e=buyAn(d.buy,+d.n);if(e)toast(e);else toast(SP[d.buy].e+' Bienvenue !');openAnimals();hud();});
- on('[data-sc]',()=>{const v=sellCows(1);toast('Vendue '+money(v)+' L$');openAnimals();hud();});
- on('[data-sl]',d=>{const l=S.an[d.sl].l[+d.k];const v=sellLot(d.sl,l);toast('Vendu '+money(v)+' L$');openAnimals();hud();});
- on('[data-vet]',d=>{if(vet(d.vet))toast('🩺 Les bêtes sont soignées !');else toast('Pas assez de L$');openAnimals();hud();});
- on('[data-pa]',d=>{S.pasture=+d.pa;openAnimals();});
- const sl=$('#sLamb');if(sl)sl.onclick=()=>{const v=sellLambs();toast('Vendu '+money(v)+' L$');openAnimals();};
- $('#aAl').onclick=()=>{S.autoAl=!S.autoAl;openAnimals();};}
+ openPanel(h);on('[data-an]',d=>openAnimals(d.an));}
+ on('[data-buy]',d=>{const e=buyAn(d.buy,+d.n);if(e)toast(e);else toast(SP[d.buy].e+' Bienvenue !');openAnimals(focus);hud();});
+ on('[data-sc]',()=>{const v=sellCows(1);toast('Vendue '+money(v)+' L$');openAnimals(focus);hud();});
+ on('[data-sl]',d=>{const l=S.an[d.sl].l[+d.k];const v=sellLot(d.sl,l);toast('Vendu '+money(v)+' L$');openAnimals(focus);hud();});
+ on('[data-vet]',d=>{if(vet(d.vet))toast('🩺 Les bêtes sont soignées !');else toast('Pas assez de L$');openAnimals(focus);hud();});
+ on('[data-pa]',d=>{S.pasture=+d.pa;openAnimals(focus);});
+ const sl=$('#sLamb');if(sl)sl.onclick=()=>{const v=sellLambs();toast('Vendu '+money(v)+' L$');openAnimals(focus);};
+ const aa=$('#aAl');if(aa)aa.onclick=()=>{S.autoAl=!S.autoAl;openAnimals(focus);};}
 // ---------- bâtiments
-function openBld(focusK){let h=`<h2>🏠 Bâtiments de la ferme</h2><div class="list">`;
- for(const k in BLD){const b=BLD[k];if(b.fixed)continue;const l=S.bld[k]||0,nx=b.lv[l+1];const lock=b.q&&S.q<b.q-1;
-  const capTxt=v=>b.u?`${fmt(v)} ${b.u}`:'';const nm=b.names?b.names[Math.max(0,l-1)]:b.n;
-  h+=`<div class="it${lock?' lock':''}${focusK===k?' sel':''}"><span class="e">${b.e}</span><span class="t"><b>${nm}${l?` · niveau ${l}`:' · pas construit'}</b><small>${l&&b.u?'Capacité : '+capTxt(b.lv[l][0])+' · ':''}${b.d||''}</small>${nx?`<small>${l?'Agrandir':'Construire'}${b.u?' : '+capTxt(nx[0]):b.names?' : '+b.names[l]:''}</small>`:'<small class="ok">Niveau maximum</small>'}</span>${nx?(lock?`<small>🔒 quête ${b.q}</small>`:`<button class="btn s" data-b="${k}" ${S.money>=nx[1]?'':'disabled'}>${money(nx[1])} L$</button>`):''}</div>`;}
- openPanel(h+'</div>');
- on('[data-b]',d=>{const e=build(d.b);if(e)toast(e);else{toast('🏗️ '+BLD[d.b].n+' : c’est construit !');if(d.b==='magasin')say(null,'L','Le magasin est ouvert ! Il vend chaque jour un peu d’œufs, de lait, de pommes de terre et de légumes au meilleur prix.');}openBld(d.b);hud();});}
+const BDESC={maison:'Ta maison : c’est ici que tu habites avec Papy Jules.',hangar:'Range tes machines à l’abri. Une machine qui reste dehors sous la pluie s’use 2 fois plus vite.',grange:'Garde la paille et le foin au sec pour l’hiver.',silo:'Garde le blé, l’orge, le colza et le maïs. Tu peux attendre que le prix monte pour vendre.',moulin:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes : plus besoin de l’acheter.',atelier:'Avec un atelier, réparer tes machines coûte 2 fois moins cher qu’au garage.',
+ etable:'La maison des vaches laitières. Plus elle est grande, plus tu peux avoir de vaches.',traite:'C’est ici qu’on trait les vaches, matin et soir. Le robot de traite trait tout seul et donne 10 % de lait en plus.',tank:'Une grande cuve qui garde le lait bien froid. Le camion de la laiterie passe chaque matin pour le vider.',melange:'Mélange l’ensilage, le foin et l’aliment pour faire une ration parfaite : 8 % de lait en plus.',couloir:'Un grand silo à plat où l’on tasse l’ensilage d’herbe et de maïs pour l’hiver.',fosse:'Récupère le lisier des étables. Quand elle est pleine, il faut l’épandre sur les champs.',fumiere:'Récupère le fumier (la paille sale). On l’épand ensuite sur les champs.',magasin:'Ton propre magasin : il vend tes œufs, ton lait, tes pommes de terre et tes légumes au meilleur prix.',etableV:'La maison des Blanc-Bleu Belge élevés pour la viande.',porcherie:'La maison des cochons.',poulailler:'La maison des poules pondeuses, avec un petit parc dehors.',bergerie:'La maison des brebis et des agneaux.'};
+function openBld(focusK){
+ const info=k=>{const b=BLD[k],l=S.bld[k]||0,nx=b.lv[l+1],lock=b.q&&S.q<b.q-1,nm=b.names?b.names[Math.max(0,l-1)]:b.n;return{b,l,nx,lock,nm};};
+ const capTxt=(b,v)=>b.u?`${fmt(v)} ${b.u}`:'';
+ if(focusK&&BLD[focusK]){const k=focusK,{b,l,nx,lock,nm}=info(k);
+  const rows=b.lv.slice(1).map((v,i)=>[`${i+1===l?'➡️ ':''}Niveau ${i+1}${b.names?' · '+b.names[i]:''}`,`${b.u?capTxt(b,v[0])+' · ':''}${v[1]?money(v[1])+' L$':'gratuit'}${i+1<=l?' ✅':''}`]);
+  openPanel(fiche(`<img class="pic" src="img/b/${k}.webp" alt="">`,nm,`${l?'Niveau '+l+' '+'★'.repeat(l):'Pas encore construit'}${l&&b.u?' · capacité '+capTxt(b,b.lv[l][0]):''}`,`<p>${BDESC[k]||b.d||''}</p>${b.d&&BDESC[k]&&!BDESC[k].includes(b.d)?`<p><small>${b.d}</small></p>`:''}${rowsT(rows)}${lock?`<p class="kob">🔒 Débloqué avec la quête ${b.q}.</p>`:''}`,
+   nx&&!lock?`<button class="btn" id="bld" ${S.money>=nx[1]?'':'disabled'}>${l?'Agrandir':'Construire'} ${money(nx[1])} L$</button>`:(nx?'':'<b class="ok">Niveau maximum ✨</b>'),1));zoomable();
+  $('#back').onclick=()=>openBld();const bb=$('#bld');if(bb)bb.onclick=()=>{const e=build(k);if(e)toast(e);else{toast('🏗️ '+b.n+' : c’est construit !');if(k==='magasin')say(null,'L','Le magasin est ouvert ! Il vend chaque jour un peu d’œufs, de lait, de pommes de terre et de légumes au meilleur prix.');}openBld(k);hud();};return;}
+ let h=`<h2>${fi('batiments')} Bâtiments de la ferme</h2><p>Touche un bâtiment pour voir à quoi il sert et l’agrandir.</p><div class="cards2">`;
+ for(const k in BLD){const {b,l,nx,lock,nm}=info(k);
+  h+=`<button class="mc${lock?' lock':''}${l?'':' off'}" data-bk="${k}"><img class="pic" src="img/b/${k}.webp" alt=""><b>${nm}</b><small>${l?'★'.repeat(l)+(l&&b.u?' · '+capTxt(b,b.lv[l][0]):''):'pas construit'}</small>${nx&&!lock?`<span class="pr${S.money>=nx[1]?'':' no'}">${l?'⬆️ ':''}${money(nx[1])} L$</span>`:lock?'<span class="pr no">🔒 quête '+b.q+'</span>':''}</button>`;}
+ openPanel(h+'</div>');on('[data-bk]',d=>openBld(d.bk));}
 // ---------- marché
 function openMarket(tab){let h=`<h2>📈 Marché</h2><div class="tabs">${[['vente','Vendre'],['achat','Acheter'],['comptes','Comptes']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
  if(tab==='vente'){h+=`<p>Les prix changent chaque jour. Les céréales sont moins chères juste après la moisson et remontent en hiver : garde-les dans tes silos (${fmt(GRAIN.reduce((s,g)=>s+S.stock[g],0))} / ${fmt(cap('silo'))} t).</p><table class="t"><tr><th>Produit</th><th>Stock</th><th>Prix</th><th>Où</th><th></th></tr>`;
@@ -308,10 +378,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save(tru
 window.addEventListener('pagehide',()=>save(true));
 
 // les émojis du jeu sont remplacés par les icônes dessinées (img/i, img/a)
-const EMO={'🌾':'i/ble','🟡':'i/colza','🌽':'i/mais','🍬':'i/bett','🥔':'i/pdt','🥕':'i/carotte','🧅':'i/poireau','🌱':'i/herbe','🟨':'i/paille','🟩':'i/foin','🟢':'i/ensil','🥣':'i/aliment','🥛':'i/laitb','🥚':'i/oeufs','🧶':'i/laine','💪':'i/mot','🛞':'i/jum','🛰':'i/gps','💡':'i/led','🏋':'i/rel',
+const EMO={'👨‍🌾':'i/ouvrier','🧑‍🌾':'i/voisin','👷':'i/eta','🩺':'i/veto','🤝':'i/contrat','🏆':'i/trophee','⭐':'i/etoile','🔒':'i/cadenas','✅':'i/ok','⚠':'i/attention','👁':'i/voir','🔄':'i/refaire','🏦':'i/banque','🤒':'i/malade','🧂':'i/engraisSac','💦':'i/pulveJet','⛏':'v/charrue-f','🔱':'v/dech-f','〰':'v/herse-f','💩':'v/lisier-f','🎞':'v/presse-f','✂':'v/fauche-f','🌀':'v/fane-f','🚛':'v/autochar-f','🛢':'v/rouleau-f','〽':'v/andain-f','🏡':'b/maison','🛖':'b/grange','🧺':'b/silo','🧰':'b/atelier','🧊':'b/tank','🟫':'b/fumiere','🛒':'b/magasin','💧':'b/fosse','🌾':'i/ble','🟡':'i/colza','🌽':'i/mais','🍬':'i/bett','🥔':'i/pdt','🥕':'i/carotte','🧅':'i/poireau','🌱':'i/herbe','🟨':'i/paille','🟩':'i/foin','🟢':'i/ensil','🥣':'i/aliment','🥛':'i/laitb','🥚':'i/oeufs','🧶':'i/laine','💪':'i/mot','🛞':'i/jum','🛰':'i/gps','💡':'i/led','🏋':'i/rel',
  '🚜':'i/machines','🔧':'i/reparer','📅':'i/calendrier','☀':'i/sun','⛅':'i/cloud','🌧':'i/rain','⛈':'i/storm','🥶':'i/frost','🌨':'i/snow','🎯':'i/objectifs','📖':'i/aide','😴':'i/dormir','📈':'i/marche','🗺':'i/terres','📜':'i/enchere',
  '🐄':'a/vache','🐂':'a/bbb','🐖':'a/porc','🐔':'a/poule','🐑':'a/brebis'};
-const EMORX=new RegExp('(?<!\u200D)('+Object.keys(EMO).join('|')+')\uFE0F?(?!\u200D)','gu');
+const EMORX=new RegExp('('+Object.keys(EMO).filter(k=>k.includes('\u200D')).join('|')+'|(?<!\u200D)(?:'+Object.keys(EMO).filter(k=>!k.includes('\u200D')).join('|')+')(?!\u200D))\uFE0F?','gu');
 function emoize(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const todo=[];let n;
  while(n=w.nextNode()){EMORX.lastIndex=0;if(EMORX.test(n.nodeValue)&&!n.parentNode.closest('select,option,textarea,canvas,#tip'))todo.push(n);}
  for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
