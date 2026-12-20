@@ -159,7 +159,7 @@ function drawVehicle0(v){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;con
  drawTrac(v);}
 function toolSprite(v){const front=v.ax>0||v.ay>0;const k=v.tool+(front?'-f':'-b');const im=VIMG[k];if(!im||!im.complete||!im.naturalWidth)return null;return{k,im,m:VEH[k],flip:v.ay!==0,front};}
 function drawTool(v,spr){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;const near=(px+py)>0?1:-1;const off=spr?0.55:0.3;
- const ts=toolSprite(v);if(ts){const k=clamp(0.75+0.07*(v.w||4),0.85,1.35);const d=off+0.18*k;const tv={x:x-ax*d,y:y-ay*d};const p=P2(tv.x,tv.y),sc=VSPR*z*k;const[w,h,a0,b0]=ts.m;
+ const ts=toolSprite(v);if(ts){const k=v.cap?clamp(0.78+v.cap*0.016,0.85,1.25):clamp(0.75+0.07*(v.w||4),0.85,1.35);const d=off+0.18*k;const tv={x:x-ax*d,y:y-ay*d};const p=P2(tv.x,tv.y),sc=VSPR*z*k;const[w,h,a0,b0]=ts.m;
   ctx.save();ctx.translate(p[0],p[1]);if(ts.flip)ctx.scale(-1,1);ctx.drawImage(ts.im,-a0*sc,-b0*sc,w*sc,h*sc);ctx.restore();
   if(v.work&&z>0.5){ctx.fillStyle='rgba(140,100,60,.22)';const q=P2(tv.x-ax*0.25,tv.y-ay*0.25);ctx.beginPath();ctx.arc(q[0],q[1]-3*z,9*z,0,7);ctx.fill();}return;}
  if(v.tool){const tw=v.tool==='remorque'?0.26:Math.min(1.0,0.12+v.w*0.035),tl=v.tool==='remorque'||v.tool==='lisier'||v.tool==='fumier'||v.tool==='autochar'?0.38:0.14,th=v.tool==='remorque'||v.tool==='autochar'?13:v.tool==='lisier'?12:5;
@@ -196,8 +196,8 @@ function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.l
   out.push(self?{x,y,ax,ay,self:1,col:'#ffd23f',w:7,ty,work}:{x,y,ax,ay,tier:3,col:'#ffd23f',tool:ty,w:4,work});return out;}
  if(!main)return out;const c=MC(main);
  if(c.self)out.push({x,y,ax,ay,self:1,col:main.col||BR[c.br].col||BR[c.br].c,w:c.w,ty:c.ty,work});
- else out.push({x,y,ax,ay,tier:c.tier,br:c.br,paint:main.col,col:main.col||BR[c.br].c,tool:tool?MC(tool).ty:null,w:tool?MC(tool).w:0,work,led:main.up.led,gold:main.gold});
- if(j.rem&&work){const rm=S.mach.find(m=>m.id===j.rem);if(rm){const ox=x+(-ay)*0.7,oy=y+ax*0.7;const rt=S.mach.find(m=>m.id===j.remT);out.push({x:ox,y:oy,ax,ay,tier:rt?MC(rt).tier:2,br:rt?MC(rt).br:null,paint:rt?rt.col:null,col:rt?(rt.col||BR[MC(rt).br].c):'#3f9e45',tool:'remorque',w:0,work:false});}}
+ else out.push({x,y,ax,ay,tier:c.tier,br:c.br,paint:main.col,col:main.col||BR[c.br].c,tool:tool?MC(tool).ty:null,w:tool?MC(tool).w:0,cap:tool?MC(tool).cap||0:0,work,led:main.up.led,gold:main.gold});
+ if(j.rem&&work){const rm=S.mach.find(m=>m.id===j.rem);if(rm){const ox=x+(-ay)*0.7,oy=y+ax*0.7;const rt=S.mach.find(m=>m.id===j.remT);out.push({x:ox,y:oy,ax,ay,tier:rt?MC(rt).tier:2,br:rt?MC(rt).br:null,paint:rt?rt.col:null,col:rt?(rt.col||BR[MC(rt).br].c):'#3f9e45',tool:'remorque',w:0,cap:MC(rm).cap,work:false});}}
  return out;}
 // bêtes dans la prairie
 function grazers(){const out=[];if(!S.pasture||!S.P[S.pasture]||!S.P[S.pasture].own)return out;const m=month();if(m<4||m>9||isNight())return out;
