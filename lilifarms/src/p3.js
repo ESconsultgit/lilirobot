@@ -18,6 +18,7 @@ function genMap(seed){
  vil('notaire','Notaire','📜',45,12,3,3,'#e8d9c0');vil('conc','Concessionnaire','🚜',44,8,4,3,'#ffd84d');
  vil('abattoir','Marché aux bestiaux','🐄',45,2,3,3,'#d9c7b0');vil('marche','Marché du village','🧺',44,5,4,2,'#ffc2d8');
  vil('eglise','Église','⛪',36,12,1,1,'#e0d6c8');
+ vil('cafe','Café du village','☕',37,12,1,1,'#f3e6d0');vil('maisonv','Maison du village','🏠',36,10,1,1,'#e8d9c0');vil('maisonv','Maison du village','🏠',38,13,1,1,'#e8d9c0');
  for(let y=0;y<8;y++)for(let x=36;x<44;x++)if(ter[idx(x,y)]===1){ter[idx(x,y)]=1;}
  set(0,11,4,14,6);poi.push({k:'sucrerie',n:'Sucrerie',e:'🍬',x:0,y:11,w:5,h:4,col:'#d0d0c8'});
  // ponts : la route sur la rivière reste une route

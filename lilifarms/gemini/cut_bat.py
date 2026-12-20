@@ -38,6 +38,7 @@ PLANCHES = {
     'sucrerie.jpg': (3, ['sucrerie']),
     'laiterie-notaire.jpg': (2, ['laiterie', 'notaire']),
     'marches.jpg': (2, ['marche', 'abattoir']),
+    'eglise-cafe-maison.jpg': (1, ['eglise', 'cafe', 'maisonv']),
 }
 
 
