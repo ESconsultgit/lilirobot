@@ -25,6 +25,7 @@ PLANCHES = {
     'etable.jpg': (3, ['etable']),
     'hangar.jpg': (3, ['hangar']),
     'etable-viande.jpg': (3, ['etableV']),
+    'porcherie.jpg': (3, ['porcherie']),
 }
 
 
