@@ -758,7 +758,31 @@ function cropCol(c,gr){const C=CROPS[c],k=C.col;
  if(gr<0.3)return mix('#8d6a45',k[0],gr/0.3);if(gr<0.7)return mix(k[0],k[1],(gr-0.3)/0.4);if(gr<1)return mix(k[1],k[2],(gr-0.7)/0.3);return mix(k[2],k[3],Math.min(1,(L_RIPE[c]||0)+(gr-1)*6));}
 const L_RIPE={colza:0.7,maisg:0.5,pdt:0.6};
 function rows(x,y,col,n,w){const z=cam.z;ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,w*z);ctx.beginPath();for(let k=1;k<=n;k++){const o=k/(n+1);const a=P2(x+0.04,y+o),b=P2(x+0.96,y+o);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();}
-function drawField(x,y,i,L,soil){const z=cam.z,h=hash(i)*0.06-0.03;const sc=SOILC[soil]||'#8d5e36';let base,line=null,n=4,lw=1.2;
+// ---------- textures Gemini des champs (img/t/<nom>.webp, 256 px = 2 × 2 cases, rangs dans l'axe x)
+const TEXN=['chaume','laboure','herse','seme','ble-vert','ble-mur','orge-mur','mais','colza-fleur','colza-mur','betterave','pdt','herbe-haute','herbe-fauchee','foin','herbe-rase'];
+const TEX={};for(const k of TEXN){const im=new Image();im.onload=()=>{try{TEX[k]=ctx.createPattern(im,'repeat');}catch(e){}};im.onerror=()=>{};im.src='img/t/'+k+'.webp?v=1';}
+let texM=null;
+function texMatrix(){const z=cam.z,s=1/128;const M2=new DOMMatrix([-(TW/2)*z*s,(TH/2)*z*s,(TW/2)*z*s,(TH/2)*z*s,cam.x,cam.y]);return M2;}
+const mixT=(a,b,t)=>t<=0?[[a,1]]:t>=1?[[b,1]]:[[a,1],[b,t]];
+// quelles textures pour l'aspect L (avec un fondu entre deux stades)
+function texFor(L){const st=(a,b,t0,t1,g)=>mixT(a,b,clamp((g-t0)/(t1-t0),0,1));
+ switch(L.g){case'grass':return st('herbe-rase','herbe-haute',0.8,2.8,L.h);case'cut':return st('herbe-fauchee','foin',4,24,L.dry);
+  case'stub':return[[L.prev&&!CROPS[L.prev]?.st?'herse':'chaume',1]];case'plow':return[['laboure',1]];case'dech':return[['herse',1],['chaume',0.35]];case'harrow':return[['herse',1]];case'sown':return[['seme',1]];
+  case'crop':{const g=L.gr,c=L.c;
+   if(c==='ble'||c==='orge'){if(g<0.6)return st('seme','ble-vert',0.08,0.5,g);return st('ble-vert',c==='orge'?'orge-mur':'ble-mur',0.82,1,g);}
+   if(c==='colza'){if(g<0.62)return st('seme','ble-vert',0.08,0.5,g);if(g<0.88)return st('ble-vert','colza-fleur',0.62,0.72,g);return st('colza-fleur','colza-mur',0.86,1,g);}
+   if(c==='mais'||c==='maisg'){if(g<0.95)return st('seme','mais',0.1,0.55,g);return c==='maisg'?st('mais','orge-mur',0.95,1.1,g).map(q=>[q[0],q[0]==='orge-mur'?q[1]*0.6:q[1]]):[['mais',1]];}
+   if(c==='bett'||c==='carotte')return st('seme','betterave',0.1,0.5,g);
+   if(c==='pdt'||c==='poireau')return st('seme','pdt',0.1,0.5,g);
+   if(c==='herbe')return st('seme','herbe-rase',0.1,0.9,g);}}
+ return null;}
+function diamondPath(x,y){const a=P2(x,y),b=P2(x+1,y),c=P2(x+1,y+1),d=P2(x,y+1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();}
+function drawFieldTex(x,y,i,L){const T=texFor(L);if(!T)return false;for(const[k]of T)if(!TEX[k])return false;
+ diamondPath(x,y);for(const[k,al]of T){const pt=TEX[k];pt.setTransform(texM);ctx.globalAlpha=al;ctx.fillStyle=pt;ctx.fill();}ctx.globalAlpha=1;
+ const h=hash(i)*0.06-0.03;if(h){ctx.fillStyle=h>0?`rgba(255,255,255,${h})`:`rgba(0,0,0,${-h})`;ctx.fill();}
+ if(L.g==='crop'&&L.weed>0.35&&cam.z>0.6){ctx.fillStyle='#d94f8a';for(let k=0;k<3;k++){const c=P2(x+hash(i+k)*0.9+0.05,y+hash(i+k+9)*0.9+0.05);ctx.fillRect(c[0]-1,c[1]-1,2.4,2.4);}}
+ return true;}
+function drawField(x,y,i,L,soil){if(drawFieldTex(x,y,i,L))return;const z=cam.z,h=hash(i)*0.06-0.03;const sc=SOILC[soil]||'#8d5e36';let base,line=null,n=4,lw=1.2;
  switch(L.g){
   case'grass':base=mix('#9bd36e','#5ea83c',clamp(L.h/3.5,0,1));break;
   case'cut':base=mix('#a8d47a','#d9cf86',clamp(L.dry/24,0,1));line=mix('#86bd57','#c8b860',clamp(L.dry/24,0,1));n=3;lw=2.6;break;
@@ -927,7 +951,7 @@ function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);
 function draw(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);if(!S)return;
  const z=cam.z,hw=TW/2*z,hh=TH/2*z;const vis=(x,y)=>{const sx=(x-y)*hw+cam.x,sy=(x+y)*hh+cam.y;return sx>-hw*3&&sx<W+hw*3&&sy>-hh*4&&sy<H+hh*40;};
- const m=month(),winter=m===11||m<=1,snow=wxToday()==='snow';
+ const m=month(),winter=m===11||m<=1,snow=wxToday()==='snow';texM=texMatrix();
  // travaux en cours : quelles cases ont déjà changé
  const jl=new Map();for(const j of S.jobs){if(j.wait>0)continue;const after=lookAfter(j);if(!after)continue;const n=PRC(j.pid).tiles.length;const wf=clamp((j.prog-j.tr)/(1-2*j.tr),0,1);jl.set(j.pid,{after,done:Math.floor(wf*n)});}
  const rank=new Map();
@@ -973,7 +997,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 16';
+const VERSION_TXT='version 17';
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
 const avImg=(a,sz)=>`<img src="../city/img/av/${a}.webp" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`;
