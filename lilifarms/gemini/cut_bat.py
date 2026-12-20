@@ -63,6 +63,17 @@ def edge_corner(lx, yb, side):
     return None
 
 
+def boucher_trous(path):
+    im = np.asarray(Image.open(path).convert('RGBA')).copy()
+    al = im[..., 3] > 128
+    out = ~al
+    lab, n = ndimage.label(out)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
+    holes = out & ~np.isin(lab, list(border))
+    im[holes] = (52, 40, 32, 255)
+    Image.fromarray(im, 'RGBA').save(path, 'WEBP', quality=88, method=6)
+
+
 def main(debug=False):
     os.makedirs(OUT, exist_ok=True)
     if debug:
@@ -125,6 +136,7 @@ def main(debug=False):
             nw, nh = max(1, round(spr.width * scale)), max(1, round(spr.height * scale))
             spr = spr.resize((nw, nh), Image.LANCZOS)
             spr.save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=84, method=6)
+            boucher_trous(os.path.join(OUT, name + '.webp'))
             meta[name] = {'w': nw, 'h': nh, 'ax': round((xb - bx0) * scale, 1), 'ay': nh, 'pw': size * PX, 's': size, 'slope': round(slope, 3)}
             print(f'{name:9s} {fn:24s} dalle {pw:6.0f}px pente {slope:.3f}  sprite {nw}x{nh}')
             if debug:
