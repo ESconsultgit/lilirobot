@@ -28,6 +28,7 @@ PLANCHES = {
     'porcherie.jpg': (3, ['porcherie']),
     'maison-grange.jpg': (2, ['maison', 'grange']),
     'silos-atelier.jpg': (2, ['silo', 'atelier']),
+    'traite-magasin.jpg': (2, ['traite', 'magasin']),
 }
 
 
@@ -78,7 +79,8 @@ def boucher_trous(path):
     im[holes] = (52, 40, 32, 255)
     # reflets du fond magenta (fumée, bords) : on les remet en gris
     r, g, b = im[..., 0].astype(int), im[..., 1].astype(int), im[..., 2].astype(int)
-    pink = (np.minimum(r, b) - g > 35)
+    edge = ndimage.binary_dilation(im[..., 3] < 128, iterations=3)
+    pink = (np.minimum(r, b) - g > 25) & ((im[..., 3] < 250) | edge)  # seulement les bords et la fumée (pas un auvent rose)
     grey = ((r + b) // 2 * 0.35 + g * 0.65).clip(0, 255).astype(np.uint8)
     for c in range(3): im[..., c][pink] = grey[pink]
     Image.fromarray(im, 'RGBA').save(path, 'WEBP', quality=88, method=6)
