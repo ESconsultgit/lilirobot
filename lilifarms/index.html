@@ -162,6 +162,7 @@ ul.tips{padding-left:18px;margin:6px 0}ul.tips li{margin:4px 0;font-size:14px}
 .mbars>div{cursor:pointer;border-radius:12px;padding:4px 0}.mbars>div.on{background:#fff;box-shadow:0 0 0 2px #2f74cc}
 .rb{position:relative}.rb .bdg{position:absolute;top:-4px;right:-4px;background:#43a047;color:#fff;font-size:10px;font-weight:900;border-radius:10px;padding:2px 5px;box-shadow:0 1px 3px rgba(0,0,0,.3);animation:pop 1s infinite alternate}
 #load{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 40%,#fff8e0,#cfe8b8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}#load.hide{opacity:0;pointer-events:none}#load img{width:min(420px,80vw)}.lbar{width:min(360px,70vw);height:16px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bc34a,#43a047);transition:width .2s}#load small{color:#556;font-weight:700}
+.res{display:flex;flex-direction:column;gap:6px}.resr{display:grid;grid-template-columns:44px 1fr 170px;gap:10px;align-items:center;background:#f7f9f4;border-radius:14px;padding:6px 10px}.resr img{width:44px;height:40px;object-fit:contain}.resr small{display:block;color:#667;font-size:12px}.resr .nt{color:#b26a00;font-weight:700}.resr .rd{text-align:right}.resr .rd .wb{width:100%;height:9px;margin-bottom:3px}.resr .rd span{font-weight:800;font-size:13.5px}@media(max-width:600px){.resr{grid-template-columns:36px 1fr}.resr .rd{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1095,7 +1096,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 62';
+const VERSION_TXT='version 63';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1329,6 +1330,30 @@ function bilanHtml(sel){const k0=S.mAbs,am=S.am||{};const k=sel!=null&&am[sel]?s
 // ---------- bêtes
 function pastCap(){const m=month(),L=pastList();if(!grazeSeason())return{L,ha:0,cows:0};const ha=L.reduce((a,id)=>a+PRC(id).ha*SOILS[PRC(id).soil].k,0);const herb=L.reduce((a,id)=>a+Math.max(0,S.P[id].herb-0.3)*PRC(id).ha,0);
  return{L,ha,herb,cows:Math.floor((GRASS[m]*ha*1000/30)/(18*0.92))};}
+// réserves : combien de jours on tient avec ce qu'on a
+function feedPlan(){const st=S.stock,A=S.an,V=A.vache;const nc=V.c.length,nh=V.hf.length,nb=nAn('bbb'),np=nAn('porc'),nq=nAn('poule'),ns=A.brebis.n+A.brebis.ag.reduce((a,l)=>a+l.n,0)*0.4;
+ const grazable=nc*18+nh*7+ns*2,need=grazable+nb*9;
+ let grass=0;const pc=pastCap();if(pc.L.length&&grazeSeason()){const grow=GRASS[month()]*pc.ha*1000/30;const standing=(pc.herb||0)*1000/30;grass=Math.min(grazable*0.92,grow+standing);}
+ const fromStock=Math.max(0,need-grass);const dm=st.ensil*330+st.foin*850+st.paille*440;
+ const alim=nc*3+nb*2+np*2.5+nq*0.12;const litter=nb*5;
+ const lis=(nc+nh*0.5)*0.05+np*0.005;const fum=nb*0.01+ns*0.002;
+ const winterDM=need*150/1000;
+ return{need,grass,fromStock,dm,alim,litter,lis,fum,winterDM,
+  fDays:fromStock>0?dm/fromStock:Infinity,aDays:alim>0?st.aliment*1000/alim:Infinity,pDays:litter>0?st.paille*1000/litter:Infinity,
+  lDays:lis>0?Math.max(0,cap('fosse')-st.lisier)/lis:Infinity,muDays:fum>0?Math.max(0,cap('fumiere')-st.fumier)/fum:Infinity};}
+const dTxt=d=>!isFinite(d)?'rien ne s’en va':d<1?'<b class="ko">plus rien !</b>':d>=365?'plus d’un an':`${fmt(Math.floor(d))} jours`;
+const dCol=d=>!isFinite(d)||d>=60?'#43a047':d>=20?'#ffb300':'#e53935';
+function resRow(ic,name,stock,eat,d,note){return`<div class="resr"><img src="img/${ic}.webp" alt=""><div><b>${name}</b><small>${stock}${eat?' · '+eat:''}</small>${note?`<small class="nt">${note}</small>`:''}</div><div class="rd"><i class="wb"><i style="width:${Math.round(Math.min(1,(isFinite(d)?d:120)/120)*100)}%;background:${dCol(d)}"></i></i><span>${dTxt(d)}</span></div></div>`;}
+function reservesHtml(){const f=feedPlan(),st=S.stock;const kg=v=>v>=1000?(Math.round(v/100)/10).toLocaleString('fr-FR')+' t':fmt(v)+' kg';
+ const winterNeedFoin=f.winterDM/0.85,have=f.dm/850;const miss=Math.max(0,winterNeedFoin-have);
+ let h=`<h3>${fi('foin')} Réserves : combien de temps je tiens ?</h3><div class="res">`+
+  resRow('i/ensil','Herbe, foin, ensilage',`${fmt(st.ensil)} t d’ensilage · ${fmt(st.foin)} t de foin · ${fmt(st.paille)} t de paille`,f.need?`les bêtes mangent ${kg(f.fromStock)} par jour${f.grass>0?` (+ ${kg(f.grass)} d’herbe à la pâture)`:''}`:'',f.fDays,f.grass>0?'Tant qu’il y a de l’herbe à la pâture. En hiver, les réserves partent bien plus vite : regarde plus bas.':S.autoFo!==false&&f.fDays<3&&f.need?'Le foin s’achète tout seul quand il n’y a plus rien.':'')+
+  resRow('i/aliment','Aliment',`${(Math.round(st.aliment*10)/10).toLocaleString('fr-FR')} t`,f.alim?`${kg(f.alim)} par jour`:'',f.aDays,S.autoAl&&f.aDays<3&&f.alim?'L’aliment s’achète tout seul.':'')+
+  (f.litter?resRow('i/paille','Paille pour la litière',`${fmt(st.paille)} t`,`${kg(f.litter)} par jour`,f.pDays,''):'')+
+  resRow('b/fosse','Fosse à lisier : place qui reste',`${fmt(st.lisier)} / ${fmt(cap('fosse'))} m³`,f.lis?`+ ${(Math.round(f.lis*10)/10).toLocaleString('fr-FR')} m³ par jour`:'',f.lDays,f.lDays<20?'Bientôt pleine : épands le lisier !':'')+
+  resRow('b/fumiere','Fumière : place qui reste',`${fmt(st.fumier)} / ${fmt(cap('fumiere'))} t`,'',f.muDays,'')+'</div>';
+ if(f.need)h+=`<p class="hint">${fi('calendrier')} <b>Pour passer l’hiver</b> (novembre à mars, environ 150 jours sans herbe), tes bêtes auront besoin d’environ <b>${fmt(winterNeedFoin)} t de foin</b> (ou ${fmt(f.winterDM/0.33)} t d’ensilage). ${miss>1?`Tu en as l’équivalent de ${fmt(have)} t : il en manque environ <b class="ko">${fmt(miss)} t</b>. Fauche tes prairies en mai-juin, ou fais du maïs ensilage !`:'<b class="ok">Tu as assez de réserves !</b>'}</p>`;
+ return h;}
 function forageInfo(){const st=S.stock,V=S.an.vache;const need=V.c.length*18+V.hf.length*7+nAn('bbb')*9+S.an.brebis.n*2;
  const have=st.ensil*330+st.foin*850+st.paille*440;const pc=pastCap();const past=pc.L.length&&grazeSeason();
  return{need,have,days:need?have/need/(past?0.25:1):999,past,pc,eq:V.c.length+V.hf.length*0.4+nAn('bbb')*0.5+S.an.brebis.n*0.12};}
@@ -1336,7 +1361,7 @@ function cowMoney(){const V=S.an.vache;const milk=V.c.reduce((s,ph)=>s+LACT[Math
  const kg=V.c.length*18+V.hf.length*7;const foinM=kg/0.85/1000*30*price('foin')*1.25,ensM=kg/0.33/1000*30*price('ensil')*1.1,alM=V.c.length*3/1000*30*price('aliment');
  return rowsT([['Le lait rapporte environ',`<span class="ok">+${money(milk)} L$ par mois</span>`],['Aliment',`<span class="ko">−${money(alM)} L$ par mois</span>`],['Herbe et foin','si tu achètes tout le foin : <span class="ko">−'+money(foinM)+'</span> · avec ton ensilage ou ta pâture : presque gratuit'],['Ce qu’il reste',`<b class="${milk-alM-foinM>0?'ok':'ko'}">environ ${money(milk-alM-foinM)} à ${money(milk-alM)} L$ par mois</b>`]])+`<p class="hint">Les vaches rapportent bien… à condition d’avoir à manger ! Le foin acheté coûte cher : récolte ta propre herbe (faucher, presser, ensilage) et mets-les en pâture de avril à octobre. Les génisses (${V.hf.length}) mangent sans donner de lait pendant 2 ans.</p>`;}
 function feedBox(k){if(!['vache','bbb','brebis'].includes(k)||!nAn(k))return'';const f=forageInfo(),a=S.an[k];const ms=a.ms??1;
- const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',f.days>=365?'plus d’un an':'environ '+fmt(Math.floor(f.days))+' jours'],['Pâture',f.past?f.pc.L.map(parName).join(', ')+` · ${fmtHa(f.pc.L.reduce((a,id)=>a+PRC(id).ha,0))}`:grazeSeason()?'non : choisis une prairie plus bas':'pas en hiver (avril à octobre)'],
+ const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',dTxt(feedPlan().fDays)],['Pâture',f.past?f.pc.L.map(parName).join(', ')+` · ${fmtHa(f.pc.L.reduce((a,id)=>a+PRC(id).ha,0))}`:grazeSeason()?'non : choisis une prairie plus bas':'pas en hiver (avril à octobre)'],
   ...(f.past?[['L’herbe peut nourrir',`environ <b>${fmt(f.pc.cows)}</b> vaches ce mois-ci (tu en as l’équivalent de ${fmt(Math.round(f.eq))})`]]:[])]);
  if(f.past&&f.pc.cows<f.eq)t+=`<p class="kob">${fi('attention')} Tes prairies sont trop petites pour toutes tes bêtes ce mois-ci : il manque de l’herbe, alors on complète avec du foin. Ajoute une autre prairie à la pâture (tu peux en choisir plusieurs), ou garde moins de bêtes.</p>`;
  else if(!grazeSeason())t+=`<p class="hint">En hiver, l’herbe ne pousse pas : les bêtes mangent les réserves faites en été (foin, ensilage). Si tu n’en as pas, le foin s’achète tout seul… mais il coûte cher !</p>`;
@@ -1365,8 +1390,8 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
  else{h+='<div class="cards2">'+Object.keys(SP).map(k=>{const sp=SP[k],n=nAn(k),built=S.bld[sp.b];return`<button class="mc" data-an="${k}"><img class="pic" src="img/a/${k}.webp" alt=""><b>${sp.n}</b><small>${built?fmt(n)+' / '+fmt(capSp(k)):'🔒 '+BLD[sp.b].n+' à construire'}</small>${built&&n?`<i class="wb"><i style="width:${Math.round(A[k].h)}%;background:${A[k].h>70?'#43a047':A[k].h>40?'#ffb300':'#e53935'}"></i></i>`:''}${sick(k)?'<span class="tag r">malades</span>':''}</button>`;}).join('')+'</div>';
  const pre=[...ownIt()].filter(id=>S.P[id].kind==='pre');
  h+=`<h3>🌱 Pâture (avril à octobre)</h3><div class="btns">${pre.map(id=>`<button class="btn s ${pastList().includes(id)?'v':'g'}" data-pa="${id}">${pastList().includes(id)?'✅ ':''}${parName(id)} · ${fmtHa(PRC(id).ha)}</button>`).join('')||'<small>Tu n’as pas de prairie.</small>'}<button class="btn s ${!pastList().length?'v':'g'}" data-pa="0">À l’étable</button></div><p><small>Tu peux choisir plusieurs prairies : les bêtes passent de l’une à l’autre. Il faut environ ½ hectare de prairie par vache.</small></p>`;
- h+=`<h3>🥣 Nourriture en stock</h3><div class="grid2"><div><span>Ensilage</span><b>${fmt(S.stock.ensil)} t</b></div><div><span>Foin</span><b>${fmt(S.stock.foin)} t</b></div><div><span>Paille</span><b>${fmt(S.stock.paille)} t</b></div><div><span>Aliment</span><b>${(Math.round(S.stock.aliment*10)/10).toLocaleString('fr-FR')} t</b></div><div><span>Lisier</span><b>${fmt(S.stock.lisier)} / ${fmt(cap('fosse'))} m³</b></div><div><span>Fumier</span><b>${fmt(S.stock.fumier)} / ${fmt(cap('fumiere'))} t</b></div></div>
- <div class="btns"><button class="btn s ${S.autoAl?'v':'g'}" id="aAl">${S.autoAl?'✅':'⬜'} Acheter l’aliment tout seul quand il n’y en a plus</button><button class="btn s ${S.autoFo!==false?'v':'g'}" id="aFo">${S.autoFo!==false?'✅':'⬜'} Acheter du foin tout seul quand il n’y a plus rien à manger</button></div>`;
+ h+=reservesHtml();
+ h+=`<div class="btns"><button class="btn s ${S.autoAl?'v':'g'}" id="aAl">${S.autoAl?'✅':'⬜'} Acheter l’aliment tout seul quand il n’y en a plus</button><button class="btn s ${S.autoFo!==false?'v':'g'}" id="aFo">${S.autoFo!==false?'✅':'⬜'} Acheter du foin tout seul quand il n’y a plus rien à manger</button></div>`;
  openPanel(h);on('[data-an]',d=>openAnimals(d.an));}
  on('[data-buy]',d=>{const e=buyAn(d.buy,+d.n);if(e)toast(e);else toast(SP[d.buy].e+' Bienvenue !');openAnimals(focus);hud();});
  on('[data-sc]',()=>{const v=sellCows(1);toast('Vendue '+money(v)+' L$');openAnimals(focus);hud();});
