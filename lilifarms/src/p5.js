@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 56';
+const VERSION_TXT='version 57';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -101,14 +101,19 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
   let o={tool:c.tool,trac:c.trac,crop};let useRem=rem&&remT&&remT!==c.trac&&!MC(c.tool).self?null:(rem&&remT&&remT!==c.trac?rem:null);
   if(rem&&remT&&remT!==c.trac)useRem=rem;o.rem=useRem;const p=plan(act,id,Object.assign({},o,{who:'moi'}));const pw=plan(act,id,Object.assign({},o,{who:'ouv'}));
   const nm=(c.trac?MC(c.trac).n+' + ':'')+MC(c.tool).n;
-  rows.push(`<div class="it${c.bad||bz?' lock':''}"><span class="e">${TYE[MC(c.tool).ty]}</span><span class="t"><b>${nm}</b><small>${c.bad?'⚠️ '+c.bad:bz?'Occupée ou en panne':`⏱️ ${hrs(p.h)} · ⛽ ${fmt(p.fuelH*p.h)} L de gasoil · ${money(p.cost)} L$${p.note?' · '+p.note:''}`}</small></span>${!c.bad&&!bz?`<button class="btn s" data-k="${k}" data-w="moi" ${meFree?'':'disabled'}>🧑‍🌾 Moi</button><button class="btn s g" data-k="${k}" data-w="ouv" ${wFree>0?'':'disabled'}>👨‍🌾 Ouvrier${S.freeW?'':' +'+money(18*pw.h)}</button>`:''}</div>`);});
+  rows.push(`<div class="it${c.bad||bz?' lock':''}"><span class="e">${TYE[MC(c.tool).ty]}</span><span class="t"><b>${nm}</b><small>${c.bad?'⚠️ '+c.bad+(c.trac&&/lourd/.test(c.bad)?(c.trac.up.rel?' : il faut un tracteur plus fort.':' : achète le <b>relevage renforcé</b> pour ce tracteur, il pourra la tirer (plus lentement), ou prends un tracteur plus fort.'):''):bz?'Occupée ou en panne':`⏱️ ${hrs(p.h)} · ⛽ ${fmt(p.fuelH*p.h)} L de gasoil · ${money(p.cost)} L$${p.note?' · '+p.note:''}`}</small></span>${!c.bad&&!bz?`<button class="btn s" data-k="${k}" data-w="moi" ${meFree?'':'disabled'}>🧑‍🌾 Moi</button><button class="btn s g" data-k="${k}" data-w="ouv" ${wFree>0?'':'disabled'}>👨‍🌾 Ouvrier${S.freeW?'':' +'+money(18*pw.h)}</button>`:(c.bad&&c.trac&&/lourd/.test(c.bad)&&!c.trac.up.rel?`<button class="btn s v" data-rel="${c.trac.id}">⬆️ Relevage ${money(upPrice(c.trac,'rel'))} L$</button>`:'')}</div>`);});
  if(!cs.length)rows.push(`<div class="it lock"><span class="e">🚫</span><span class="t"><b>Tu n’as pas la machine qu’il faut</b><small>Achète-la chez le concessionnaire (🚜 Machines) ou appelle l’entrepreneur.</small></span><button class="btn s g" id="goConc">🚜 Concession</button></div>`);
  const pe=plan(act,id,{eta:1,crop});
  rows.push(`<div class="it"><span class="e">👷</span><span class="t"><b>Entrepreneur de travaux agricoles</b><small>Il vient avec ses machines dans environ un jour et fait tout : ${money(pe.cost)} L$${act==='semis'?' (semences comprises)':''}</small></span><button class="btn s p" id="eta" ${S.money>=pe.cost||S.diff===1?'':'disabled'}>Appeler</button></div>`);
  if(rem&&remT&&(act==='recolte'||act==='autochar'))h+=`<p class="ok">🛒 ${MC(rem).n} avec ${MC(remT).n} suivra pour ramener la récolte.</p>`;
- if(!meFree)h+=`<p class="warn">Tu es déjà occupé(e) sur un autre travail : prends un ouvrier ou l’entrepreneur.</p>`;
+ const okN=cs.filter(c=>!c.bad&&![c.tool,c.trac].filter(Boolean).some(m=>busy(m)||m.broken)).length;
+ if(!cs.length)h+=`<p class="warn">Tu n’as pas de machine pour ce travail : achète-la (Machines) ou appelle l’entrepreneur.</p>`;
+ else if(!okN)h+=`<p class="warn">Aucune de tes machines ne peut faire ce travail maintenant (trop lourde, occupée ou en panne) : regarde pourquoi ci-dessous, ou appelle l’entrepreneur.</p>`;
+ else if(!meFree&&wFree>0)h+=`<p class="warn">Tu es déjà occupé(e) sur un autre travail : touche « 👨‍🌾 Ouvrier » pour qu’un ouvrier le fasse à ta place.</p>`;
+ else if(!meFree)h+=`<p class="warn">Toi et tes ouvriers êtes tous occupés : attends un peu ou appelle l’entrepreneur.</p>`;
  openPanel(h+`<div class="list">${rows.join('')}</div><div class="btns"><button class="btn g" id="back">⬅️ Retour</button></div>`);
  $('#back').onclick=()=>showParcel(id);const gc=$('#goConc');if(gc)gc.onclick=()=>openMach('conc',ty);
+ on('[data-rel]',d=>{const m=S.mach.find(x=>x.id===+d.rel);if(m)openUpg(m);});
  on('[data-k]',d=>{const c=cs[+d.k];const o={tool:c.tool,trac:c.trac,crop,who:d.w};if(rem&&remT&&remT!==c.trac){o.rem=rem;}
   const j=startJob(act,id,o);if(o.rem){j.remT=remT.id;j.mids.push(remT.id);}closePanel();bar();toast(`${ACTS[act].e} C’est parti !`);
   if(!S.seen.night&&helpLevel()>=1){say('night','e','La nuit (de 21 h à 6 h), on ne travaille pas aux champs, sauf avec des phares LED. Touche 😴 Dormir pour passer la nuit.');}});
