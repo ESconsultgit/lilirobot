@@ -167,8 +167,8 @@ function animalsDay(){const rd=RD(),st=S.stock,A=S.an,dm=1/S.dpm;
   const over=nc>capSp('vache');const ev=health(V,s,over);if(ev==='sick')hooks.alert('sickV','L','🤒 Des vaches sont malades : appelle le vétérinaire dans 🐄 Animaux.');
   const k=Math.pow(Math.min(1,s),1.3)*(0.82+0.18*ak)*Math.sqrt(V.h/100)*(S.bld.traite>=2?1.1:1)*(S.bld.melange?1.08:1);
   let milk=0;for(let j=0;j<V.c.length;j++){milk+=LACT[Math.floor(V.c[j])%12]*rd*k;V.c[j]+=dm;
-   if(V.c[j]>=12){V.c[j]-=12;if(Math.random()<0.5)V.hf.push(0);else earn('Veaux',120*S.pr.viande);}}
-  for(let j=V.hf.length-1;j>=0;j--){V.hf[j]+=dm;if(V.hf[j]>=24){V.hf.splice(j,1);if(V.c.length<capSp('vache'))V.c.push(0);else{earn('Bêtes',1500*S.pr.viande);hooks.alert('heif','L','Une génisse est devenue vache, mais l’étable est pleine : elle a été vendue (1 500 L$). Agrandis l’étable !');}}}
+   if(V.c[j]>=12){V.c[j]-=12;if(Math.random()<0.5)V.hf.push(0);else earn('Veaux',120*S.pr.viande*BOOST());}}
+  for(let j=V.hf.length-1;j>=0;j--){V.hf[j]+=dm;if(V.hf[j]>=24){V.hf.splice(j,1);if(V.c.length<capSp('vache'))V.c.push(0);else{earn('Bêtes',1500*S.pr.viande*BOOST());hooks.alert('heif','L','Une génisse est devenue vache, mais l’étable est pleine : elle a été vendue (1 500 L$). Agrandis l’étable !');}}}
   const tc=cap('tank');S.stock.lait+=milk;S.milkD=milk/rd;if(S.stock.lait>tc){hooks.alert('tank','E',`Le tank à lait déborde : ${fmt(S.stock.lait-tc)} L perdus ! Agrandis le tank dans 🏠 Bâtiments.`);S.stock.lait=tc;}
   st.lisier+=(nc+nh*0.5)*0.05*rd;killSome(null,'vache');V.ms=s;V.ak=ak;
   if(s<0.6)hooks.alert('faimV','L',`🐄 Tes vaches n’ont plus assez à manger (${Math.round(s*100)} %) : elles ne donnent presque plus de lait ! Achète du foin au 📈 Marché, mets-les en pâture ou fais de l’ensilage.`);}
@@ -193,20 +193,22 @@ function animalsDay(){const rd=RD(),st=S.stock,A=S.an,dm=1/S.dpm;
 function vet(k){const n=nAn(k);const c=150+n*8;if(S.money<c)return false;pay('Vétérinaire',c);S.an[k].h=100;return true;}
 // ================= MARCHÉ =================
 const SEASON=[.06,.08,.08,.06,.03,0,-.08,-.1,-.06,-.02,.02,.04];
+const BOOST=()=>({1:1.6,2:1.35,3:1.15})[S.diff]||1;
+const sellP=k=>price(k)*BOOST();
 function price(k){const P=PROD[k];if(!P)return 0;let s=P.g?SEASON[month()]:0;return P.p*(S.pr[k]||1)*(1+s);}
-const milkPrice=()=>0.45*S.pr.lait;
-const eggPrice=()=>0.11*S.pr.oeuf;
+const milkPrice=()=>0.45*S.pr.lait*BOOST();
+const eggPrice=()=>0.11*S.pr.oeuf*BOOST();
 function pricesDay(){const pv=DIFF[S.diff].pv;for(const k in S.pr){let f=S.pr[k];f+=(1-f)*0.06+(Math.random()-0.5)*pv*0.35;S.pr[k]=clamp(f,1-pv*2,1+pv*2);}
  if(S.day%2===0){S.hist.push({d:S.day,ble:price('ble'),lait:milkPrice()});if(S.hist.length>120)S.hist.shift();}}
 function canSell(k){const P=PROD[k];if(P.sea&&!P.sea.includes(month()))return false;return true;}
-function sell(k,q){q=Math.min(q,S.stock[k]);if(q<=0||!canSell(k))return 0;const v=q*price(k);S.stock[k]-=q;earn('Ventes',v);return v;}
+function sell(k,q){q=Math.min(q,S.stock[k]);if(q<=0||!canSell(k))return 0;const v=q*sellP(k);S.stock[k]-=q;earn('Ventes',v);return v;}
 function milkPickup(){const l=S.stock.lait;if(l>0){const v=l*milkPrice();earn('Lait',v);S.stat.milk+=l;S.stock.lait=0;S.lastMilk=v;}
  const e=S.eggs||0;if(e>0){earn('Œufs',e*eggPrice());}}
 function shopDay(){const lv=S.bld.magasin;if(!lv){return;}const rd=RD()*lv;let tot=0;
  const take=(k,q,p)=>{const t=Math.min(S.stock[k]||0,q);if(t>0){S.stock[k]-=t;tot+=t*p;}};
  const e=Math.min(S.eggs||0,150*rd);if(e>0){S.eggs-=e;tot+=e*0.25;}
  take('lait',60*rd,0.95);take('pdt',0.1*rd,700);take('carotte',0.08*rd,1500);take('poireau',0.05*rd,3000);
- if(tot>0){earn('Magasin',tot);S.stat.shop+=tot;}}
+ if(tot>0){tot*=BOOST();earn('Magasin',tot);S.stat.shop+=tot;}}
 function earn(cat,v){S.money+=v;acc(cat,v);const y=year();S.stat.ca[y]=(S.stat.ca[y]||0)+v;}
 function pay(cat,v){S.money-=v;acc(cat,-v);}
 function acc(cat,v){const y=year();const a=S.acct[y]||(S.acct[y]={});a[cat]=(a[cat]||0)+v;if(!S.am)S.am={};const k=S.mAbs;const b=S.am[k]||(S.am[k]={});b[cat]=(b[cat]||0)+v;for(const x in S.am)if(+x<k-13)delete S.am[x];}
@@ -313,7 +315,7 @@ function store(k,t){const st=S.stock;let cp=Infinity,used=0;
  else if(k==='paille'||k==='foin'){cp=cap('grange');used=st.paille+st.foin;}
  else if(k==='ensil'){cp=cap('couloir');used=st.ensil;}
  const room=Math.max(0,cp-used),put=Math.min(room,t);st[k]+=put;const over=t-put;
- if(over>0.01){const v=over*(k==='ensil'?40:price(k)*0.85);earn('Ventes',v);hooks.msg('E',`Plus de place pour ${fmt(over)} t de ${PROD[k].n.toLowerCase()} : vendues tout de suite, moins cher (${money(v)} L$). Agrandis ${k==='ensil'?'le silo couloir':GRAIN.includes(k)?'les silos':'la grange'} !`);}
+ if(over>0.01){const v=over*(k==='ensil'?40:sellP(k)*0.85);earn('Ventes',v);hooks.msg('E',`Plus de place pour ${fmt(over)} t de ${PROD[k].n.toLowerCase()} : vendues tout de suite, moins cher (${money(v)} L$). Agrandis ${k==='ensil'?'le silo couloir':GRAIN.includes(k)?'les silos':'la grange'} !`);}
  return put;}
 function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=PRC(j.pid),ha=pc.ha;const nm=parName(j.pid);let txt='';
  switch(j.act){
@@ -407,9 +409,9 @@ function buyAn(k,lots){const sp=SP[k];const n=sp.lot*lots,c=n*sp.buy;if(S.money<
  if(nAn(k)+n>capSp(k))return`Plus de place (${capSp(k)} places)`;pay('Bêtes',c);const A=S.an[k];
  if(k==='vache')for(let j=0;j<n;j++)A.c.push(Math.random()*9);else if(k==='brebis')A.n+=n;else A.l.push({n,a:0});return null;}
 function animalValue(k,l){const sp=SP[k];if(k==='bbb')return sp.sell*S.pr.viande*Math.min(1,0.25+0.75*l.a/18);if(k==='porc')return sp.sell*S.pr.porc*(25+90*Math.min(1,l.a/4))/115;if(k==='poule')return 2;return 0;}
-function sellLot(k,l){const v=l.n*animalValue(k,l)*(0.6+0.4*S.an[k].h/100);earn('Bêtes',v);S.an[k].l.splice(S.an[k].l.indexOf(l),1);return v;}
-function sellCows(n){const V=S.an.vache;n=Math.min(n,V.c.length);V.c.sort((a,b)=>b-a);V.c.splice(0,n);const v=n*1100*S.pr.viande;earn('Bêtes',v);return v;}
-function sellLambs(){const O=S.an.brebis;let v=0;O.ag=O.ag.filter(l=>{if(l.a>=4){v+=l.n*150*S.pr.viande;return false;}return true;});if(v)earn('Bêtes',v);return v;}
+function sellLot(k,l){const v=l.n*animalValue(k,l)*(0.6+0.4*S.an[k].h/100)*BOOST();earn('Bêtes',v);S.an[k].l.splice(S.an[k].l.indexOf(l),1);return v;}
+function sellCows(n){const V=S.an.vache;n=Math.min(n,V.c.length);V.c.sort((a,b)=>b-a);V.c.splice(0,n);const v=n*1100*S.pr.viande*BOOST();earn('Bêtes',v);return v;}
+function sellLambs(){const O=S.an.brebis;let v=0;O.ag=O.ag.filter(l=>{if(l.a>=4){v+=l.n*150*S.pr.viande*BOOST();return false;}return true;});if(v)earn('Bêtes',v);return v;}
 function millGrain(t){if(!S.bld.moulin)return 0;let got=0;for(const k of['orge','ble','mais']){const u=Math.min(S.stock[k],t-got);S.stock[k]-=u;got+=u;}S.stock.aliment+=got;pay('Moulin',got*15);return got;}
 function buyAliment(t){const c=t*price('aliment');if(S.money<c)return false;pay('Aliment',c);S.stock.aliment+=t;return true;}
 function build(k){const b=BLD[k],l=S.bld[k]||0;const nx=b.lv[l+1];if(!nx)return'Niveau maximum';if(b.q&&S.q<b.q-1)return`Débloqué avec la quête « ${QUESTS[b.q-1].n} »`;if(S.money<nx[1])return'Pas assez de L$';pay('Bâtiments',nx[1]);S.bld[k]=l+1;return null;}

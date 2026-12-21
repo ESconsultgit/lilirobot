@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 55';
+const VERSION_TXT='version 56';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -85,7 +85,7 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
 function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  if(act==='semis'&&!crop){const rot=P.prev;
   const ha=pc.ha,sk=SOILS[pc.soil].k;const own=t=>S.mach.some(m=>MC(m).ty===t);
-  const eco=k=>{const c=CROPS[k];if(c.grass||!c.y)return null;const seed=c.seed*ha;const eta=(own('charrue')?0:95)+(own('herse')?0:60)+(own(c.sem)?0:65)+(own(c.rec)?0:ETA_REC[c.rec]);const other=(180+75+eta)*ha;const w=sowWin(c);const inc=c.y*sk*ha*price(c.pr)*(w&&w<1?0.85:1);return{seed,other,inc,prof:inc-seed-other};};
+  const eco=k=>{const c=CROPS[k];if(c.grass||!c.y)return null;const seed=c.seed*ha;const eta=(own('charrue')?0:95)+(own('herse')?0:60)+(own(c.sem)?0:65)+(own(c.rec)?0:ETA_REC[c.rec]);const other=(180+75+eta)*ha;const w=sowWin(c);const inc=c.y*sk*ha*sellP(c.pr)*(w&&w<1?0.85:1);return{seed,other,inc,prof:inc-seed-other};};
   const ecos=Object.keys(CROPS).map(k=>[k,eco(k)]).filter(x=>x[1]&&sowWin(CROPS[x[0]])&&!(CROPS[x[0]].leg&&S.q<6));const best=ecos.sort((a,b)=>b[1].prof-a[1].prof)[0];
   openPanel(`<h2>🌱 Que veux-tu semer ? <small style="font-size:14px;opacity:.7">${MOIS[month()]}</small></h2><p class="hint">Pour chaque culture : ce que coûtent les semences maintenant, ce que la récolte peut rapporter, et le bénéfice qu’il reste (engrais, désherbant et entrepreneur pour les machines que tu n’as pas, compris).</p>${(()=>{const sd=ecos.length?Math.min(...ecos.map(x=>x[1].seed)):0;const want=best?best[1].seed:0;const miss=want-S.money;if(miss<=0)return'';const amt=Math.ceil(miss/5000)*5000;return`<div class="hero"><img src="img/i/banque.webp" alt=""><div><b>Il te manque ${money(miss)} L$ pour semer ${CROPS[best[0]].n.toLowerCase()}.</b><p>La banque peut te prêter l’argent : tu rembourseras un peu chaque mois, et la récolte rapportera bien plus.</p>${amt<=loanCap()?`<button class="btn s v" data-ln="${amt}">Emprunter ${money(amt)} L$</button>`:'<small>La banque ne peut plus te prêter assez.</small>'}</div></div>`;})()}<div class="list">${Object.keys(CROPS).map(k=>{const c=CROPS[k],w=sowWin(c),lock=c.leg&&S.q<6;
    const hv=c.grass?'devient une prairie':`récolte vers ${MOIS[Math.round(month()+c.m)%12]}`;const rn=rot&&CROPS[rot]&&CROPS[rot].cer&&c.cer?' · ⚠️ céréale après céréale : −10 %':rot&&['bett','colza','pdt'].includes(rot)&&!c.grass?' · ✅ bonne rotation : +8 %':'';
@@ -203,7 +203,7 @@ function bilanHtml(){const k=S.mAbs,am=S.am||{};const net=x=>Object.values(am[x]
  const ha=ownHa();let rentHa=0;for(const id of ownIt())if(S.P[id].own===2)rentHa+=PRC(id).ha;
  const fixed=[['Assurances et entretien',250+ha*6],...(rentHa?[['Location des terres',rentHa*25]]:[]),...(S.loans.length?[['Remboursement des prêts',S.loans.reduce((a,l)=>a+l.pay,0)]]:[])];const fixT=fixed.reduce((a,x)=>a+x[1],0);
  const auto=[...(nCows()?[['Lait (environ)',milkDay*30*milkPrice()]]:[]),...(S.eggs?[['Œufs (environ)',S.eggs*30*eggPrice()]]:[])];const autoT=auto.reduce((a,x)=>a+x[1],0);
- const stockV=Object.keys(PROD).filter(x=>!PROD[x].buy&&canSell(x)).reduce((a,x)=>a+(S.stock[x]||0)*price(x),0);
+ const stockV=Object.keys(PROD).filter(x=>!PROD[x].buy&&canSell(x)).reduce((a,x)=>a+(S.stock[x]||0)*sellP(x),0);
  const months=[];for(let i=5;i>=0;i--){const m=k-i;if(m<0||!am[m])continue;months.push([MOISC[m%12],net(m)]);}const mx=Math.max(1,...months.map(x=>Math.abs(x[1])));
  const e=Object.entries(cur).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]));const inn=e.filter(x=>x[1]>0),out=e.filter(x=>x[1]<0);const mxc=Math.max(1,...e.map(x=>Math.abs(x[1])));
  const bars=(l,c)=>l.map(x=>`<div class="cbar"><span>${x[0]}<small>${CEXPL[x[0]]||''}</small></span><i><i style="width:${Math.max(2,Math.round(Math.abs(x[1])/mxc*100))}%;background:${c}"></i></i><b>${money(Math.abs(x[1]))}</b></div>`).join('');
@@ -298,7 +298,7 @@ function openMarket(tab){let h=`<h2>${fi('marche')} Marché</h2><div class="tabs
  if(tab==='vente'){h+=gauge('Silos à grain',GRAIN.reduce((s,g)=>s+S.stock[g],0),cap('silo'),'ble')+gauge('Grange (paille, foin)',S.stock.paille+S.stock.foin,cap('grange'),'paille')+`<p class="hint">Les prix changent chaque jour. Les céréales sont moins chères juste après la moisson et remontent en hiver : garde-les dans tes silos et vends quand la flèche est verte.</p>`;
   const ks=Object.keys(PROD).filter(k=>!PROD[k].buy&&!(PROD[k].leg&&S.q<6&&!S.stock[k])).sort((x,y)=>((S.stock[y]||0)>0.05)-((S.stock[x]||0)>0.05));
   h+='<div class="cards2 prod">';
-  for(const k of ks){const P=PROD[k];const st=S.stock[k]||0;const pr=price(k),tr=pr/P.p;const has=st>0.05;
+  for(const k of ks){const P=PROD[k];const st=S.stock[k]||0;const pr=sellP(k),tr=price(k)/P.p;const has=st>0.05;
    h+=`<div class="mc pc${has?'':' off'}"><img class="pic" src="img/i/${k}.webp" alt=""><b>${P.n}</b><div class="stk">${fmt(st)} <small>${P.u}</small></div>
     <div class="prc ${tr>1.04?'up':tr<0.96?'dn':''}">${prTxt(pr)} L$/${P.u} ${tr>1.04?'▲':tr<0.96?'▼':''}</div><small>${P.sv}</small>
     ${has?(canSell(k)?`<div class="btns c"><button class="btn s" data-s="${k}" data-f="1">Tout vendre ${money(st*pr)}</button><button class="btn s g" data-s="${k}" data-f="0.5">½</button></div>`:'<small class="kob">Fermé pour l’instant</small>'):''}</div>`;}
