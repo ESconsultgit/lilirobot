@@ -181,6 +181,7 @@ details.later{margin:6px 0}details.later summary{cursor:pointer;color:#667;font-
 .mc .tag,.mc .lg{z-index:3}.mc .tag.own{top:-8px;right:-6px;box-shadow:0 2px 5px rgba(0,0,0,.25);font-size:11.5px;padding:2px 8px}.mc{overflow:visible}
 .sellc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px;padding-top:6px;border-top:1px dashed #dde3d6}.stepq{display:inline-flex;align-items:center;gap:4px;background:#f1f4ee;border-radius:12px;padding:2px 4px}.stepq b{min-width:34px;text-align:center}
 .cards2.pick{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cards2.pick .mc .pic{height:70px}.cards2.pick .mc.sel{border-color:#2f74cc;box-shadow:0 0 0 3px rgba(47,116,204,.25);background:linear-gradient(#fff,#e8f1ff)}
+.lvi{display:flex;align-items:center;gap:8px}.lvi img{width:54px;height:40px;object-fit:contain}.fiche .big .nextlv{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.9);border-radius:12px;padding:4px;text-align:center;transform:rotate(2deg);box-shadow:0 2px 6px rgba(0,0,0,.2)}.nextlv img{height:64px;display:block}.nextlv small{font-size:10px;font-weight:800;color:#2f74cc}
 </style>
 </head>
 <body>
@@ -321,7 +322,7 @@ const ETA_REC={moiss:160,ensileuse:230,arrBett:280,arrPdt:350,recLeg:600};
 // lv = [capacité, prix] par niveau ; niveau 0 = pas construit
 const BLD={
  maison:{n:'Maison',e:'🏡',at:[0,0,2,2],col:'#f1e3c6',lv:[[0,0]],fixed:1},
- hangar:{n:'Hangar à machines',e:'🏠',at:[0,3,3,3],col:'#9aa7b3',u:'machines à l’abri',lv:[[0,0],[6,0],[12,50000],[20,70000]],d:'Une machine dehors s’use 2 × plus vite'},
+ hangar:{n:'Hangar à machines',e:'🏠',at:[0,3,3,3],col:'#9aa7b3',u:'machines à l’abri',lv:[[0,0],[6,0],[12,50000],[20,70000],[30,100000],[45,140000]],d:'Une machine dehors s’use 2 × plus vite'},
  grange:{n:'Grange (paille, foin)',e:'🛖',at:[2,0,2,2],col:'#b9824f',u:'t',lv:[[0,0],[150,0],[400,40000],[900,60000]]},
  silo:{n:'Silos à grain',e:'🧺',at:[4,0,2,2],col:'#cfd6dc',u:'t',lv:[[0,0],[150,0],[300,25000],[500,30000],[800,40000]],d:'Garde blé, orge, colza et maïs pour les vendre quand le prix monte'},
  moulin:{n:'Moulin à aliment',e:'⚙️',at:[8,0,1,1],col:'#d8c27a',lv:[[0,0],[1,40000]],d:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes'},
@@ -1135,7 +1136,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 78';
+const VERSION_TXT='version 79';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1504,20 +1505,21 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
 function slurryBox(){const v=S.stock.lisier,c=cap('fosse'),g=Math.min(v,150);
  return`<h3>${fi('pulveJet')} Que faire du lisier ?</h3>${gauge('Dans la fosse',v,c,'','m³')}<ul class="tips"><li><b>L’épandre sur tes champs</b> (gratuit, c’est un très bon engrais) : 30 m³ par hectare. Avec la tonne à lisier, ou l’entrepreneur. On peut en mettre avant de semer, au printemps sur les cultures qui poussent (sauf le blé et l’orge déjà grands), et sur les prairies <b>après chaque fauche</b>.</li><li><b>Agrandir la fosse</b> pour avoir plus de place.</li><li><b>Le faire emporter par un voisin</b> : il prend jusqu’à 150 m³, il faut payer le transport (4 L$ par m³).</li></ul>
  <button class="btn s ${v>c*0.7?'':'g'}" id="gSl" ${g>=1&&S.money>=g*4?'':'disabled'}>🚛 Le voisin emporte ${fmt(g)} m³ (${money(g*4)} L$)</button>`;}
+const bImgK=(k,l)=>SPR[k+'-'+l]?k+'-'+l:k;
 const BDESC={maison:'Ta maison : c’est ici que tu habites avec Papy Jules.',hangar:'Range tes machines à l’abri. Une machine qui reste dehors sous la pluie s’use 2 fois plus vite.',grange:'Garde la paille et le foin au sec pour l’hiver.',silo:'Garde le blé, l’orge, le colza et le maïs. Tu peux attendre que le prix monte pour vendre.',moulin:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes : plus besoin de l’acheter.',atelier:'Avec un atelier, réparer tes machines coûte 2 fois moins cher qu’au garage.',
  etable:'La maison des vaches laitières. Plus elle est grande, plus tu peux avoir de vaches.',traite:'C’est ici qu’on trait les vaches, matin et soir. Le robot de traite trait tout seul et donne 10 % de lait en plus.',tank:'Une grande cuve qui garde le lait bien froid. Le camion de la laiterie passe chaque matin pour le vider.',melange:'Mélange l’ensilage, le foin et l’aliment pour faire une ration parfaite : 8 % de lait en plus.',couloir:'Un grand silo à plat où l’on tasse l’ensilage d’herbe et de maïs pour l’hiver.',fosse:'Récupère le lisier des étables. Quand elle est pleine, il faut l’épandre sur les champs.',fumiere:'Récupère le fumier (la paille sale). On l’épand ensuite sur les champs.',magasin:'Ton propre magasin : il vend tes œufs, ton lait, tes pommes de terre et tes légumes au meilleur prix.',etableV:'La maison des Blanc-Bleu Belge élevés pour la viande.',porcherie:'La maison des cochons.',poulailler:'La maison des poules pondeuses, avec un petit parc dehors.',bergerie:'La maison des brebis et des agneaux.'};
 function openBld(focusK){
  const info=k=>{const b=BLD[k],l=S.bld[k]||0,nx=b.lv[l+1],lock=b.q&&S.q<b.q-1,nm=b.names?b.names[Math.max(0,l-1)]:b.n;return{b,l,nx,lock,nm};};
  const capTxt=(b,v)=>b.u?`${fmt(v)} ${b.u}`:'';
  if(focusK&&BLD[focusK]){const k=focusK,{b,l,nx,lock,nm}=info(k);
-  const rows=b.lv.slice(1).map((v,i)=>[`${i+1===l?'➡️ ':''}Niveau ${i+1}${b.names?' · '+b.names[i]:''}`,`${b.u?capTxt(b,v[0])+' · ':''}${v[1]?money(v[1])+' L$':'gratuit'}${i+1<=l?' ✅':''}`]);
-  openPanel(fiche(`<img class="pic" src="img/b/${k}.webp" alt="">`,nm,`${l?'Niveau '+l+' '+'★'.repeat(l):'Pas encore construit'}${l&&b.u?' · capacité '+capTxt(b,b.lv[l][0]):''}`,`<p>${BDESC[k]||b.d||''}</p>${b.d&&BDESC[k]&&!BDESC[k].includes(b.d)?`<p><small>${b.d}</small></p>`:''}${rowsT(rows)}${lock?`<p class="kob">🔒 Débloqué avec la quête ${b.q}.</p>`:''}${k==='fosse'&&l?slurryBox():''}`,
+  const rows=b.lv.slice(1).map((v,i)=>[`<span class="lvi"><img src="img/b/${bImgK(k,i+1)}.webp" alt="">${i+1===l?'➡️ ':''}Niveau ${i+1}${b.names?' · '+b.names[i]:''}</span>`,`${b.u?capTxt(b,v[0])+' · ':''}${v[1]?money(v[1])+' L$':'gratuit'}${i+1<=l?' ✅':''}`]);
+  openPanel(fiche(`<img class="pic" src="img/b/${bImgK(k,Math.max(1,l))}.webp" alt="">${nx&&SPR[k+'-'+(l+1)]?`<span class="nextlv"><img src="img/b/${k}-${l+1}.webp" alt=""><small>Niveau ${l+1}</small></span>`:''}`,nm,`${l?'Niveau '+l+' '+'★'.repeat(l):'Pas encore construit'}${l&&b.u?' · capacité '+capTxt(b,b.lv[l][0]):''}`,`<p>${BDESC[k]||b.d||''}</p>${b.d&&BDESC[k]&&!BDESC[k].includes(b.d)?`<p><small>${b.d}</small></p>`:''}${rowsT(rows)}${lock?`<p class="kob">🔒 Débloqué avec la quête ${b.q}.</p>`:''}${k==='fosse'&&l?slurryBox():''}`,
    nx&&!lock?`<button class="btn" id="bld" ${S.money>=nx[1]?'':'disabled'}>${l?'Agrandir':'Construire'} ${money(nx[1])} L$</button>`:(nx?'':'<b class="ok">Niveau maximum ✨</b>'),1));zoomable();addNav(Object.keys(BLD),k,openBld);
   const gs=$('#gSl');if(gs)gs.onclick=()=>{const v=giveSlurry();if(v)toast('🚛 Le voisin a emporté '+fmt(v)+' m³ de lisier');else toast('Pas assez de L$');openBld(k);hud();};
   $('#back').onclick=()=>openBld();const bb=$('#bld');if(bb)bb.onclick=()=>{const e=build(k);if(e)toast(e);else{toast('🏗️ '+b.n+' : c’est construit !');if(k==='magasin')say(null,'L','Le magasin est ouvert ! Il vend chaque jour un peu d’œufs, de lait, de pommes de terre et de légumes au meilleur prix.');}openBld(k);hud();};return;}
  let h=`<h2>${fi('batiments')} Bâtiments de la ferme</h2><p>Touche un bâtiment pour voir à quoi il sert et l’agrandir.</p><div class="cards2">`;
  for(const k in BLD){const {b,l,nx,lock,nm}=info(k);
-  h+=`<button class="mc${lock?' lock':''}${l?'':' off'}" data-bk="${k}"><img class="pic" src="img/b/${k}.webp" alt=""><b>${nm}</b><small>${l?'★'.repeat(l)+(l&&b.u?' · '+capTxt(b,b.lv[l][0]):''):'pas construit'}</small>${nx&&!lock?`<span class="pr${S.money>=nx[1]?'':' no'}">${l?'⬆️ ':''}${money(nx[1])} L$</span>`:lock?'<span class="pr no">🔒 quête '+b.q+'</span>':''}</button>`;}
+  h+=`<button class="mc${lock?' lock':''}${l?'':' off'}" data-bk="${k}"><img class="pic" src="img/b/${bImgK(k,Math.max(1,l))}.webp" alt=""><b>${nm}</b><small>${l?'★'.repeat(l)+(l&&b.u?' · '+capTxt(b,b.lv[l][0]):''):'pas construit'}</small>${nx&&!lock?`<span class="pr${S.money>=nx[1]?'':' no'}">${l?'⬆️ ':''}${money(nx[1])} L$</span>`:lock?'<span class="pr no">🔒 quête '+b.q+'</span>':''}</button>`;}
  openPanel(h+'</div>');on('[data-bk]',d=>openBld(d.bk));}
 // ---------- marché
 const prTxt=pr=>pr<10?String(Math.round(pr*100)/100).replace('.',','):fmt(pr);

@@ -121,7 +121,7 @@ const ETA_REC={moiss:160,ensileuse:230,arrBett:280,arrPdt:350,recLeg:600};
 // lv = [capacité, prix] par niveau ; niveau 0 = pas construit
 const BLD={
  maison:{n:'Maison',e:'🏡',at:[0,0,2,2],col:'#f1e3c6',lv:[[0,0]],fixed:1},
- hangar:{n:'Hangar à machines',e:'🏠',at:[0,3,3,3],col:'#9aa7b3',u:'machines à l’abri',lv:[[0,0],[6,0],[12,50000],[20,70000]],d:'Une machine dehors s’use 2 × plus vite'},
+ hangar:{n:'Hangar à machines',e:'🏠',at:[0,3,3,3],col:'#9aa7b3',u:'machines à l’abri',lv:[[0,0],[6,0],[12,50000],[20,70000],[30,100000],[45,140000]],d:'Une machine dehors s’use 2 × plus vite'},
  grange:{n:'Grange (paille, foin)',e:'🛖',at:[2,0,2,2],col:'#b9824f',u:'t',lv:[[0,0],[150,0],[400,40000],[900,60000]]},
  silo:{n:'Silos à grain',e:'🧺',at:[4,0,2,2],col:'#cfd6dc',u:'t',lv:[[0,0],[150,0],[300,25000],[500,30000],[800,40000]],d:'Garde blé, orge, colza et maïs pour les vendre quand le prix monte'},
  moulin:{n:'Moulin à aliment',e:'⚙️',at:[8,0,1,1],col:'#d8c27a',lv:[[0,0],[1,40000]],d:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes'},
