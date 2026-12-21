@@ -1121,7 +1121,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 67';
+const VERSION_TXT='version 68';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1177,7 +1177,7 @@ function addNav(list,cur,open,label){const i=list.indexOf(cur);if(i<0||list.leng
 document.addEventListener('keydown',e=>{if($('#ov').hidden||!navCur)return;if(e.key==='ArrowLeft')navCur(-1);if(e.key==='ArrowRight')navCur(1);});
 (function(){let sx=null,sy=0;const pn=document.getElementById('pn');if(!pn)return;pn.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
  pn.addEventListener('touchend',e=>{if(sx==null||!navCur)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&!e.target.closest('.cards2,.tabs,.mbars,input,table'))navCur(dx<0?1:-1);},{passive:true});})();
-function openPanel(html){navCur=null;$("#pn").innerHTML=`<button class="x" id="px">✕</button>`+html;$('#ov').hidden=false;$('#px').onclick=closePanel;$('#pn').scrollTop=0;}
+function openPanel(html){navCur=null;const pn=$("#pn");const wasOpen=!$('#ov').hidden;const t0=wasOpen&&pn.querySelector('h2')?pn.querySelector('h2').textContent:null;const sc=pn.scrollTop;pn.innerHTML=`<button class="x" id="px">✕</button>`+html;$('#ov').hidden=false;$('#px').onclick=closePanel;const t1=pn.querySelector('h2')?pn.querySelector('h2').textContent:null;pn.scrollTop=(t0&&t0===t1)?sc:0;}
 function closePanel(){$('#ov').hidden=true;if(auc){clearInterval(auc.t);auc=null;}sel=0;}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!auc)closePanel();});
 const on=(sel2,f)=>$('#pn').querySelectorAll(sel2).forEach(b=>b.onclick=()=>f(b.dataset,b));
