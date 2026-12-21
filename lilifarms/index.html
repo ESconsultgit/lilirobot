@@ -1121,7 +1121,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 66';
+const VERSION_TXT='version 67';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1204,11 +1204,11 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
  const info=[['Sol',`${SOILS[pc.soil].n} <small>(${SOILS[pc.soil].d})</small>`],['Distance',`${fmt(pc.dist*50)} m de la ferme`]];
  if(own){h+=statusHero(id);
   const j=S.jobs.find(x=>x.pid===id);
-  if(!j&&helpLevel()>=1){const ns=nextStep(id);if(ns.t)h+=`<div class="papyb sm"><img src="img/papy-explique.webp" alt=""><div>${ns.t}${ns.a&&ACTS[ns.a]&&!canAct(id,ns.a)?`<div class="btns"><button class="btn s" data-a="${ns.a}">${ACTS[ns.a].e} ${ACTS[ns.a].n} maintenant</button></div>`:''}</div></div>`;}
+  if(!j&&helpLevel()>=1){const ns=nextStep(id);if(ns.t){const why=ns.a&&ACTS[ns.a]?canAct(id,ns.a):null;h+=`<div class="papyb sm"><img src="img/papy-explique.webp" alt=""><div>${ns.t}${ns.a&&ACTS[ns.a]&&!why?`<div class="btns"><button class="btn s" data-a="${ns.a}">${ACTS[ns.a].e} ${ACTS[ns.a].n} maintenant</button></div>`:''}${why?`<p class="kob" style="margin:6px 0 0">⏳ <b>Pas aujourd’hui :</b> ${why.charAt(0).toLowerCase()+why.slice(1)}.${/gèle/.test(why)?' Attends un jour sans gel (regarde la météo en haut), ou fais un autre travail en attendant.':''}</p>`:''}</div></div>`;}}
   h+=stepsHtml(id);
   if(!j){const ns=helpLevel()>=1?nextStep(id):{};const L=actsFor(id).map(a=>[a,canAct(id,a)]);const ok=L.filter(x=>!x[1]),no=L.filter(x=>x[1]);
-   h+=`<h3>Que faire ?</h3><div class="acts">${ok.map(([a])=>`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}"><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${ACTS[a].d}</small></button>`).join('')||'<p><small>Rien à faire pour l’instant : attends que ça pousse !</small></p>'}</div>`;
-   if(no.length)h+=`<details class="later"><summary>Pas maintenant (${no.length})</summary><div class="acts">${no.map(([a,why])=>`<button disabled><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why}</small></button>`).join('')}</div></details>`;}
+   h+=`<h3>Que faire ?</h3><div class="acts">${ok.map(([a])=>`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}"><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${ACTS[a].d}</small></button>`).join('')||`<p><small>Rien à faire pour l’instant${P.crop?' : attends que ça pousse !':' : regarde ci-dessous pourquoi.'}</small></p>`}</div>`;
+   if(no.length)h+=`<details class="later"${no.some(x=>x[0]===ns.a)?' open':''}><summary>Pas maintenant (${no.length})</summary><div class="acts">${no.map(([a,why])=>`<button disabled><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why}</small></button>`).join('')}</div></details>`;}
   if(P.kind==='pre')h+=`<div class="btns"><button class="btn ${pastList().includes(id)?'v':'g'} s" id="pPast">${pastList().includes(id)?'✅ Les vaches pâturent ici (avril à octobre)':'🐄 Mettre les vaches à pâturer ici'}</button></div>`;
   if(P.kind!=='pre'){if(P.crop&&CROPS[P.crop].y)info.push(['Rendement prévu',`${(Math.round(estYield(id)*10)/10).toLocaleString('fr-FR')} t/ha`]);
    info.push(['Mauvaises herbes',`${wbar(P.weed,false)} ${pct(P.weed)}`],['Fumure de fond',P.fo?'✅ faite':'⬜ pas encore'],['Azote',P.az?'✅ fait':'⬜ pas encore']);
