@@ -38,6 +38,8 @@ PLANCHES = {
     'couloir-fosse.jpg': (2, ['couloir', 'fosse']),
     'couloir-magasin-2.jpg': (2, ['couloir-2', 'couloir-3', 'magasin-2']),
     'poulailler-bergerie.jpg': (2, ['poulailler', 'bergerie']),
+    'poulailler-2-3.jpg': (2, ['poulailler-2', 'poulailler-3', '_x']),
+    'tank-2.jpg': (1, ['_x', '_y', 'tank-2']),
     'bergerie-fosse-2.jpg': (2, ['_x', 'bergerie-2', 'fosse-2']),
     'fumiere-biogaz.jpg': (2, ['fumiere', 'biogaz']),
     'fumiere-fosse-3.jpg': (2, ['fumiere-2', 'fumiere-3', 'fosse-3']),
