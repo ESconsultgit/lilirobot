@@ -411,7 +411,7 @@ function newFarm(diff,seed){
  const pre=pick(q=>q.tiles.length>=10&&q.tiles.length<=26);S.P[pre.id].own=1;const c1=pick(q=>q.tiles.length>=10&&q.tiles.length<=30);
  S.P[c1.id].own=1;const c2=pick(q=>q.tiles.length>=10&&q.tiles.length<=30);
  [c1,c2].forEach(c=>S.P[c.id].own=1);
- Object.assign(S.P[pre.id],{kind:'pre',herb:2.4,fo:1});S.pasture=pre.id;
+ Object.assign(S.P[pre.id],{kind:'pre',herb:2.4,fo:1});S.pasture=pre.id;S.pastures=[pre.id];
  Object.assign(S.P[c1.id],{kind:'champ',crop:'ble',gr:0.96,st:'seme',fo:1,az:1,weed:0.1});
  Object.assign(S.P[c2.id],{kind:'champ',crop:'colza',gr:1.0,st:'seme',fo:1,az:1,weed:0.15,prev:'ble'});
  S.start={pre:pre.id,c1:c1.id,c2:c2.id};
@@ -485,9 +485,11 @@ function nAn(k){const a=S.an[k];if(k==='vache')return a.c.length;if(k==='brebis'
 const cap=k=>{const b=BLD[k];return b.lv[S.bld[k]||0]?b.lv[S.bld[k]||0][0]:0;};
 const capSp=k=>cap(SP[k].b);
 // prend du fourrage (kg de matière sèche « utile ») : pâture d'abord, puis ensilage, foin, paille
+function pastList(){if(!S.pastures)S.pastures=S.pasture?[S.pasture]:[];S.pastures=S.pastures.filter(id=>S.P[id]&&S.P[id].own&&S.P[id].kind==='pre');S.pasture=S.pastures[0]||0;return S.pastures;}
+const grazeSeason=()=>month()>=3&&month()<=9;
 function forage(needKg,graze){let got=0;const st=S.stock;
- if(graze&&S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&month()>=4&&month()<=9){const P=S.P[S.pasture],ha=PRC(S.pasture).ha;
-  const av=Math.max(0,(P.herb-0.3)*ha*1000),t=Math.min(av,needKg*0.65);P.herb-=t/ha/1000;got+=t;}
+ if(graze&&grazeSeason()){const L=pastList();const tot=L.reduce((a,id)=>a+Math.max(0,(S.P[id].herb-0.3)*PRC(id).ha*1000),0);const t=Math.min(tot,needKg*0.92);
+  if(tot>0)for(const id of L){const P=S.P[id],ha=PRC(id).ha;const av=Math.max(0,(P.herb-0.3)*ha*1000);P.herb-=t*(av/tot)/ha/1000;}got+=t;}
  const take=(k,ms,val)=>{if(got>=needKg)return;const want=(needKg-got)/val;const t=Math.min(st[k]*1000*ms,want);st[k]-=t/ms/1000;got+=t*val;};
  take('ensil',0.33,1);take('foin',0.85,1);take('paille',0.88,0.5);
  if(got<needKg*0.98&&S.autoFo!==false){const t=(needKg-got)/0.85/1000,c=t*price('foin')*1.25;if(S.money>=c||S.diff===1){pay('Fourrage',c);got=needKg;}}
@@ -687,7 +689,7 @@ function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=P
 function nextStep(id){const P=S.P[id],m=month();
  if(P.kind==='pre'){if(P.cut>0)return P.dry>=24?{a:'presse',t:'L’herbe est sèche : presse le foin.'}:{a:'fane',alt:'autochar',t:'Fane l’herbe pour la faire sécher (foin), ou ramasse-la tout de suite pour l’ensilage.'};
   if(P.herb>=2.6&&m>=4&&m<=9)return{a:'fauche',t:'L’herbe est haute : fauche-la pour faire du foin ou de l’ensilage.'};
-  if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de mai à octobre.'};}
+  if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de avril à octobre.'};}
  if(P.crop){const c=CROPS[P.crop];if(P.gr>=1&&c.rec)return{a:'recolte',t:`C’est mûr : récolte le ${c.n.toLowerCase()} !`};
   if(P.weed>0.3&&P.gr<0.8)return{a:'desherb',t:'Il y a des mauvaises herbes : désherbe.'};
   if(!P.az&&P.gr<0.8&&m>=1&&m<=5&&!c.grass)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
@@ -1003,12 +1005,12 @@ function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.l
 // bêtes dans la prairie (images Gemini : img/a, tournées vers la droite)
 const ANI={vache:19,bbb:19,veau:12,veauB:12,brebis:13,agneau:9,porc:12,porcelet:8,poule:7,coq:8};const AIMG={};
 for(const k in ANI){const im=new Image();im.src='img/a/'+k+'.webp';AIMG[k]=im;}
-function grazers(){const out=[];if(!S.pasture||!S.P[S.pasture]||!S.P[S.pasture].own)return out;const m=month();if(m<4||m>9||isNight())return out;
- const T=PRC(S.pasture).tiles;const nv=Math.min(10,nCows()),nb=Math.min(6,nAn('bbb')),ns=Math.min(8,S.an.brebis.n);const lambs=m>=2&&m<=6;
+function grazers(){const out=[];const L=pastList();if(!L.length)return out;const m=month();if(!grazeSeason()||isNight())return out;
+ const T=L.flatMap(id=>PRC(id).tiles);const nv=Math.min(10,nCows()),nb=Math.min(6,nAn('bbb')),ns=Math.min(8,S.an.brebis.n);const lambs=m>=2&&m<=6;
  const list=[];for(let k=0;k<nv;k++)list.push(k%4===3?'veau':'vache');for(let k=0;k<nb;k++)list.push(k%3===2?'veauB':'bbb');for(let k=0;k<ns;k++)list.push(lambs&&k%2?'agneau':'brebis');
  list.forEach((sp,k)=>{const i=T[Math.floor(hash(k*17+3)*T.length)];const t=tnow*0.05+k*1.7;out.push({i,x:i%N+0.5+Math.sin(t)*0.3,y:((i/N)|0)+0.5+Math.cos(t*0.8)*0.3,sp,d:Math.cos(t)>0});});
  return out;}
-function yardAnimals(){const out=[];const m=month();const inside=m<4||m>9||!S.pasture||isNight();
+function yardAnimals(){const out=[];const m=month();const inside=!grazeSeason()||!pastList().length||isNight();
  if(inside&&nCows()){for(let k=0;k<Math.min(5,nCows());k++)out.push({x:YARD.x+3.4+k*0.55,y:YARD.y+6.4+hash(k)*0.2,d:1,sp:k===4?'veau':'vache'});}
  if(nAn('poule')&&!isNight())for(let k=0;k<6;k++){const t=tnow*0.3+k;out.push({x:YARD.x+6.3+((k*0.37+Math.sin(t)*0.2)%2.4),y:YARD.y+6.55+Math.cos(t)*0.15,sp:k===0?'coq':'poule',d:Math.sin(t*0.7+k)>0});}
  return out;}
@@ -1067,7 +1069,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 52';
+const VERSION_TXT='version 53';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1139,7 +1141,7 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
   const j=S.jobs.find(x=>x.pid===id);
   if(j){h+=`<h3>En cours : ${ACTS[j.act].e} ${ACTS[j.act].n.toLowerCase()} (${Math.round(j.prog*100)} %)</h3><div class="btns"><button class="btn r s" id="jCancel">Arrêter ce travail</button></div>`;}
   else{const ns=helpLevel()===2?nextStep(id):{};h+=`<h3>Que faire ?</h3><div class="acts">${actsFor(id).map(a=>{const why=canAct(id,a);return`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}" ${why?'disabled':''}><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why||ACTS[a].d}</small></button>`;}).join('')}</div>`;}
-  if(P.kind==='pre')h+=`<div class="btns"><button class="btn ${S.pasture===id?'v':'g'} s" id="pPast">${S.pasture===id?'✅ Les vaches pâturent ici (mai à octobre)':'🐄 Mettre les vaches à pâturer ici'}</button></div>`;
+  if(P.kind==='pre')h+=`<div class="btns"><button class="btn ${pastList().includes(id)?'v':'g'} s" id="pPast">${pastList().includes(id)?'✅ Les vaches pâturent ici (avril à octobre)':'🐄 Mettre les vaches à pâturer ici'}</button></div>`;
  } else {const pr=landPrice(id);
   h+=`<p>Prix d’un terrain comme celui-ci : environ <b>${money(pr)} L$</b> (${money(pr/pc.ha)} L$/ha).</p>`;
   if(S.sale&&S.sale.pid===id&&!S.sale.done)h+=`<p class="warn">📜 En vente publique chez le notaire : ${S.day>=S.sale.day?'aujourd’hui !':'dans '+(S.sale.day-S.day)+' jour(s) de jeu'}. Prix de départ ${money(S.sale.start)} L$.</p>`;
@@ -1148,7 +1150,7 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
  openPanel(h);sel=id;
  on('[data-a]',d=>openAction(id,d.a));
  const jc=$('#jCancel');if(jc)jc.onclick=()=>{const j=S.jobs.find(x=>x.pid===id);if(j){cancelJob(j);toast('Travail arrêté');bar();showParcel(id);}};
- const pp=$('#pPast');if(pp)pp.onclick=()=>{S.pasture=S.pasture===id?0:id;showParcel(id);};
+ const pp=$('#pPast');if(pp)pp.onclick=()=>{const L=pastList();const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);pastList();showParcel(id);};
  const pr=$('#pRent');if(pr)pr.onclick=()=>{rentAccept();say(null,'L',`${parName(id)} est loué : il est à toi pendant 9 ans !`);showParcel(id);};}
 function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  if(act==='semis'&&!crop){const rot=P.prev;
@@ -1290,16 +1292,22 @@ function bilanHtml(){const k=S.mAbs,am=S.am||{};const net=x=>Object.values(am[x]
  <div class="box"><h4>Ce qui rapporte tout seul chaque mois</h4>${auto.map(x=>`<div class="ln"><span>${x[0]}</span><b class="ok">+${money(x[1])}</b></div>`).join('')||'<small>Rien : pas encore de vaches ni de poules.</small>'}<div class="ln t"><span>Total</span><b class="ok">+${money(autoT)} L$</b></div></div></div>
  ${prev&&Object.keys(prev).length?`<p class="hint">Le mois dernier : ${net(k-1)>=0?'gagné':'perdu'} <b>${money(Math.abs(net(k-1)))} L$</b>. Chiffre d’affaires de ${year()} : <b>${money(S.stat.ca[year()]||0)} L$</b>.</p>`:''}`;}
 // ---------- bêtes
+function pastCap(){const m=month(),L=pastList();if(!grazeSeason())return{L,ha:0,cows:0};const ha=L.reduce((a,id)=>a+PRC(id).ha*SOILS[PRC(id).soil].k,0);const herb=L.reduce((a,id)=>a+Math.max(0,S.P[id].herb-0.3)*PRC(id).ha,0);
+ return{L,ha,herb,cows:Math.floor((GRASS[m]*ha*1000/30)/(18*0.92))};}
 function forageInfo(){const st=S.stock,V=S.an.vache;const need=V.c.length*18+V.hf.length*7+nAn('bbb')*9+S.an.brebis.n*2;
- const have=st.ensil*330+st.foin*850+st.paille*440;const m=month(),past=S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&m>=4&&m<=9;
- return{need,have,days:need?have/need/(past?0.35:1):999,past,herb:past?S.P[S.pasture].herb:0};}
+ const have=st.ensil*330+st.foin*850+st.paille*440;const pc=pastCap();const past=pc.L.length&&grazeSeason();
+ return{need,have,days:need?have/need/(past?0.25:1):999,past,pc,eq:V.c.length+V.hf.length*0.4+nAn('bbb')*0.5+S.an.brebis.n*0.12};}
 function cowMoney(){const V=S.an.vache;const milk=V.c.reduce((s,ph)=>s+LACT[Math.floor(ph)%12],0)*Math.pow(Math.min(1,V.ms??1),1.3)*30*milkPrice();
  const kg=V.c.length*18+V.hf.length*7;const foinM=kg/0.85/1000*30*price('foin')*1.25,ensM=kg/0.33/1000*30*price('ensil')*1.1,alM=V.c.length*3/1000*30*price('aliment');
- return rowsT([['Le lait rapporte environ',`<span class="ok">+${money(milk)} L$ par mois</span>`],['Aliment',`<span class="ko">−${money(alM)} L$ par mois</span>`],['Herbe et foin','si tu achètes tout le foin : <span class="ko">−'+money(foinM)+'</span> · avec ton ensilage ou ta pâture : presque gratuit'],['Ce qu’il reste',`<b class="${milk-alM-foinM>0?'ok':'ko'}">environ ${money(milk-alM-foinM)} à ${money(milk-alM)} L$ par mois</b>`]])+`<p class="hint">Les vaches rapportent bien… à condition d’avoir à manger ! Le foin acheté coûte cher : récolte ta propre herbe (faucher, presser, ensilage) et mets-les en pâture de mai à octobre. Les génisses (${V.hf.length}) mangent sans donner de lait pendant 2 ans.</p>`;}
+ return rowsT([['Le lait rapporte environ',`<span class="ok">+${money(milk)} L$ par mois</span>`],['Aliment',`<span class="ko">−${money(alM)} L$ par mois</span>`],['Herbe et foin','si tu achètes tout le foin : <span class="ko">−'+money(foinM)+'</span> · avec ton ensilage ou ta pâture : presque gratuit'],['Ce qu’il reste',`<b class="${milk-alM-foinM>0?'ok':'ko'}">environ ${money(milk-alM-foinM)} à ${money(milk-alM)} L$ par mois</b>`]])+`<p class="hint">Les vaches rapportent bien… à condition d’avoir à manger ! Le foin acheté coûte cher : récolte ta propre herbe (faucher, presser, ensilage) et mets-les en pâture de avril à octobre. Les génisses (${V.hf.length}) mangent sans donner de lait pendant 2 ans.</p>`;}
 function feedBox(k){if(!['vache','bbb','brebis'].includes(k)||!nAn(k))return'';const f=forageInfo(),a=S.an[k];const ms=a.ms??1;
- const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',f.days>=365?'plus d’un an':'environ '+fmt(Math.floor(f.days))+' jours'],['Pâture',f.past?parName(S.pasture)+(f.herb<0.6?' (presque plus d’herbe !)':' (de l’herbe fraîche)'):'non (dans l’étable)']]);
+ const c=10*price('foin')*1.25;let t=`<h3>${fi('foin')} À manger</h3>`+rowsT([['Réserve d’herbe, foin, ensilage',f.days>=365?'plus d’un an':'environ '+fmt(Math.floor(f.days))+' jours'],['Pâture',f.past?f.pc.L.map(parName).join(', ')+` · ${fmtHa(f.pc.L.reduce((a,id)=>a+PRC(id).ha,0))}`:grazeSeason()?'non : choisis une prairie plus bas':'pas en hiver (avril à octobre)'],
+  ...(f.past?[['L’herbe peut nourrir',`environ <b>${fmt(f.pc.cows)}</b> vaches ce mois-ci (tu en as l’équivalent de ${fmt(Math.round(f.eq))})`]]:[])]);
+ if(f.past&&f.pc.cows<f.eq)t+=`<p class="kob">${fi('attention')} Tes prairies sont trop petites pour toutes tes bêtes ce mois-ci : il manque de l’herbe, alors on complète avec du foin. Ajoute une autre prairie à la pâture (tu peux en choisir plusieurs), ou garde moins de bêtes.</p>`;
+ else if(!grazeSeason())t+=`<p class="hint">En hiver, l’herbe ne pousse pas : les bêtes mangent les réserves faites en été (foin, ensilage). Si tu n’en as pas, le foin s’achète tout seul… mais il coûte cher !</p>`;
+ else if(f.past)t+=`<p class="okb">${fi('ok')} Il y a assez d’herbe : presque plus besoin de foin. Il en faut juste un peu (environ 10 %), comme pour de vraies vaches.</p>`;
  if(ms<0.85&&f.days>=3)t+=`<p class="okb">${fi('ok')} Il y a de nouveau à manger : ${k==='vache'?'le lait revient':'elles reprennent des forces'} dès demain.</p>`;
- else if(ms<0.85)t+=`<p class="kob">${fi('attention')} Elles n’ont pas assez à manger (${pct(Math.min(1,ms))}) : ${k==='vache'?'presque plus de lait, et ':''}elles vont tomber malades. Achète du foin, mets-les en pâture (mai à octobre) ou récolte de l’herbe et du maïs pour l’ensilage.</p>`;
+ else if(ms<0.85)t+=`<p class="kob">${fi('attention')} Elles n’ont pas assez à manger (${pct(Math.min(1,ms))}) : ${k==='vache'?'presque plus de lait, et ':''}elles vont tomber malades. Achète du foin, mets-les en pâture (avril à octobre) ou récolte de l’herbe et du maïs pour l’ensilage.</p>`;
  else if(f.days<20)t+=`<p class="kob">${fi('attention')} Les réserves seront bientôt vides : pense au foin ou à l’ensilage.</p>`;
  return t+`<div class="btns"><button class="btn s" id="bFoin" ${S.money>=c?'':'disabled'}>${fi('foin')} Acheter 10 t de foin (${money(c)} L$)</button></div>`;}
 const ADESC={vache:'Une vache donne du lait tous les jours. Elle mange de l’ensilage, du foin et un peu d’aliment. Chaque année elle a un veau, et elle se repose deux mois avant (elle est « tarie »).',bbb:'La Blanc-Bleu Belge est une vache très musclée, élevée pour sa viande. On achète un jeune veau et on le revend quand il est grand.',porc:'Les cochons mangent de l’aliment (fait avec ton orge et ton blé). En 4 mois, un porcelet devient un gros cochon prêt à vendre.',poule:'Les poules pondent presque un œuf par jour. Les œufs sont vendus tous les jours.',brebis:'Les brebis broutent l’herbe des prairies. Au printemps naissent les agneaux, et en mai on tond la laine.'};
@@ -1321,7 +1329,7 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
   $('#back').onclick=()=>openAnimals();const bf=$('#bFoin');if(bf)bf.onclick=()=>{const c=10*price('foin')*1.25;if(S.money<c){toast('Pas assez de L$');return;}pay('Fourrage',c);S.stock.foin+=10;toast('Foin livré !');openAnimals(k);hud();};const gb=$('#goB');if(gb)gb.onclick=()=>openBld(sp.b);}
  else{h+='<div class="cards2">'+Object.keys(SP).map(k=>{const sp=SP[k],n=nAn(k),built=S.bld[sp.b];return`<button class="mc" data-an="${k}"><img class="pic" src="img/a/${k}.webp" alt=""><b>${sp.n}</b><small>${built?fmt(n)+' / '+fmt(capSp(k)):'🔒 '+BLD[sp.b].n+' à construire'}</small>${built&&n?`<i class="wb"><i style="width:${Math.round(A[k].h)}%;background:${A[k].h>70?'#43a047':A[k].h>40?'#ffb300':'#e53935'}"></i></i>`:''}${sick(k)?'<span class="tag r">malades</span>':''}</button>`;}).join('')+'</div>';
  const pre=[...ownIt()].filter(id=>S.P[id].kind==='pre');
- h+=`<h3>🌱 Pâture (mai à octobre)</h3><div class="btns">${pre.map(id=>`<button class="btn s ${S.pasture===id?'v':'g'}" data-pa="${id}">${parName(id)}</button>`).join('')||'<small>Tu n’as pas de prairie.</small>'}<button class="btn s ${!S.pasture?'v':'g'}" data-pa="0">À l’étable</button></div>`;
+ h+=`<h3>🌱 Pâture (avril à octobre)</h3><div class="btns">${pre.map(id=>`<button class="btn s ${pastList().includes(id)?'v':'g'}" data-pa="${id}">${pastList().includes(id)?'✅ ':''}${parName(id)} · ${fmtHa(PRC(id).ha)}</button>`).join('')||'<small>Tu n’as pas de prairie.</small>'}<button class="btn s ${!pastList().length?'v':'g'}" data-pa="0">À l’étable</button></div><p><small>Tu peux choisir plusieurs prairies : les bêtes passent de l’une à l’autre. Il faut environ ½ hectare de prairie par vache.</small></p>`;
  h+=`<h3>🥣 Nourriture en stock</h3><div class="grid2"><div><span>Ensilage</span><b>${fmt(S.stock.ensil)} t</b></div><div><span>Foin</span><b>${fmt(S.stock.foin)} t</b></div><div><span>Paille</span><b>${fmt(S.stock.paille)} t</b></div><div><span>Aliment</span><b>${(Math.round(S.stock.aliment*10)/10).toLocaleString('fr-FR')} t</b></div><div><span>Lisier</span><b>${fmt(S.stock.lisier)} / ${fmt(cap('fosse'))} m³</b></div><div><span>Fumier</span><b>${fmt(S.stock.fumier)} / ${fmt(cap('fumiere'))} t</b></div></div>
  <div class="btns"><button class="btn s ${S.autoAl?'v':'g'}" id="aAl">${S.autoAl?'✅':'⬜'} Acheter l’aliment tout seul quand il n’y en a plus</button><button class="btn s ${S.autoFo!==false?'v':'g'}" id="aFo">${S.autoFo!==false?'✅':'⬜'} Acheter du foin tout seul quand il n’y a plus rien à manger</button></div>`;
  openPanel(h);on('[data-an]',d=>openAnimals(d.an));}
@@ -1329,7 +1337,7 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
  on('[data-sc]',()=>{const v=sellCows(1);toast('Vendue '+money(v)+' L$');openAnimals(focus);hud();});
  on('[data-sl]',d=>{const l=S.an[d.sl].l[+d.k];const v=sellLot(d.sl,l);toast('Vendu '+money(v)+' L$');openAnimals(focus);hud();});
  on('[data-vet]',d=>{if(vet(d.vet))toast('🩺 Les bêtes sont soignées !');else toast('Pas assez de L$');openAnimals(focus);hud();});
- on('[data-pa]',d=>{S.pasture=+d.pa;openAnimals(focus);});
+ on('[data-pa]',d=>{const L=pastList();const id=+d.pa;if(!id)L.length=0;else{const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);}pastList();openAnimals(focus);});
  const sl=$('#sLamb');if(sl)sl.onclick=()=>{const v=sellLambs();toast('Vendu '+money(v)+' L$');openAnimals(focus);};
  const aa=$('#aAl');if(aa)aa.onclick=()=>{S.autoAl=!S.autoAl;openAnimals(focus);};const af=$('#aFo');if(af)af.onclick=()=>{S.autoFo=S.autoFo===false;openAnimals(focus);};}
 // ---------- bâtiments
@@ -1447,7 +1455,7 @@ function openHelp(tab){const T=[['cal','📅 Calendrier'],['iti','🌾 Les trava
  let h=`<h2>📖 Aide</h2><div class="tabs">${T.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div><div class="help">`;
  if(tab==='cal')h+=`<table class="t"><tr><th>Culture</th><th>Semis</th><th>Récolte</th><th>Rendement</th><th>Semer avec</th><th>Récolter avec</th></tr>${Object.keys(CROPS).map(k=>{const c=CROPS[k];return`<tr><td>${c.e} ${c.n}${c.leg&&S.q<6?' 🔒':''}</td><td>${c.sow.map(m=>MOISC[m]).join(', ')}</td><td>${c.grass?'—':MOISC[Math.round(c.sow[0]+c.m)%12]}</td><td>${c.y?c.y+' t/ha'+(c.st?' + '+c.st+' t de paille':''):'—'}</td><td>${TYN[c.sem]}</td><td>${c.rec?TYN[c.rec]+(c.coupe?' + coupe à maïs':''):'—'}</td></tr>`;}).join('')}</table><p>Le mois de semis compte : un mois avant ou après, c’est encore possible mais −15 %. Hors saison, on ne peut pas semer.</p>`;
  if(tab==='iti')h+=`<p><b>Un champ, dans l’ordre :</b></p><ol><li>⛏️ <b>Labourer</b> (charrue) ou 🔱 <b>déchaumer</b> (plus rapide, mais garde la moitié des mauvaises herbes).</li><li>💩 <b>Fumure de fond</b> : lisier ou fumier de tes bêtes (gratuit !) ou 🧂 engrais acheté. Sans : −15 %.</li><li>〰️ <b>Herser</b> pour avoir une terre fine.</li><li>🌱 <b>Semer</b> à la bonne saison.</li><li>🛢️ <b>Rouler</b> juste après le semis (+3 %, facultatif).</li><li>💦 <b>Désherber</b> quand il y a des mauvaises herbes (jusqu’à −25 %).</li><li>🧂 <b>Azote</b> au printemps (février à juin) : engrais, ou lisier sur le maïs et les betteraves. Sans : −20 %.</li><li>🌾 <b>Récolter</b> quand c’est mûr. Trop tard, on perd une partie de la récolte, puis tout.</li><li>🎞️ <b>Presser la paille</b> (blé, orge) : elle sert de litière et de nourriture.</li></ol>
-  <p><b>Rotation :</b> une céréale après une céréale : −10 %. Après betterave, colza ou pomme de terre : +8 %.</p><p><b>Prairie :</b> ✂️ faucher quand l’herbe est haute (mai à septembre), puis soit 🚛 ramasser tout de suite pour l’ensilage, soit 🌀 faner et attendre qu’elle sèche au soleil (environ 1 à 2 jours sans pluie) et 🎞️ presser le foin. On peut aussi y mettre les vaches à pâturer de mai à octobre.</p>`;
+  <p><b>Rotation :</b> une céréale après une céréale : −10 %. Après betterave, colza ou pomme de terre : +8 %.</p><p><b>Prairie :</b> ✂️ faucher quand l’herbe est haute (mai à septembre), puis soit 🚛 ramasser tout de suite pour l’ensilage, soit 🌀 faner et attendre qu’elle sèche au soleil (environ 1 à 2 jours sans pluie) et 🎞️ presser le foin. On peut aussi y mettre les vaches à pâturer de avril à octobre.</p>`;
  if(tab==='bet')h+=`<table class="t"><tr><th>Bête</th><th>Mange par jour</th><th>Produit</th><th>Bâtiment</th></tr><tr><td>🐄 Vache laitière</td><td>18 kg de fourrage sec (herbe, ensilage, foin) + 3 kg d’aliment</td><td>~28 L de lait, un veau par an, 50 L de lisier</td><td>Étable + traite + tank</td></tr><tr><td>🐂 Blanc-Bleu</td><td>9 kg de fourrage + 2 kg d’aliment + 5 kg de paille (litière)</td><td>vendu vers 18 mois (~3 000 L$), fumier</td><td>Étable à viande</td></tr><tr><td>🐖 Cochon</td><td>2,5 kg d’aliment</td><td>vendu à 4 mois (115 kg), lisier</td><td>Porcherie</td></tr><tr><td>🐔 Poule</td><td>120 g d’aliment</td><td>0,9 œuf par jour</td><td>Poulailler</td></tr><tr><td>🐑 Brebis</td><td>2 kg de fourrage</td><td>1,6 agneau en mars, 4 kg de laine en mai</td><td>Bergerie</td></tr></table>
   <p><b>La vache :</b> après le vêlage, elle donne du lait pendant 10 mois (le plus au 2e mois), puis elle est tarie 2 mois avant le veau suivant. Une génisse sur deux reste à la ferme et devient vache à 2 ans.</p><p><b>Le lisier et le fumier</b> remplissent la fosse et la fumière : épands-les sur tes champs, ça remplace l’engrais. Une fosse qui déborde = amende.</p><p><b>Santé :</b> une bête qui mange mal ou qui est trop serrée tombe malade et donne moins. Appelle le vétérinaire.</p>`;
  if(tab==='mac')h+=`<p><b>Combien de temps ?</b> Surface par heure = largeur (m) × vitesse (km/h) ÷ 10 × 0,8. Une herse de 3 m à 8 km/h fait 1,9 ha par heure ; une de 6 m, presque 2 × plus.</p><p><b>Assez de chevaux ?</b> Chaque outil a besoin d’une puissance (ex. charrue 5 socs : 175 ch). Un tracteur moins puissant va plus lentement ; beaucoup trop faible, il ne peut pas tirer l’outil (sauf avec le relevage renforcé). Dans l’argile, la charrue demande 25 % de chevaux en plus.</p><p><b>Marques :</b> ${Object.values(BR).map(b=>`<b style="color:${b.c}">${b.n}</b> (${b.d})`).join(', ')}.</p><p><b>Usure :</b> les machines s’usent en travaillant${DIFF[S.diff].brk?' et peuvent tomber en panne au-delà de 80 %':''}. Répare-les (2 × moins cher avec un atelier). Une machine qui ne tient pas dans le hangar s’use dehors.</p><p><b>Récolte :</b> avec une remorque et un 2e tracteur libres, la récolte est ramenée à la ferme pendant que tu travailles ; sinon la machine fait des allers-retours.</p>`;

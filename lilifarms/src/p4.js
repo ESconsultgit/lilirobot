@@ -242,12 +242,12 @@ function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.l
 // bêtes dans la prairie (images Gemini : img/a, tournées vers la droite)
 const ANI={vache:19,bbb:19,veau:12,veauB:12,brebis:13,agneau:9,porc:12,porcelet:8,poule:7,coq:8};const AIMG={};
 for(const k in ANI){const im=new Image();im.src='img/a/'+k+'.webp';AIMG[k]=im;}
-function grazers(){const out=[];if(!S.pasture||!S.P[S.pasture]||!S.P[S.pasture].own)return out;const m=month();if(m<4||m>9||isNight())return out;
- const T=PRC(S.pasture).tiles;const nv=Math.min(10,nCows()),nb=Math.min(6,nAn('bbb')),ns=Math.min(8,S.an.brebis.n);const lambs=m>=2&&m<=6;
+function grazers(){const out=[];const L=pastList();if(!L.length)return out;const m=month();if(!grazeSeason()||isNight())return out;
+ const T=L.flatMap(id=>PRC(id).tiles);const nv=Math.min(10,nCows()),nb=Math.min(6,nAn('bbb')),ns=Math.min(8,S.an.brebis.n);const lambs=m>=2&&m<=6;
  const list=[];for(let k=0;k<nv;k++)list.push(k%4===3?'veau':'vache');for(let k=0;k<nb;k++)list.push(k%3===2?'veauB':'bbb');for(let k=0;k<ns;k++)list.push(lambs&&k%2?'agneau':'brebis');
  list.forEach((sp,k)=>{const i=T[Math.floor(hash(k*17+3)*T.length)];const t=tnow*0.05+k*1.7;out.push({i,x:i%N+0.5+Math.sin(t)*0.3,y:((i/N)|0)+0.5+Math.cos(t*0.8)*0.3,sp,d:Math.cos(t)>0});});
  return out;}
-function yardAnimals(){const out=[];const m=month();const inside=m<4||m>9||!S.pasture||isNight();
+function yardAnimals(){const out=[];const m=month();const inside=!grazeSeason()||!pastList().length||isNight();
  if(inside&&nCows()){for(let k=0;k<Math.min(5,nCows());k++)out.push({x:YARD.x+3.4+k*0.55,y:YARD.y+6.4+hash(k)*0.2,d:1,sp:k===4?'veau':'vache'});}
  if(nAn('poule')&&!isNight())for(let k=0;k<6;k++){const t=tnow*0.3+k;out.push({x:YARD.x+6.3+((k*0.37+Math.sin(t)*0.2)%2.4),y:YARD.y+6.55+Math.cos(t)*0.15,sp:k===0?'coq':'poule',d:Math.sin(t*0.7+k)>0});}
  return out;}

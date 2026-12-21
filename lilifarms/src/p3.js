@@ -65,7 +65,7 @@ function newFarm(diff,seed){
  const pre=pick(q=>q.tiles.length>=10&&q.tiles.length<=26);S.P[pre.id].own=1;const c1=pick(q=>q.tiles.length>=10&&q.tiles.length<=30);
  S.P[c1.id].own=1;const c2=pick(q=>q.tiles.length>=10&&q.tiles.length<=30);
  [c1,c2].forEach(c=>S.P[c.id].own=1);
- Object.assign(S.P[pre.id],{kind:'pre',herb:2.4,fo:1});S.pasture=pre.id;
+ Object.assign(S.P[pre.id],{kind:'pre',herb:2.4,fo:1});S.pasture=pre.id;S.pastures=[pre.id];
  Object.assign(S.P[c1.id],{kind:'champ',crop:'ble',gr:0.96,st:'seme',fo:1,az:1,weed:0.1});
  Object.assign(S.P[c2.id],{kind:'champ',crop:'colza',gr:1.0,st:'seme',fo:1,az:1,weed:0.15,prev:'ble'});
  S.start={pre:pre.id,c1:c1.id,c2:c2.id};
@@ -139,9 +139,11 @@ function nAn(k){const a=S.an[k];if(k==='vache')return a.c.length;if(k==='brebis'
 const cap=k=>{const b=BLD[k];return b.lv[S.bld[k]||0]?b.lv[S.bld[k]||0][0]:0;};
 const capSp=k=>cap(SP[k].b);
 // prend du fourrage (kg de matière sèche « utile ») : pâture d'abord, puis ensilage, foin, paille
+function pastList(){if(!S.pastures)S.pastures=S.pasture?[S.pasture]:[];S.pastures=S.pastures.filter(id=>S.P[id]&&S.P[id].own&&S.P[id].kind==='pre');S.pasture=S.pastures[0]||0;return S.pastures;}
+const grazeSeason=()=>month()>=3&&month()<=9;
 function forage(needKg,graze){let got=0;const st=S.stock;
- if(graze&&S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&month()>=4&&month()<=9){const P=S.P[S.pasture],ha=PRC(S.pasture).ha;
-  const av=Math.max(0,(P.herb-0.3)*ha*1000),t=Math.min(av,needKg*0.65);P.herb-=t/ha/1000;got+=t;}
+ if(graze&&grazeSeason()){const L=pastList();const tot=L.reduce((a,id)=>a+Math.max(0,(S.P[id].herb-0.3)*PRC(id).ha*1000),0);const t=Math.min(tot,needKg*0.92);
+  if(tot>0)for(const id of L){const P=S.P[id],ha=PRC(id).ha;const av=Math.max(0,(P.herb-0.3)*ha*1000);P.herb-=t*(av/tot)/ha/1000;}got+=t;}
  const take=(k,ms,val)=>{if(got>=needKg)return;const want=(needKg-got)/val;const t=Math.min(st[k]*1000*ms,want);st[k]-=t/ms/1000;got+=t*val;};
  take('ensil',0.33,1);take('foin',0.85,1);take('paille',0.88,0.5);
  if(got<needKg*0.98&&S.autoFo!==false){const t=(needKg-got)/0.85/1000,c=t*price('foin')*1.25;if(S.money>=c||S.diff===1){pay('Fourrage',c);got=needKg;}}
@@ -341,7 +343,7 @@ function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=P
 function nextStep(id){const P=S.P[id],m=month();
  if(P.kind==='pre'){if(P.cut>0)return P.dry>=24?{a:'presse',t:'L’herbe est sèche : presse le foin.'}:{a:'fane',alt:'autochar',t:'Fane l’herbe pour la faire sécher (foin), ou ramasse-la tout de suite pour l’ensilage.'};
   if(P.herb>=2.6&&m>=4&&m<=9)return{a:'fauche',t:'L’herbe est haute : fauche-la pour faire du foin ou de l’ensilage.'};
-  if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de mai à octobre.'};}
+  if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de avril à octobre.'};}
  if(P.crop){const c=CROPS[P.crop];if(P.gr>=1&&c.rec)return{a:'recolte',t:`C’est mûr : récolte le ${c.n.toLowerCase()} !`};
   if(P.weed>0.3&&P.gr<0.8)return{a:'desherb',t:'Il y a des mauvaises herbes : désherbe.'};
   if(!P.az&&P.gr<0.8&&m>=1&&m<=5&&!c.grass)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
