@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 54';
+const VERSION_TXT='version 55';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -450,10 +450,12 @@ function hintTick(){if(!S||helpLevel()<2||S.day===lastHint||S.jobs.length>2)retu
  for(const id of ownIt()){if(S.jobs.some(j=>j.pid===id))continue;const ns=nextStep(id);if(ns.a&&ns.a!=='fane'){say(`h${id}-${ns.a}-${S.mAbs}`,'e',`${parName(id)} : ${ns.t}`);return;}}}
 // ---------- boucle
 let last=performance.now(),hudT=0;
-function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;tnow+=dt;
- if(S&&!paused&&$('#ov').hidden&&$('#home').hidden){const d0=S.day,h0=S.h;advance(dt*speed/SEC_H);if(S.h!==h0){hudT=0;}if(S.day!==d0){hintTick();side();save(false);}}
- hudT-=dt;if(S&&hudT<=0){hudT=1;hud();bar();}
- draw();requestAnimationFrame(loop);}
+function showErr(where,e){const m=(e&&(e.message||e))+'';if(window.__lastErr===where+m)return;window.__lastErr=where+m;console.error(where,e);let b=$('#errb');if(!b){b=document.createElement('div');b.id='errb';document.body.append(b);b.onclick=()=>b.hidden=true;}b.hidden=false;b.textContent='Oups, un petit bug ('+where+') : '+m.slice(0,140)+' — fais une capture d’écran pour Papa !';}
+window.addEventListener('error',ev=>showErr('page',ev.error||ev.message));
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.1,(now-last)/1000);last=now;tnow+=dt;
+ try{if(S&&!paused&&$('#ov').hidden&&$('#home').hidden){const d0=S.day,h0=S.h;advance(dt*speed/SEC_H);if(S.h!==h0){hudT=0;}if(S.day!==d0){hintTick();side();save(false);}}}catch(e){showErr('temps',e);}
+ try{hudT-=dt;if(S&&hudT<=0){hudT=1;hud();bar();}}catch(e){showErr('barre',e);}
+ try{draw();}catch(e){showErr('dessin',e);}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save(true);});
 window.addEventListener('pagehide',()=>save(true));
 
