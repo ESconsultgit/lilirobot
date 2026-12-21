@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 60';
+const VERSION_TXT='version 61';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -60,7 +60,7 @@ function stepsHtml(id){const P=S.P[id];if(P.kind==='pre')return'';const ns=helpL
 function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
  let h=`<div class="phead">${fieldPic(id)}<div><h2>${parName(id)}</h2><small>${fmtHa(pc.ha)} · ${SOILS[pc.soil].n.toLowerCase()} (${SOILS[pc.soil].d})</small></div></div>`;
  h+=`<div class="grid2"><div><span>Propriétaire</span><b>${own===1?'toi ✅':own===2?'loué ('+Math.max(0,Math.ceil((P.rentEnd-S.mAbs)/12))+' ans)':FARMERS[pc.owner]}</b></div><div><span>Sol</span><b>${SOILS[pc.soil].n}</b></div>`+
-  `<div><span>État</span><b>${lookTxt(id)}</b></div><div><span>Distance</span><b>${fmt(pc.dist*50)} m</b></div>`+(()=>{const ri=ripeInfo(id);return ri?`<div class="wide ${ri.ripe?'ripe':''}"><span>${fi(P.crop)} Récolte</span><b>${ri.txt}</b></div>`:'';})();
+  `<div><span>État</span><b>${lookTxt(id)}</b></div><div><span>Distance</span><b>${fmt(pc.dist*50)} m</b></div>`+(()=>{const ri=ripeInfo(id);return ri?`<div class="wide ${ri.ripe?'ripe':''}"><span>${fi(cropIc(P.crop))} Récolte</span><b>${ri.txt}</b></div>`:'';})();
  if(own){if(P.kind==='pre'){h+=`<div><span>Herbe</span><b>${(Math.round(P.herb*10)/10).toLocaleString('fr-FR')} t/ha</b></div><div><span>Fumée cette année</span><b>${P.fo?'✅':'⬜'}</b></div>`;if(P.cut>0)h+=`<div><span>Herbe coupée</span><b>${fmt(P.cut)} t · séchage ${Math.min(100,Math.round(P.dry/24*100))} %</b></div>`;}
   else{if(P.crop&&CROPS[P.crop].y)h+=`<div><span>Rendement prévu</span><b>${(Math.round(estYield(id)*10)/10).toLocaleString('fr-FR')} t/ha</b></div>`;
    h+=`<div><span>Mauvaises herbes</span><b>${wbar(P.weed,false)} ${pct(P.weed)}</b></div><div><span>Fumure de fond / azote</span><b>${P.fo?'✅':'⬜'} / ${P.az?'✅':'⬜'}</b></div>`;
@@ -326,7 +326,8 @@ function openMarket(tab){let h=`<h2>${fi('marche')} Marché</h2><div class="tabs
  on('[data-mi]',d=>{const g=millGrain(+d.mi);toast(g?`⚙️ ${fmt(g)} t d’aliment`:'Pas de céréales');openMarket('achat');hud();});
  on('[data-bf]',d=>{const c=10*price(d.bf)*1.25;if(S.money<c){toast('Pas assez de L$');return;}pay('Fourrage',c);S.stock[d.bf]+=10;toast('Livré !');openMarket('achat');hud();});}
 // ---------- terres, notaire, banque
-function fieldPic(id){const P=S.P[id];const t=P.kind==='pre'?'herbe-haute':P.crop?'seme':'laboure';const i=P.kind==='pre'?'herbe':P.crop||'';return`<span class="fld" style="background-image:url(img/t/${t}.webp)">${i?`<img src="img/i/${i}.webp" alt="">`:''}</span>`;}
+const cropIc=k=>(CROPS[k]&&CROPS[k].ic)||(k==='maisg'?'mais':k);
+function fieldPic(id){const P=S.P[id];const t=P.kind==='pre'?'herbe-haute':P.crop?'seme':'laboure';const i=P.kind==='pre'?'herbe':P.crop?cropIc(P.crop):'';return`<span class="fld" style="background-image:url(img/t/${t}.webp)">${i?`<img src="img/i/${i}.webp" alt="">`:''}</span>`;}
 function openLand(){let h=`<h2>${fi('terres')} Terres et banque</h2><div class="tot"><div class="in">${fi('terres')}<small>Tes terres</small><b>${fmtHa(ownHa())}</b></div><div class="in">${fi('machines')}<small>Champs</small><b>${[...ownIt()].length}</b></div><div class="${S.loans.length?'out':'in'}">${fi('banque')}<small>Dettes</small><b>${money(S.loans.reduce((x,l)=>x+l.left,0))} L$</b></div></div>`;
  if(S.sale&&!S.sale.done){const pc=PRC(S.sale.pid);const today=S.day>=S.sale.day;
   h+=`<div class="hero${today?' hot':''}"><img src="img/b/notaire.webp" alt=""><div><h3>${fi('enchere')} Vente publique chez le notaire</h3><b>${parName(S.sale.pid)} · ${fmtHa(pc.ha)} · ${SOILS[pc.soil].n.toLowerCase()} (${SOILS[pc.soil].d})</b>

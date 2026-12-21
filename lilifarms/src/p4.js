@@ -73,7 +73,7 @@ function texFor(L){const st=(a,b,t0,t1,g)=>mixT(a,b,clamp((g-t0)/(t1-t0),0,1));
  switch(L.g){case'grass':return st('herbe-rase','herbe-haute',0.8,2.8,L.h);case'cut':return st('herbe-fauchee','foin',4,24,L.dry);
   case'stub':return[[L.prev&&!CROPS[L.prev]?.st?'herse':'chaume',1]];case'plow':return[['laboure',1]];case'dech':return[['herse',1],['chaume',0.35]];case'harrow':return[['herse',1]];case'sown':return[['seme',1]];
   case'crop':{const g=L.gr,c=L.c;
-   if(c==='ble'||c==='orge'){if(g<0.6)return st('seme','ble-vert',0.08,0.5,g);return st('ble-vert',c==='orge'?'orge-mur':'ble-mur',0.82,1,g);}
+   if(c==='orgeP')c='orge';if(c==='ble'||c==='orge'){if(g<0.6)return st('seme','ble-vert',0.08,0.5,g);return st('ble-vert',c==='orge'?'orge-mur':'ble-mur',0.82,1,g);}
    if(c==='colza'){if(g<0.62)return st('seme','ble-vert',0.08,0.5,g);if(g<0.88)return st('ble-vert','colza-fleur',0.62,0.72,g);return st('colza-fleur','colza-mur',0.86,1,g);}
    if(c==='mais'||c==='maisg'){if(g<0.95)return st('seme','mais',0.1,0.55,g);return c==='maisg'?st('mais','orge-mur',0.95,1.1,g).map(q=>[q[0],q[0]==='orge-mur'?q[1]*0.6:q[1]]):[['mais',1]];}
    if(c==='bett'||c==='carotte')return st('seme','betterave',0.1,0.5,g);
@@ -151,7 +151,7 @@ function drawTree(x,y,i){const z=cam.z;const m=month(),autumn=m>=9&&m<=10,winter
   let key;if(r<0.35)key=(r<0.2?'epicea':'pin')+(snowy?'-n':'');else{key=TREES[Math.floor(hash(i*5+k*7)*4)]+(winter?'-h':autumn?'-a':'-e');}
   const im=RIMG[key];if(im&&im.complete&&im.naturalWidth){const h=s*2.5,w=h*im.naturalWidth/im.naturalHeight;ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(c[0],c[1],w*0.3,w*0.11,0,0,7);ctx.fill();ctx.drawImage(im,c[0]-w/2,c[1]-h*0.98,w,h);continue;}
   ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.2*z,c[1]-s*0.9,2.4*z,s*0.9);ctx.fillStyle='#3f8f3a';ctx.beginPath();ctx.arc(c[0],c[1]-s*1.3,s*0.75,0,Math.PI*2);ctx.fill();}}
-function drawStalks(x,y,i,L){const z=cam.z;if(z<0.5)return;const tall=CROPS[L.c].tall,gr=Math.min(1,L.gr);const hgt=(tall?16:L.c==='ble'||L.c==='orge'?5:L.c==='colza'?8:4)*gr*z;if(hgt<2)return;
+function drawStalks(x,y,i,L){const z=cam.z;if(z<0.5)return;const tall=CROPS[L.c].tall,gr=Math.min(1,L.gr);const hgt=(tall?16:L.c==='ble'||L.c==='orge'||L.c==='orgeP'?5:L.c==='colza'?8:4)*gr*z;if(hgt<2)return;
  const col=cropCol(L.c,L.gr);ctx.strokeStyle=shade(col.startsWith('#')?col:'#4f9e2e',0.8);ctx.lineWidth=Math.max(1,(tall?1.6:1)*z);
  if(tall){ctx.strokeStyle=L.gr>=1?'#b89a48':'#3f8a2a';ctx.beginPath();for(let a=0;a<3;a++)for(let b=0;b<3;b++){const c=P2(x+0.2+a*0.3,y+0.2+b*0.3);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+(hash(i+a+b)-0.5)*2*z,c[1]-hgt);}ctx.stroke();
   ctx.fillStyle=L.gr>=1?'#c9a74a':'#4f9e2e';for(let a=0;a<3;a++)for(let b=0;b<3;b++){const c=P2(x+0.2+a*0.3,y+0.2+b*0.3);ctx.beginPath();ctx.ellipse(c[0]-2*z,c[1]-hgt*0.6,3*z,1.2*z,-0.5,0,7);ctx.ellipse(c[0]+2*z,c[1]-hgt*0.45,3*z,1.2*z,0.5,0,7);ctx.fill();}}

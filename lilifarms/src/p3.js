@@ -361,7 +361,7 @@ function nextStep(id){const P=S.P[id],m=month();
 function actsFor(id){const P=S.P[id],a=[];
  if(P.kind==='pre'){if(P.cut>0){a.push('fane','presse','autochar');}else a.push('fauche');a.push('lisier','fumier','engrais','labour');return a;}
  if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb','engrais','lisier');a.push('recolte');return a;}
- if(P.straw>0.5)a.push('presse');a.push('labour','dech','lisier','fumier','engrais','herse','semis');return a;}
+ if(P.straw>0.5)a.push('presse');if(P.st!=='herse')a.push('labour','dech');a.push('lisier','fumier','engrais');if(P.st!=='herse')a.push('herse');a.push('semis');return a;}
 function canAct(id,act){const P=S.P[id],m=month();
  if(S.jobs.some(j=>j.pid===id))return'Un travail est déjà en cours sur cette parcelle';
  switch(act){

@@ -17,6 +17,7 @@ const MOISC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.'
 const CROPS={
  ble:{n:'Blé d’hiver',e:'🌾',sow:[9,10],ok:[8,11],m:9,y:9,st:5,seed:130,pr:'ble',sem:'semoir',rec:'moiss',col:['#9ccf5a','#6fb23c','#d9c24f','#e2b84a'],cer:1},
  orge:{n:'Orge d’hiver',e:'🌾',sow:[8,9],ok:[10],m:10,y:8,st:4,seed:115,pr:'orge',sem:'semoir',rec:'moiss',col:['#a6d462','#78b844','#e3d27a','#e8d58a'],cer:1},
+ orgeP:{n:'Orge de printemps',e:'🌾',ic:'orge',sow:[1,2],ok:[3],m:5,y:6.5,st:3.5,seed:110,pr:'orge',sem:'semoir',rec:'moiss',col:['#a6d462','#78b844','#e3d27a','#e8d58a'],cer:1},
  colza:{n:'Colza',e:'🟡',sow:[7],ok:[8],m:11,y:4,st:0,seed:95,pr:'colza',sem:'semoir',rec:'moiss',col:['#7fbf4f','#5aa23a','#9aa64a','#6b5a3a'],tete:1},
  mais:{n:'Maïs ensilage',e:'🌽',sow:[4],ok:[3,5],m:4.5,y:45,st:0,seed:260,pr:'ensil',sem:'mono',rec:'ensileuse',col:['#8fcf52','#4f9e2e','#3f8f28','#9fb04a'],tall:1},
  maisg:{n:'Maïs grain',e:'🌽',sow:[4],ok:[3,5],m:5.5,y:11,st:0,seed:260,pr:'mais',sem:'mono',rec:'moiss',coupe:1,col:['#8fcf52','#4f9e2e','#7fa43a','#d1b25a'],tall:1,tete:1},
