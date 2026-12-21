@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 64';
+const VERSION_TXT='version 65';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -47,7 +47,15 @@ function bar(){if(!S)return;const free=S.workers-workersBusy();
 // ---------- fenêtres
 // évite le « clic fantôme » : le doigt qui ouvre la fenêtre ne doit pas toucher un bouton de la fenêtre
 let pnOpenedAt=0;document.addEventListener('click',e=>{if(performance.now()-pnOpenedAt<450&&e.target.closest&&e.target.closest('#ov')){e.stopPropagation();e.preventDefault();}},true);
-function openPanel(html){$("#pn").innerHTML=`<button class="x" id="px">✕</button>`+html;$('#ov').hidden=false;$('#px').onclick=closePanel;$('#pn').scrollTop=0;}
+// flèches pour passer au champ / à la bête / au bâtiment suivant
+let navCur=null;
+function addNav(list,cur,open,label){const i=list.indexOf(cur);if(i<0||list.length<2)return;const n=list.length;const d=document.createElement('div');d.className='navb';
+ d.innerHTML=`<button aria-label="Précédent">‹</button><span>${label?label+' ':''}${i+1} / ${n}</span><button aria-label="Suivant">›</button>`;$('#pn').prepend(d);
+ const go=k=>{const nx=list[(i+k+n)%n];open(nx);};d.children[0].onclick=()=>go(-1);d.children[2].onclick=()=>go(1);navCur=go;}
+document.addEventListener('keydown',e=>{if($('#ov').hidden||!navCur)return;if(e.key==='ArrowLeft')navCur(-1);if(e.key==='ArrowRight')navCur(1);});
+(function(){let sx=null,sy=0;const pn=document.getElementById('pn');if(!pn)return;pn.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
+ pn.addEventListener('touchend',e=>{if(sx==null||!navCur)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&!e.target.closest('.cards2,.tabs,.mbars,input,table'))navCur(dx<0?1:-1);},{passive:true});})();
+function openPanel(html){navCur=null;$("#pn").innerHTML=`<button class="x" id="px">✕</button>`+html;$('#ov').hidden=false;$('#px').onclick=closePanel;$('#pn').scrollTop=0;}
 function closePanel(){$('#ov').hidden=true;if(auc){clearInterval(auc.t);auc=null;}sel=0;}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!auc)closePanel();});
 const on=(sel2,f)=>$('#pn').querySelectorAll(sel2).forEach(b=>b.onclick=()=>f(b.dataset,b));
@@ -79,7 +87,7 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
   if(S.sale&&S.sale.pid===id&&!S.sale.done)h+=`<p class="warn">📜 En vente publique chez le notaire : ${S.day>=S.sale.day?'aujourd’hui !':'dans '+(S.sale.day-S.day)+' jour(s) de jeu'}. Prix de départ ${money(S.sale.start)} L$.</p>`;
   else if(S.rent&&S.rent.pid===id)h+=`<p class="ok">🤝 ${FARMERS[pc.owner]} le loue : ${money(pc.ha*300)} L$ par an, pendant 9 ans.</p><div class="btns"><button class="btn v" id="pRent">Louer ce terrain</button></div>`;
   else h+=`<p>Ce terrain n’est pas à vendre. Les terres se vendent aux <b>ventes publiques</b> chez le notaire (🗺️ Terres).</p>`;}
- openPanel(h);sel=id;
+ openPanel(h);sel=id;if(own)addNav([...ownIt()],id,showParcel,'Champ');
  on('[data-a]',d=>openAction(id,d.a));
  const jc=$('#jCancel');if(jc)jc.onclick=()=>{const j=S.jobs.find(x=>x.pid===id);if(j){cancelJob(j);toast('Travail arrêté');bar();showParcel(id);}};
  const pp=$('#pPast');if(pp)pp.onclick=()=>{const L=pastList();const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);pastList();showParcel(id);};
@@ -181,7 +189,7 @@ function lightbox(src){let lb=$('#lbx');if(!lb){lb=document.createElement('div')
 function openMachInfo(k){const c=CAT[k];const lock=c.leg&&S.q<6;
  openPanel(fiche(machPic(c,k,true),c.n,`${c.ty==='trac'?`<img class="lgs" src="img/marques/${c.br}.webp" alt="">`:''}${TYJ[c.ty]||''} · <b>${money(c.p)} L$</b>`,
   `<p>${MDESC[c.ty]||''}</p>${rowsT(machRows(c))}${pullInfo(c)}${lock?'<p class="kob">🔒 Débloqué avec la quête « Vente directe ».</p>':''}`,
-  lock?'':`<button class="btn" id="buy" ${S.money>=c.p?'':'disabled'}>Acheter ${money(c.p)} L$</button>`,1));zoomable();
+  lock?'':`<button class="btn" id="buy" ${S.money>=c.p?'':'disabled'}>Acheter ${money(c.p)} L$</button>`,1));zoomable();{const g=GROUPS.find(g=>g[1].includes(c.ty));if(g)addNav(Object.keys(CAT).filter(k2=>g[1].includes(CAT[k2].ty)),k,openMachInfo);}
  $('#back').onclick=()=>openMach('conc',c.ty);const bb=$('#buy');if(bb)bb.onclick=()=>{const m=buyMach(k,c.p);if(m){toast('🎉 '+c.n+' achetée !');openMach('mine');hud();}};}
 function openOccInfo(i){const o=S.occ[i];if(!o)return openMach('occ');const c=CAT[o.k];
  openPanel(fiche(machPic(c,o.k,true),c.n,`${fi('occasion')} Occasion · neuve ${money(c.p)} L$`,`<p>${MDESC[c.ty]||''}</p>${rowsT([['Usure',pct(o.wear)],...machRows(c)])}${pullInfo(c)}<p>Une machine usée tombe plus souvent en panne : pense à la réparer.</p>`,
@@ -191,7 +199,7 @@ function openMyMach(id){const m=S.mach.find(x=>x.id===id);if(!m)return openMach(
  const r=[['Usure',pct(m.wear)+(m.broken?' · en panne':'')],['Heures de travail',fmt(m.hrs)+' h'],...machRows(Object.assign({},c,{ch:chOf(m)||c.ch})),['Valeur si tu la vends',money(machValue(m))+' L$']];
  const ups=Object.keys(m.up);if(ups.length)r.push(['Améliorations',ups.map(u=>UPG[u].n).join(', ')]);
  openPanel(fiche(machPic(c,m.k,true,m),c.n+(m.gold?' ✨':''),`${TYJ[c.ty]||''}${b?' · au travail':''}`,`<p>${MDESC[c.ty]||''}</p>${rowsT(r)}${m.wear>0.5?'<p class="kob">⚠️ Elle est bien usée : elle risque de tomber en panne. Répare-la !</p>':''}`,
-  `${m.wear>0.04?`<button class="btn g" id="rep">🔧 Réparer ${money(repairCost(m))} L$</button>`:''}${c.ty==='trac'?`<button class="btn" id="upg">⬆️ Améliorer</button>`:''}${!b?`<button class="btn r" id="sell">Vendre ${money(machValue(m))} L$</button>`:''}`,1));zoomable();
+  `${m.wear>0.04?`<button class="btn g" id="rep">🔧 Réparer ${money(repairCost(m))} L$</button>`:''}${c.ty==='trac'?`<button class="btn" id="upg">⬆️ Améliorer</button>`:''}${!b?`<button class="btn r" id="sell">Vendre ${money(machValue(m))} L$</button>`:''}`,1));zoomable();addNav(S.mach.map(x=>x.id),m.id,openMyMach,'Machine');
  $('#back').onclick=()=>openMach('mine');
  const rp=$('#rep');if(rp)rp.onclick=()=>{if(repair(m))toast('🔧 Réparée !');else toast('Pas assez de L$');openMyMach(id);hud();};
  const up=$('#upg');if(up)up.onclick=()=>openUpg(m);
@@ -288,7 +296,7 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
  const sick=k=>nAn(k)&&A[k].h<60;
  if(focus){const k=focus,sp=SP[k],a=A[k],n=nAn(k),c=capSp(k),built=S.bld[sp.b];const yg={vache:'veau',bbb:'veauB',porc:'porcelet',brebis:'agneau',poule:'coq'}[k];
   const body=`<p>${sp.d}.</p>${ADESC[k]?`<p>${ADESC[k]}</p>`:''}`+(built?`${rowsT([['Dans la ferme',fmt(n)+' / '+fmt(c)+' places'],...(n?[['Santé',wbar(a.h/100,true)+' '+Math.round(a.h)+' %'],['Nourriture',wbar(a.ms??1,true)+' '+pct(Math.min(1,a.ms??1))]]:[])])}<div class="small">${D[k][0]}</div>${feedBox(k)}${k==='vache'?'<h3>'+fi('pieces')+' Combien elles rapportent</h3>'+cowMoney():''}${sick(k)?'<p class="kob">'+fi('malade')+' Tes bêtes sont malades : appelle la vétérinaire !</p>':''}`:`<p class="kob">⚠️ Il faut d’abord construire : ${BLD[sp.b].n}.</p>`);
-  openPanel(fiche(`<img class="pic" src="img/ag/${k}.webp" alt=""><img class="pic2" src="img/ag/${yg}.webp" alt="">`,sp.n,'',body,built?`${D[k][1]}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">${fi('veto')} Vétérinaire ${money(150+n*8)}</button>`:''}`:`<button class="btn" id="goB">Voir les bâtiments</button>`,1));zoomable();
+  openPanel(fiche(`<img class="pic" src="img/ag/${k}.webp" alt=""><img class="pic2" src="img/ag/${yg}.webp" alt="">`,sp.n,'',body,built?`${D[k][1]}${n&&a.h<90?`<button class="btn s g" data-vet="${k}">${fi('veto')} Vétérinaire ${money(150+n*8)}</button>`:''}`:`<button class="btn" id="goB">Voir les bâtiments</button>`,1));zoomable();addNav(Object.keys(SP),k,openAnimals);
   $('#back').onclick=()=>openAnimals();const bf=$('#bFoin');if(bf)bf.onclick=()=>{const c=10*price('foin')*1.25;if(S.money<c){toast('Pas assez de L$');return;}pay('Fourrage',c);S.stock.foin+=10;toast('Foin livré !');openAnimals(k);hud();};const gb=$('#goB');if(gb)gb.onclick=()=>openBld(sp.b);}
  else{h+='<div class="cards2">'+Object.keys(SP).map(k=>{const sp=SP[k],n=nAn(k),built=S.bld[sp.b];return`<button class="mc" data-an="${k}"><img class="pic" src="img/a/${k}.webp" alt=""><b>${sp.n}</b><small>${built?fmt(n)+' / '+fmt(capSp(k)):'🔒 '+BLD[sp.b].n+' à construire'}</small>${built&&n?`<i class="wb"><i style="width:${Math.round(A[k].h)}%;background:${A[k].h>70?'#43a047':A[k].h>40?'#ffb300':'#e53935'}"></i></i>`:''}${sick(k)?'<span class="tag r">malades</span>':''}</button>`;}).join('')+'</div>';
  const pre=[...ownIt()].filter(id=>S.P[id].kind==='pre');
@@ -315,7 +323,7 @@ function openBld(focusK){
  if(focusK&&BLD[focusK]){const k=focusK,{b,l,nx,lock,nm}=info(k);
   const rows=b.lv.slice(1).map((v,i)=>[`${i+1===l?'➡️ ':''}Niveau ${i+1}${b.names?' · '+b.names[i]:''}`,`${b.u?capTxt(b,v[0])+' · ':''}${v[1]?money(v[1])+' L$':'gratuit'}${i+1<=l?' ✅':''}`]);
   openPanel(fiche(`<img class="pic" src="img/b/${k}.webp" alt="">`,nm,`${l?'Niveau '+l+' '+'★'.repeat(l):'Pas encore construit'}${l&&b.u?' · capacité '+capTxt(b,b.lv[l][0]):''}`,`<p>${BDESC[k]||b.d||''}</p>${b.d&&BDESC[k]&&!BDESC[k].includes(b.d)?`<p><small>${b.d}</small></p>`:''}${rowsT(rows)}${lock?`<p class="kob">🔒 Débloqué avec la quête ${b.q}.</p>`:''}${k==='fosse'&&l?slurryBox():''}`,
-   nx&&!lock?`<button class="btn" id="bld" ${S.money>=nx[1]?'':'disabled'}>${l?'Agrandir':'Construire'} ${money(nx[1])} L$</button>`:(nx?'':'<b class="ok">Niveau maximum ✨</b>'),1));zoomable();
+   nx&&!lock?`<button class="btn" id="bld" ${S.money>=nx[1]?'':'disabled'}>${l?'Agrandir':'Construire'} ${money(nx[1])} L$</button>`:(nx?'':'<b class="ok">Niveau maximum ✨</b>'),1));zoomable();addNav(Object.keys(BLD),k,openBld);
   const gs=$('#gSl');if(gs)gs.onclick=()=>{const v=giveSlurry();if(v)toast('🚛 Le voisin a emporté '+fmt(v)+' m³ de lisier');else toast('Pas assez de L$');openBld(k);hud();};
   $('#back').onclick=()=>openBld();const bb=$('#bld');if(bb)bb.onclick=()=>{const e=build(k);if(e)toast(e);else{toast('🏗️ '+b.n+' : c’est construit !');if(k==='magasin')say(null,'L','Le magasin est ouvert ! Il vend chaque jour un peu d’œufs, de lait, de pommes de terre et de légumes au meilleur prix.');}openBld(k);hud();};return;}
  let h=`<h2>${fi('batiments')} Bâtiments de la ferme</h2><p>Touche un bâtiment pour voir à quoi il sert et l’agrandir.</p><div class="cards2">`;
