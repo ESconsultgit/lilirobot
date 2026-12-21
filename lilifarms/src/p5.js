@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 61';
+const VERSION_TXT='version 62';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -45,7 +45,9 @@ function bar(){if(!S)return;const free=S.workers-workersBusy();
  `<div class="job" style="background:rgba(255,255,255,.85)"><b>👨‍🌾</b>${free}/${S.workers} libres<small>${S.freeW>0?'ouvrier gratuit':'18 L$/h quand il travaille'}</small></div>`;
  $('#bar').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=S.jobs.find(x=>x.id==b.dataset.j);if(j){const pc=PRC(j.pid);focus(pc.cx,pc.cy);showParcel(j.pid);}});}
 // ---------- fenêtres
-function openPanel(html){$('#pn').innerHTML=`<button class="x" id="px">✕</button>`+html;$('#ov').hidden=false;$('#px').onclick=closePanel;$('#pn').scrollTop=0;}
+// évite le « clic fantôme » : le doigt qui ouvre la fenêtre ne doit pas toucher un bouton de la fenêtre
+let pnOpenedAt=0;document.addEventListener('click',e=>{if(performance.now()-pnOpenedAt<450&&e.target.closest&&e.target.closest('#ov')){e.stopPropagation();e.preventDefault();}},true);
+function openPanel(html){$("#pn").innerHTML=`<button class="x" id="px">✕</button>`+html;$('#ov').hidden=false;$('#px').onclick=closePanel;$('#pn').scrollTop=0;}
 function closePanel(){$('#ov').hidden=true;if(auc){clearInterval(auc.t);auc=null;}sel=0;}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!auc)closePanel();});
 const on=(sel2,f)=>$('#pn').querySelectorAll(sel2).forEach(b=>b.onclick=()=>f(b.dataset,b));
@@ -419,7 +421,7 @@ cv.addEventListener('pointerdown',e=>{if(!S)return;cv.setPointerCapture(e.pointe
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(drag.type==='pinch'&&ptrs.size>=2){const p=[...ptrs.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);const nz=clamp(drag.z0*d/drag.d0,0.3,2.4);const m=[(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2];cam.z=nz;cam.x=m[0]-(drag.m[0]-drag.cx)*nz/drag.z0;cam.y=m[1]-(drag.m[1]-drag.cy)*nz/drag.z0;}
  else if(drag.type==='pan'){cam.x=drag.cx+e.clientX-drag.x0;cam.y=drag.cy+e.clientY-drag.y0;drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0));}});
-cv.addEventListener('pointerup',e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+cv.addEventListener('pointerup',e=>{pnOpenedAt=performance.now();if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  if(drag&&drag.type==='pan'&&ptrs.size===0&&drag.moved<8)tap(e.clientX,e.clientY);
  if(ptrs.size===0)drag=null;else if(drag&&drag.type==='pinch'){const p=[...ptrs.values()][0];drag={type:'pan',x0:p.x,y0:p.y,cx:cam.x,cy:cam.y,moved:99};}});
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;});
@@ -428,7 +430,7 @@ function tap(sx,sy){const[x,y]=s2t(sx,sy);if(!inb(x,y))return;const i=idx(x,y);
  // un bâtiment haut peut cacher la case : on regarde aussi un peu plus haut
  const id=M.par[i];if(id){showParcel(id);return;}
  for(const p of M.poi)if(x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h){({coop:()=>openMarket('vente'),marche:()=>openMarket('vente'),sucrerie:()=>openMarket('vente'),laiterie:()=>openMarket('vente'),notaire:openLand,conc:()=>openMach('conc'),abattoir:openAnimals}[p.k]||(()=>toast(p.e+' '+p.n)))();return;}
- if(M.ter[i]===4){const dx=x-YARD.x,dy=y-YARD.y;for(const k in BLD){const[a,b,w,d]=BLD[k].at;if(dx>=a&&dx<a+w&&dy>=b&&dy<b+d){if(k==='maison'){openMenu();return;}if(BLD[k].sp&&S.bld[k]){openAnimals();return;}openBld(k);return;}}openBld();}}
+ if(M.ter[i]===4){const dx=x-YARD.x,dy=y-YARD.y;for(const k in BLD){const[a,b,w,d]=BLD[k].at;if(dx>=a&&dx<a+w&&dy>=b&&dy<b+d){if(k==='maison'){openMenu();return;}if(BLD[k].sp&&S.bld[k]){openAnimals(BLD[k].sp);return;}openBld(k);return;}}openBld();}}
 // ---------- joueurs et sauvegarde
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 function save(force){if(!S||!PID)return;const now=Date.now();if(!force&&now-lastSave<4000)return;lastSave=now;LS.set('lfarm-f-'+PID,S);}

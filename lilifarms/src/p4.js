@@ -73,7 +73,7 @@ function texFor(L){const st=(a,b,t0,t1,g)=>mixT(a,b,clamp((g-t0)/(t1-t0),0,1));
  switch(L.g){case'grass':return st('herbe-rase','herbe-haute',0.8,2.8,L.h);case'cut':return st('herbe-fauchee','foin',4,24,L.dry);
   case'stub':return[[L.prev&&!CROPS[L.prev]?.st?'herse':'chaume',1]];case'plow':return[['laboure',1]];case'dech':return[['herse',1],['chaume',0.35]];case'harrow':return[['herse',1]];case'sown':return[['seme',1]];
   case'crop':{const g=L.gr,c=L.c;
-   if(c==='orgeP')c='orge';if(c==='ble'||c==='orge'){if(g<0.6)return st('seme','ble-vert',0.08,0.5,g);return st('ble-vert',c==='orge'?'orge-mur':'ble-mur',0.82,1,g);}
+   if(c==='ble'||c==='orge'||c==='orgeP'){if(g<0.6)return st('seme','ble-vert',0.08,0.5,g);return st('ble-vert',c==='ble'?'ble-mur':'orge-mur',0.82,1,g);}
    if(c==='colza'){if(g<0.62)return st('seme','ble-vert',0.08,0.5,g);if(g<0.88)return st('ble-vert','colza-fleur',0.62,0.72,g);return st('colza-fleur','colza-mur',0.86,1,g);}
    if(c==='mais'||c==='maisg'){if(g<0.95)return st('seme','mais',0.1,0.55,g);return c==='maisg'?st('mais','orge-mur',0.95,1.1,g).map(q=>[q[0],q[0]==='orge-mur'?q[1]*0.6:q[1]]):[['mais',1]];}
    if(c==='bett'||c==='carotte')return st('seme','betterave',0.1,0.5,g);
