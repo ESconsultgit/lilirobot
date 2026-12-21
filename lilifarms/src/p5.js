@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 65';
+const VERSION_TXT='version 66';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -63,26 +63,38 @@ function lookTxt(id){const P=S.P[id];const L=lookNow(id);
  switch(L.g){case'grass':return`Prairie, herbe ${L.h>2.6?'haute':L.h>1.2?'moyenne':'courte'}`;case'cut':return`Herbe fauchée, ${L.dry>=24?'sèche':'en train de sécher'}`;
   case'stub':return L.straw?'Chaume, la paille est au champ':'Chaume (après la récolte)';case'plow':return'Labouré';case'dech':return'Déchaumé';case'harrow':return'Hersé, prêt à semer';
   case'sown':return`Semé : ${CROPS[L.c].n.toLowerCase()}`;case'crop':return`${CROPS[L.c].e} ${CROPS[L.c].n}, ${L.gr>=1?'mûr !':'pousse ('+pct(L.gr)+')'}`;}return'';}
-function stepsHtml(id){const P=S.P[id];if(P.kind==='pre')return'';const ns=helpLevel()===2?nextStep(id).a:null;
- const has=P.crop!==null;const after=s=>['seme'].includes(P.st)||has;
- const st=[['labour','⛏️ Labour',P.st!=='chaume'||has],['fumure','💩 Fumure',!!P.fo||has&&P.fo],['herse','〰️ Hersage',P.st==='herse'||has],['semis','🌱 Semis',has],['desherb','💦 Désherbage',has&&P.weed<0.1&&P.gr>0.1],['engrais','🧂 Azote',has&&!!P.az],['recolte','🌾 Récolte',false]];
- return`<div class="steps">${st.map(([k,n,d])=>`<span class="${d?'d':ns===k||(k==='fumure'&&['lisier','fumier'].includes(ns))||(k==='labour'&&ns==='dech')?'n':''}">${d?'✅ ':''}${n}</span>`).join('')}</div>`;}
+const STEPI={labour:'v/charrue-f',fumure:'v/lisier-f',herse:'v/herse-f',semis:'v/semoir-f',desherb:'i/pulveJet',engrais:'i/engraisSac',recolte:'i/ble'};
+function stepsHtml(id){const P=S.P[id];if(P.kind==='pre')return'';const ns=helpLevel()>=1?nextStep(id).a:null;
+ const has=P.crop!==null;
+ const st=[['labour','Labour',P.st!=='chaume'||has],['fumure','Fumure',!!P.fo],['herse','Hersage',P.st==='herse'||has],['semis','Semis',has],['desherb','Désherbage',has&&P.weed<0.1&&P.gr>0.1],['engrais','Azote',has&&!!P.az],['recolte','Récolte',false]];
+ return`<div class="stepper">${st.map(([k,n,d])=>{const nx=!d&&(ns===k||(k==='fumure'&&['lisier','fumier'].includes(ns))||(k==='labour'&&ns==='dech'));const ic=k==='recolte'&&P.crop?'i/'+cropIc(P.crop):STEPI[k];
+  return`<div class="stp ${d?'d':nx?'n':''}"><span class="ci"><img src="img/${ic}.webp" alt="">${d?'<i>✓</i>':''}</span><small>${n}</small></div>`;}).join('')}</div>`;}
+function statusHero(id){const P=S.P[id];const L=lookNow(id);const j=S.jobs.find(x=>x.pid===id);const b=typeof badgeOf==='function'?null:null;
+ let ic='i/terres',big=lookTxt(id).replace(/^[^\wÀ-ÿ]+/,''),sub='',bar=null,col='#43a047';
+ if(P.kind==='pre'){ic='i/herbe';sub=`${(Math.round(P.herb*10)/10).toLocaleString('fr-FR')} t d’herbe par hectare`;bar=Math.min(1,P.herb/3.5);col='#7cc65a';if(P.cut>0){sub=`${fmt(P.cut)} t d’herbe coupée · séchage ${Math.min(100,Math.round(P.dry/24*100))} %`;bar=Math.min(1,P.dry/24);col='#d9b84a';}}
+ else if(P.crop){ic='i/'+cropIc(P.crop);const ri=ripeInfo(id);sub=ri?ri.txt.charAt(0).toUpperCase()+ri.txt.slice(1):'';bar=Math.min(1,P.gr||0);col=P.gr>=1?'#ffb300':'#43a047';}
+ else if(P.st==='herse'){ic='v/herse-f';sub='La terre est prête : tu peux semer.';}else if(P.st==='lab'){ic='v/charrue-f';sub='Il faut encore herser avant de semer.';}else if(P.st==='dech'){ic='v/dech-f';sub='Il faut encore herser avant de semer.';}else{ic=P.straw>0.5?'i/paille':'v/charrue-f';sub=P.straw>0.5?`${fmt(P.straw)} t de paille au champ : tu peux la presser.`:'Prochaine étape : labourer ou déchaumer.';}
+ let h=`<div class="pstat${P.crop&&P.gr>=1?' ripe':''}"><img src="img/${ic}.webp" alt=""><div class="tx"><b>${big}</b>${sub?`<span>${sub}</span>`:''}${bar!=null?`<i class="pbar"><i style="width:${Math.round(bar*100)}%;background:${col}"></i></i>`:''}</div></div>`;
+ if(j){const who=j.who==='eta'?'L’entrepreneur':j.who==='moi'?'Toi':'Un ouvrier';h+=`<div class="pjob"><img src="img/${j.who==='eta'?'i/eta':j.who==='moi'?'i/voisin':'i/ouvrier'}.webp" alt=""><div class="tx"><b>${ACTS[j.act].n} en cours</b><span>${j.wait>0?who+' arrive dans '+fmt(j.wait)+' h':who+' · '+Math.round(j.prog*100)+' %'}</span><i class="pbar"><i style="width:${Math.round(j.prog*100)}%;background:#2f74cc"></i></i></div><button class="btn r s" id="jCancel">Arrêter</button></div>`;}
+ return h;}
 function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
- let h=`<div class="phead">${fieldPic(id)}<div><h2>${parName(id)}</h2><small>${fmtHa(pc.ha)} · ${SOILS[pc.soil].n.toLowerCase()} (${SOILS[pc.soil].d})</small></div></div>`;
- h+=`<div class="grid2"><div><span>Propriétaire</span><b>${own===1?'toi ✅':own===2?'loué ('+Math.max(0,Math.ceil((P.rentEnd-S.mAbs)/12))+' ans)':FARMERS[pc.owner]}</b></div><div><span>Sol</span><b>${SOILS[pc.soil].n}</b></div>`+
-  `<div><span>État</span><b>${lookTxt(id)}</b></div><div><span>Distance</span><b>${fmt(pc.dist*50)} m</b></div>`+(()=>{const ri=ripeInfo(id);return ri?`<div class="wide ${ri.ripe?'ripe':''}"><span>${fi(cropIc(P.crop))} Récolte</span><b>${ri.txt}</b></div>`:'';})();
- if(own){if(P.kind==='pre'){h+=`<div><span>Herbe</span><b>${(Math.round(P.herb*10)/10).toLocaleString('fr-FR')} t/ha</b></div><div><span>Fumée cette année</span><b>${P.fo?'✅':'⬜'}</b></div>`;if(P.cut>0)h+=`<div><span>Herbe coupée</span><b>${fmt(P.cut)} t · séchage ${Math.min(100,Math.round(P.dry/24*100))} %</b></div>`;}
-  else{if(P.crop&&CROPS[P.crop].y)h+=`<div><span>Rendement prévu</span><b>${(Math.round(estYield(id)*10)/10).toLocaleString('fr-FR')} t/ha</b></div>`;
-   h+=`<div><span>Mauvaises herbes</span><b>${wbar(P.weed,false)} ${pct(P.weed)}</b></div><div><span>Fumure de fond / azote</span><b>${P.fo?'✅':'⬜'} / ${P.az?'✅':'⬜'}</b></div>`;
-   if(P.prev)h+=`<div><span>Culture d’avant</span><b>${CROPS[P.prev].e} ${CROPS[P.prev].n}</b></div>`;if(P.straw>0.5)h+=`<div><span>Paille au champ</span><b>${fmt(P.straw)} t</b></div>`;}}
- h+='</div>';
- if(own){h+=stepsHtml(id);
-  if(helpLevel()===2){const ns=nextStep(id);if(ns.t)h+=`<p style="background:#f6e7c9;border-radius:12px;padding:4px 10px">${papyHead('e',30)} <b>${MENTOR} :</b> ${ns.t}</p>`;}
+ let h=`<div class="phead">${fieldPic(id)}<div><h2>${parName(id)}</h2><small>${fmtHa(pc.ha)} · ${P.kind==='pre'?'prairie':'champ'} · ${own===1?'à toi':own===2?'loué ('+Math.max(0,Math.ceil((P.rentEnd-S.mAbs)/12))+' ans)':'à '+FARMERS[pc.owner]}</small></div></div>`;
+ const info=[['Sol',`${SOILS[pc.soil].n} <small>(${SOILS[pc.soil].d})</small>`],['Distance',`${fmt(pc.dist*50)} m de la ferme`]];
+ if(own){h+=statusHero(id);
   const j=S.jobs.find(x=>x.pid===id);
-  if(j){h+=`<h3>En cours : ${ACTS[j.act].e} ${ACTS[j.act].n.toLowerCase()} (${Math.round(j.prog*100)} %)</h3><div class="btns"><button class="btn r s" id="jCancel">Arrêter ce travail</button></div>`;}
-  else{const ns=helpLevel()===2?nextStep(id):{};h+=`<h3>Que faire ?</h3><div class="acts">${actsFor(id).map(a=>{const why=canAct(id,a);return`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}" ${why?'disabled':''}><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why||ACTS[a].d}</small></button>`;}).join('')}</div>`;}
+  if(!j&&helpLevel()>=1){const ns=nextStep(id);if(ns.t)h+=`<div class="papyb sm"><img src="img/papy-explique.webp" alt=""><div>${ns.t}${ns.a&&ACTS[ns.a]&&!canAct(id,ns.a)?`<div class="btns"><button class="btn s" data-a="${ns.a}">${ACTS[ns.a].e} ${ACTS[ns.a].n} maintenant</button></div>`:''}</div></div>`;}
+  h+=stepsHtml(id);
+  if(!j){const ns=helpLevel()>=1?nextStep(id):{};const L=actsFor(id).map(a=>[a,canAct(id,a)]);const ok=L.filter(x=>!x[1]),no=L.filter(x=>x[1]);
+   h+=`<h3>Que faire ?</h3><div class="acts">${ok.map(([a])=>`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}"><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${ACTS[a].d}</small></button>`).join('')||'<p><small>Rien à faire pour l’instant : attends que ça pousse !</small></p>'}</div>`;
+   if(no.length)h+=`<details class="later"><summary>Pas maintenant (${no.length})</summary><div class="acts">${no.map(([a,why])=>`<button disabled><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why}</small></button>`).join('')}</div></details>`;}
   if(P.kind==='pre')h+=`<div class="btns"><button class="btn ${pastList().includes(id)?'v':'g'} s" id="pPast">${pastList().includes(id)?'✅ Les vaches pâturent ici (avril à octobre)':'🐄 Mettre les vaches à pâturer ici'}</button></div>`;
+  if(P.kind!=='pre'){if(P.crop&&CROPS[P.crop].y)info.push(['Rendement prévu',`${(Math.round(estYield(id)*10)/10).toLocaleString('fr-FR')} t/ha`]);
+   info.push(['Mauvaises herbes',`${wbar(P.weed,false)} ${pct(P.weed)}`],['Fumure de fond',P.fo?'✅ faite':'⬜ pas encore'],['Azote',P.az?'✅ fait':'⬜ pas encore']);
+   if(P.prev)info.push(['Culture d’avant',`${CROPS[P.prev].n}`]);}
+  else info.push(['Fumée cette année',P.fo?'✅':'⬜']);
+  h+=`<h3>Infos du champ</h3><div class="kv">${info.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
  } else {const pr=landPrice(id);
+  h+=`<div class="kv">${info.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}<div><span>État</span><b>${lookTxt(id)}</b></div></div>`;
   h+=`<p>Prix d’un terrain comme celui-ci : environ <b>${money(pr)} L$</b> (${money(pr/pc.ha)} L$/ha).</p>`;
   if(S.sale&&S.sale.pid===id&&!S.sale.done)h+=`<p class="warn">📜 En vente publique chez le notaire : ${S.day>=S.sale.day?'aujourd’hui !':'dans '+(S.sale.day-S.day)+' jour(s) de jeu'}. Prix de départ ${money(S.sale.start)} L$.</p>`;
   else if(S.rent&&S.rent.pid===id)h+=`<p class="ok">🤝 ${FARMERS[pc.owner]} le loue : ${money(pc.ha*300)} L$ par an, pendant 9 ans.</p><div class="btns"><button class="btn v" id="pRent">Louer ce terrain</button></div>`;
@@ -125,9 +137,9 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  $('#back').onclick=()=>showParcel(id);const gc=$('#goConc');if(gc)gc.onclick=()=>openMach('conc',ty);
  on('[data-rel]',d=>{const m=S.mach.find(x=>x.id===+d.rel);if(m)openUpg(m);});
  on('[data-k]',d=>{const c=cs[+d.k];const o={tool:c.tool,trac:c.trac,crop,who:d.w};if(rem&&remT&&remT!==c.trac){o.rem=rem;}
-  const j=startJob(act,id,o);if(o.rem){j.remT=remT.id;j.mids.push(remT.id);}closePanel();bar();toast(`${ACTS[act].e} C’est parti !`);
+  const j=startJob(act,id,o);if(o.rem){j.remT=remT.id;j.mids.push(remT.id);}bar();toast(`${ACTS[act].e} C’est parti !`);showParcel(id);
   if(!S.seen.night&&helpLevel()>=1){say('night','e','La nuit (de 21 h à 6 h), on ne travaille pas aux champs, sauf avec des phares LED. Touche 😴 Dormir pour passer la nuit.');}});
- $('#eta').onclick=()=>{startJob(act,id,{eta:1,crop});closePanel();bar();toast('👷 L’entrepreneur arrive bientôt !');};}
+ $('#eta').onclick=()=>{startJob(act,id,{eta:1,crop});bar();toast('👷 L’entrepreneur arrive bientôt !');showParcel(id);};}
 // ---------- machines
 const GROUPS=[['Tracteurs',['trac']],['Travail du sol',['charrue','dech','herse','rouleau']],['Semis',['semoir','mono','plant']],['Soins',['pulve','engrais','lisier','fumier']],['Récolte',['moiss','coupe','ensileuse','arrBett','arrPdt','recLeg','remorque']],['Fourrage',['fauche','fane','andain','presse','autochar']]];
 function machImgName(c,k){return c.ty==='trac'?c.br+'-'+c.tier+'-f':VEH[k+'-f']?k+'-f':VEH[c.ty+'-f']?c.ty+'-f':'';}
