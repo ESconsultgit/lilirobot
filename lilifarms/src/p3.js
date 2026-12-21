@@ -330,7 +330,7 @@ function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=P
    if(use>=vol*0.6){if(P.crop&&!CROPS[P.crop].grass)P.az=1;else P.fo=1;}txt=`a reçu ${fmt(use)} ${j.act==='lisier'?'m³ de lisier':'t de fumier'}`;break;}
   case'engrais':if(P.crop||P.kind==='pre'){if(P.kind==='pre')P.fo=1;else P.az=1;}else P.fo=1;txt='a reçu de l’engrais';break;
   case'recolte':{const c=CROPS[P.crop];const t=estYield(j.pid)*ha;const put=store(c.pr,t);
-   S.stat.harv[P.crop]=(S.stat.harv[P.crop]||0)+t;const yr=S.stat.yr[year()]||(S.stat.yr[year()]={});yr[P.crop]=1;
+   S.stat.harv[P.crop]=(S.stat.harv[P.crop]||0)+t;const yr=S.stat.yr[year()]||(S.stat.yr[year()]={});yr[P.crop]=1;if(!S.stat.hm)S.stat.hm={};S.stat.hm[P.crop==='orgeP'?'orge':P.crop]=S.mAbs;
    Object.assign(P,{prev:P.crop,crop:null,st:'chaume',gr:0,fo:0,az:0,weed:Math.min(P.weed,0.3),straw:c.st*ha*SOILS[pc.soil].k,tasse:1,rolled:0});
    txt=`est récolté : ${fmt(t)} t de ${PROD[c.pr].n.toLowerCase()} (${(Math.round(t/ha*10)/10).toLocaleString('fr-FR')} t/ha)`;if(c.st)txt+='. La paille est restée au champ : tu peux la presser';break;}
   case'presse':if(P.kind==='pre'){const t=P.cut/0.85;store('foin',t);txt=`a donné ${fmt(t)} t de foin (${Math.round(t/0.25)} balles)`;P.cut=0;P.dry=0;}
