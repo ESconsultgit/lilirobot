@@ -143,7 +143,9 @@ function forage(needKg,graze){let got=0;const st=S.stock;
  if(graze&&S.pasture&&S.P[S.pasture]&&S.P[S.pasture].own&&month()>=4&&month()<=9){const P=S.P[S.pasture],ha=PRC(S.pasture).ha;
   const av=Math.max(0,(P.herb-0.3)*ha*1000),t=Math.min(av,needKg*0.65);P.herb-=t/ha/1000;got+=t;}
  const take=(k,ms,val)=>{if(got>=needKg)return;const want=(needKg-got)/val;const t=Math.min(st[k]*1000*ms,want);st[k]-=t/ms/1000;got+=t*val;};
- take('ensil',0.33,1);take('foin',0.85,1);take('paille',0.88,0.5);return needKg?got/needKg:1;}
+ take('ensil',0.33,1);take('foin',0.85,1);take('paille',0.88,0.5);
+ if(got<needKg*0.98&&S.autoFo!==false){const t=(needKg-got)/0.85/1000,c=t*price('foin')*1.25;if(S.money>=c||S.diff===1){pay('Fourrage',c);got=needKg;}}
+ return needKg?got/needKg:1;}
 function alimentTake(kg){const st=S.stock;const t=kg/1000;
  if(st.aliment>=t){st.aliment-=t;return 1;}
  const miss=t-st.aliment;st.aliment=0;
