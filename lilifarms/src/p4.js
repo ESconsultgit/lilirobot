@@ -5,10 +5,13 @@ let speed=1,paused=false,sel=0,PROF=null,PID=null,lastSave=0,tnow=0;
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString('fr-FR');
 const money=n=>{const a=Math.abs(n);return(n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(2).replace('.',',')+' M':a>=1e5?Math.round(a/1e3)+' k':fmt(a));};
-function resize(){DPR=Math.min(2.5,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
+function resize(){const oW=W||0,oH=H||0;DPR=Math.min(2.5,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ if(typeof cam!=='undefined'&&cam&&oW>0&&oH>0&&(oW!==W||oH!==H)){cam.x+=(W-oW)/2;cam.y+=(H-oH)/2;}}
 window.addEventListener('resize',resize);resize();
 const P2=(fx,fy)=>[((fx-fy)*TW/2)*cam.z+cam.x,((fx+fy)*TH/2)*cam.z+cam.y];
 function s2t(sx,sy){const wx=(sx-cam.x)/cam.z/(TW/2),wy=(sy-cam.y)/cam.z/(TH/2);return[Math.floor((wx+wy)/2),Math.floor((wy-wx)/2)];}
+function clampCam(){if(!W||!H)return;const z=cam.z,hw=N*TW/2*z,hh=N*TH/2*z;const cx=cam.x,cy=cam.y+hh;
+ const mx=Math.max(0,hw-W*0.4),my=Math.max(0,hh-H*0.4);const nx=clamp(cx,W/2-mx,W/2+mx),ny=clamp(cy,H/2-my,H/2+my);cam.x=nx;cam.y=ny-hh;}
 function focus(fx,fy,z){if(z)cam.z=z;const p=[((fx-fy)*TW/2)*cam.z,((fx+fy)*TH/2)*cam.z];cam.x=W/2-p[0];cam.y=H/2-p[1];}
 function centerCam(){focus(YARD.x+YARD.w/2,YARD.y+YARD.h/2+3,clamp(Math.min(W,H)/620,0.55,1.3));}
 function hash(i){let h=Math.imul(i+1,2654435761)>>>0;h=(h^(h>>>15))>>>0;return(h%1000)/1000;}
@@ -257,7 +260,8 @@ function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);const im=AIMG[a.sp];
  if(!im||!im.complete||!im.naturalWidth)return;
  ctx.save();ctx.translate(p[0],p[1]);if(!a.d)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*0.97,w,h);ctx.restore();}
 function draw(){
- ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);if(!S)return;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);if(!S)return;clampCam();
+ if(TEX['herbe-rase']){const tm=texMatrix();ctx.save();try{TEX['herbe-rase'].setTransform(tm);}catch(e){}ctx.fillStyle=TEX['herbe-rase'];ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,60,20,.28)';ctx.fillRect(0,0,W,H);ctx.restore();}
  const z=cam.z,hw=TW/2*z,hh=TH/2*z;const vis=(x,y)=>{const sx=(x-y)*hw+cam.x,sy=(x+y)*hh+cam.y;return sx>-hw*3&&sx<W+hw*3&&sy>-hh*4&&sy<H+hh*40;};
  const m=month(),winter=m===11||m<=1,snow=wxToday()==='snow';texM=texMatrix();
  // travaux en cours : quelles cases ont déjà changé

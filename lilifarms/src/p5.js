@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 58';
+const VERSION_TXT='version 59';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -19,7 +19,7 @@ function nextBubble(){const b=$('#bubble');if(!bq.length){b.hidden=true;return;}
  $('#btxt').innerHTML=`<span><b style="color:#8a5a2b">${MENTOR} :</b> ${t}</span>`;b.hidden=false;clearTimeout(bt);bt=setTimeout(nextBubble,Math.max(6000,t.length*75));}
 $('#bubble').addEventListener('click',()=>{clearTimeout(bt);nextBubble();});
 let toastT=0;function toast(t){const tip=$('#tip');tip.textContent=t;tip.hidden=false;tip.style.left='50%';tip.style.top='45%';tip.style.transform='translate(-50%,-50%)';clearTimeout(toastT);toastT=setTimeout(()=>{tip.hidden=true;tip.style.transform='';},2000);}
-const CRIT=/^(fosse$|die|tank|lost|panne|alim|heif|faim)/;
+const CRIT=/^(fosse$|die|tank|lost|panne|alim|heif|faim|sell)/;
 hooks.msg=(who,txt)=>say(null,'c',txt);
 hooks.alert=(k,who,txt)=>{if(!CRIT.test(k)&&helpLevel()<1)return;const d=S.alerts[k];if(d!==undefined&&S.day-d<4)return;S.alerts[k]=S.day;say(null,/^ripe/.test(k)?'e':'i',txt);};
 hooks.win=q=>{save(true);setTimeout(()=>openWin(q),300);};
@@ -33,7 +33,7 @@ function hud(){if(!S)return;const w=WX[wxToday()];const V=S.an.vache;
  $('#cWx').onclick=openWx;$('#cMoney').onclick=()=>{S.bilSel=null;openMarket('comptes');};const cm=$('#cMilk');if(cm)cm.onclick=()=>openAnimals('vache');}
 function side(){const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
  const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep',fi('dormir','ib'),'Dormir'],['bMach',fi('machines','ib'),'Machines'],['bAn',fi('animaux','ib'),'Animaux'],['bBld',fi('batiments','ib'),'Bâtiments'],['bMkt',fi('marche','ib'),'Marché'],['bLand',fi('terres','ib'),'Terres'],['bObj',fi('objectifs','ib'),'Objectifs'],['bHelp',fi('aide','ib'),'Aide'],['bMenu',fi('menu','ib'),'Menu']];
- $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small></button>`).join('');
+ $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small>${id==='bMkt'&&S&&sellOps().some(o=>o.tr>1.04&&o.v>2000)?'<span class="bdg">L$</span>':''}</button>`).join('');
  $('#bSpeed').onclick=()=>{if(paused){paused=false;speed=1;}else if(speed===1)speed=3;else if(speed===3)speed=10;else paused=true;side();};
  $('#bSleep').onclick=sleep;$('#bMach').onclick=()=>openMach('mine');$('#bAn').onclick=()=>openAnimals();$('#bBld').onclick=()=>openBld();$('#bMkt').onclick=()=>openMarket('vente');$('#bLand').onclick=openLand;$('#bObj').onclick=openObj;$('#bHelp').onclick=()=>openHelp('cal');$('#bMenu').onclick=openMenu;}
 function sleep(){if(!S)return;let n=0;do{hourTick();n++;}while(S.h!==6&&n<30);toast('😴 Bonne nuit… il est 6 h du matin !');hud();bar();save(true);}
@@ -453,6 +453,10 @@ function startFarm(fresh){const old=fresh?null:LS.get('lfarm-f-'+PID,null);
   const c=PRC(S.start.c1);setTimeout(()=>focus(c.cx,c.cy),30);}}
 // conseils de Papy Jules, une fois par jour de jeu
 let lastHint=-1;
+function sellOps(){const herd=nCows()+nAn('bbb')+S.an.brebis.n>0;return Object.keys(PROD).filter(k=>!PROD[k].buy&&canSell(k)&&(S.stock[k]||0)>0.5&&!(herd&&['ensil','foin','paille'].includes(k))).map(k=>({k,q:S.stock[k],v:S.stock[k]*sellP(k),tr:price(k)/PROD[k].p})).filter(o=>o.v>800).sort((a,b)=>b.v-a.v);}
+function sellNudge(){const o=sellOps();const tot=o.reduce((a,x)=>a+x.v,0);const good=o.filter(x=>x.tr>1.04);
+ if(good.length&&good[0].v>2000)hooks.alert('sellHi'+S.mAbs+good[0].k,'L',`📈 Bon prix pour ${PROD[good[0].k].n.toLowerCase()} (▲) ! Tu en as ${fmt(good[0].q)} ${PROD[good[0].k].u} : ça ferait environ ${money(good[0].v)} L$. Va au Marché pour vendre.`);
+ else if(tot>15000&&S.money<tot*0.3)hooks.alert('sellStock'+S.mAbs,'L',`Tu as pour ${money(tot)} L$ de récoltes dans tes silos, mais peu d’argent dans ta poche. Pense à en vendre une partie au Marché (📈) !`);}
 function hintTick(){if(!S||helpLevel()<2||S.day===lastHint||S.jobs.length>2)return;lastHint=S.day;
  for(const id of ownIt()){if(S.jobs.some(j=>j.pid===id))continue;const ns=nextStep(id);if(ns.a&&ns.a!=='fane'){say(`h${id}-${ns.a}-${S.mAbs}`,'e',`${parName(id)} : ${ns.t}`);return;}}}
 // ---------- boucle
@@ -460,7 +464,7 @@ let last=performance.now(),hudT=0;
 function showErr(where,e){const m=(e&&(e.message||e))+'';if(window.__lastErr===where+m)return;window.__lastErr=where+m;console.error(where,e);let b=$('#errb');if(!b){b=document.createElement('div');b.id='errb';document.body.append(b);b.onclick=()=>b.hidden=true;}b.hidden=false;b.textContent='Oups, un petit bug ('+where+') : '+m.slice(0,140)+' — fais une capture d’écran pour Papa !';}
 window.addEventListener('error',ev=>showErr('page',ev.error||ev.message));
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.1,(now-last)/1000);last=now;tnow+=dt;
- try{if(S&&!paused&&$('#ov').hidden&&$('#home').hidden){const d0=S.day,h0=S.h;advance(dt*speed/SEC_H);if(S.h!==h0){hudT=0;}if(S.day!==d0){hintTick();side();save(false);}}}catch(e){showErr('temps',e);}
+ try{if(S&&!paused&&$('#ov').hidden&&$('#home').hidden){const d0=S.day,h0=S.h;advance(dt*speed/SEC_H);if(S.h!==h0){hudT=0;}if(S.day!==d0){hintTick();try{sellNudge();}catch(e){}side();save(false);}}}catch(e){showErr('temps',e);}
  try{hudT-=dt;if(S&&hudT<=0){hudT=1;hud();bar();}}catch(e){showErr('barre',e);}
  try{draw();}catch(e){showErr('dessin',e);}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save(true);});
@@ -475,7 +479,7 @@ function emoize(root){if(!root)return;const w=document.createTreeWalker(root,Nod
  while(n=w.nextNode()){EMORX.lastIndex=0;if(EMORX.test(n.nodeValue)&&!n.parentNode.closest('select,option,textarea,canvas,#tip'))todo.push(n);}
  for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
 new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1)emoize(nd);else if(nd.nodeType===3&&nd.parentNode)emoize(nd.parentNode);}).observe(document.body,{childList:true,subtree:true});
-if(DEV)window.__T=()=>({S,M,advance,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
+if(DEV)window.__T=()=>({S,M,advance,sellOps,sellNudge,side,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
 (function(){let rp=null;try{rp=sessionStorage.getItem('lfarm-resume');sessionStorage.removeItem('lfarm-resume');}catch(e){}
  const profs=LS.get('lfarm-profiles',[]);const pr=rp&&profs.find(p=>p.id===rp);
  if(pr){PID=pr.id;PROF=pr;LS.set('lfarm-last',PID);$('#home').hidden=true;startFarm(false);}else showHome();})();requestAnimationFrame(loop);
