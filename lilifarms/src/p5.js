@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 59';
+const VERSION_TXT='version 60';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -445,7 +445,11 @@ function newProf(){let av=AVID[0],diff=2;
  const selx=()=>{$('#pn').querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===av));$('#pn').querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===diff));};selx();
  on('[data-a]',d=>{av=d.a;selx();});on('[data-d]',d=>{diff=+d.d;selx();});
  $('#pOk').onclick=()=>{const name=$('#pName').value.trim();if(!name){$('#pName').focus();return;}const profs=LS.get('lfarm-profiles',[]);const id=Date.now().toString(36);profs.push({id,name,av,diff});LS.set('lfarm-profiles',profs);PID=id;PROF=profs[profs.length-1];closePanel();startFarm(true);};}
-function startFarm(fresh){const old=fresh?null:LS.get('lfarm-f-'+PID,null);
+// garder l'écran allumé pendant le jeu (Wake Lock)
+let wakeL=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wakeL&&document.visibilityState==='visible'){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null;});}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake();});
+window.addEventListener('pointerdown',keepAwake,{passive:true});
+function startFarm(fresh){keepAwake();const old=fresh?null:LS.get('lfarm-f-'+PID,null);
  if(old){S=old;M=genMap(S.seed);}else{newFarm(PROF.diff,Math.floor(Math.random()*1e6));}
  $('#home').hidden=true;bq.length=0;$('#bubble').hidden=true;centerCam();paused=false;speed=1;hud();side();bar();save(true);
  if(!old){say(null,'c',`Bienvenue à Lilifarms, ${PROF.name} ! Je suis Papy Jules : je te laisse ma ferme, avec 10 vaches, une prairie et deux champs (bordés de blanc). Je t’aiderai au début.`);

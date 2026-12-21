@@ -161,6 +161,7 @@ ul.tips{padding-left:18px;margin:6px 0}ul.tips li{margin:4px 0;font-size:14px}
 #errb{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:200;background:#c62828;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;max-width:80vw;box-shadow:0 4px 12px rgba(0,0,0,.3)}#errb[hidden]{display:none}
 .mbars>div{cursor:pointer;border-radius:12px;padding:4px 0}.mbars>div.on{background:#fff;box-shadow:0 0 0 2px #2f74cc}
 .rb{position:relative}.rb .bdg{position:absolute;top:-4px;right:-4px;background:#43a047;color:#fff;font-size:10px;font-weight:900;border-radius:10px;padding:2px 5px;box-shadow:0 1px 3px rgba(0,0,0,.3);animation:pop 1s infinite alternate}
+#load{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 40%,#fff8e0,#cfe8b8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}#load.hide{opacity:0;pointer-events:none}#load img{width:min(420px,80vw)}.lbar{width:min(360px,70vw);height:16px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bc34a,#43a047);transition:width .2s}#load small{color:#556;font-weight:700}
 </style>
 </head>
 <body>
@@ -172,6 +173,7 @@ ul.tips{padding-left:18px;margin:6px 0}ul.tips li{margin:4px 0;font-size:14px}
 <div class="tip" id="tip" hidden></div>
 <div class="ov" id="ov" hidden><div class="pn" id="pn"></div></div>
 <div class="home" id="home" hidden></div>
+<div id="load"><img src="img/logo.webp" alt="Lilifarms"><div class="lbar"><i id="lbi"></i></div><small id="lbt">Chargement des images…</small></div>
 <div class="rot">📱↻<br>Tourne ton téléphone à l'horizontale pour t'occuper de ta ferme !</div>
 <script>
 (function(){

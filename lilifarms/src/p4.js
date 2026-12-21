@@ -1,5 +1,5 @@
 // ================= DESSIN =================
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv');let ctx=cv.getContext('2d');const gcv=document.createElement('canvas'),gctx=gcv.getContext('2d');let gKey='';
 let W=0,H=0,DPR=1;const cam={x:0,y:0,z:0.9};
 let speed=1,paused=false,sel=0,PROF=null,PID=null,lastSave=0,tnow=0;
 const $=s=>document.querySelector(s);
@@ -261,9 +261,14 @@ function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);const im=AIMG[a.sp];
  ctx.save();ctx.translate(p[0],p[1]);if(!a.d)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*0.97,w,h);ctx.restore();}
 function draw(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);if(!S)return;clampCam();
- if(TEX['herbe-rase']){const tm=texMatrix();ctx.save();try{TEX['herbe-rase'].setTransform(tm);}catch(e){}ctx.fillStyle=TEX['herbe-rase'];ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,60,20,.28)';ctx.fillRect(0,0,W,H);ctx.restore();}
+ const REAL=ctx;
+ const jk=S.jobs.map(j=>j.pid+':'+Math.floor((j.prog||0)*40)+':'+(j.wait>0?1:0)).join(',');
+ const key=[Math.round(cam.x),Math.round(cam.y),cam.z.toFixed(3),W,H,DPR,S.day,month(),wxToday(),sel,jk,Math.floor(tnow/3)].join('|');
+ const rebuild=key!==gKey;
  const z=cam.z,hw=TW/2*z,hh=TH/2*z;const vis=(x,y)=>{const sx=(x-y)*hw+cam.x,sy=(x+y)*hh+cam.y;return sx>-hw*3&&sx<W+hw*3&&sy>-hh*4&&sy<H+hh*40;};
  const m=month(),winter=m===11||m<=1,snow=wxToday()==='snow';texM=texMatrix();
+ if(rebuild){gKey=key;if(gcv.width!==cv.width||gcv.height!==cv.height){gcv.width=cv.width;gcv.height=cv.height;}try{ctx=gctx;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);
+ if(TEX['herbe-rase']){const tm=texMatrix();ctx.save();try{TEX['herbe-rase'].setTransform(tm);}catch(e){}ctx.fillStyle=TEX['herbe-rase'];ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,60,20,.28)';ctx.fillRect(0,0,W,H);ctx.restore();}
  // travaux en cours : quelles cases ont déjà changé
  const jl=new Map();for(const j of S.jobs){if(j.wait>0)continue;const after=lookAfter(j);if(!after)continue;const n=PRC(j.pid).tiles.length;const wf=clamp((j.prog-j.tr)/(1-2*j.tr),0,1);jl.set(j.pid,{after,done:Math.floor(wf*n)});}
  const rank=new Map();
@@ -287,6 +292,11 @@ function draw(){
   for(const[dx,dy,e]of[[1,0,1],[0,1,2],[-1,0,3],[0,-1,0]]){const xx=x+dx,yy=y+dy;const o=inb(xx,yy)?M.par[idx(xx,yy)]:0;if(o===id)continue;
    const a=e===0?P2(x,y):e===1?P2(x+1,y):e===2?P2(x+1,y+1):P2(x,y+1),b=e===0?P2(x+1,y):e===1?P2(x+1,y+1):e===2?P2(x,y+1):P2(x,y);
    ctx.strokeStyle=id===sel?'#ffd23f':mine?'rgba(255,255,255,.95)':'rgba(40,80,30,.35)';ctx.lineWidth=Math.max(1,(id===sel?3:mine?2:1.2)*z);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}}
+ // arbres et hautes cultures (dans l'image en cache)
+ for(let s2=0;s2<2*N-1;s2++)for(let x=Math.max(0,s2-N+1);x<=Math.min(N-1,s2);x++){const y=s2-x;if(!vis(x,y))continue;const i=idx(x,y);
+  if(M.ter[i]===2)drawTree(x,y,i);const id=M.par[i];if(id){const L=looks.get(id);if(L&&L.g==='crop'&&(CROPS[L.c].tall))drawStalks(x,y,i,L);}}
+ }finally{ctx=REAL;}}
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(gcv,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);
  // objets par diagonale
  const byD=new Map();const put=(d,f)=>{let l=byD.get(d);if(!l)byD.set(d,l=[]);l.push(f);};
  for(const k in BLD){const[dx,dy,w,d]=BLD[k].at;put(YARD.x+dx+YARD.y+dy+Math.max(w,d)-1,()=>drawBld(k));}
@@ -299,8 +309,7 @@ function draw(){
  const nb=Math.min(14,Math.round((S.stock.paille+S.stock.foin)/12));for(let k=0;k<nb;k++){const fx=YARD.x+6.4+(k%7)*0.75,fy=YARD.y+9.55-(k>=7?0.45:0);const col=k<nb*S.stock.paille/Math.max(1,S.stock.paille+S.stock.foin)?'#e6cf7a':'#a9c46a';put(Math.floor(fx)+Math.floor(fy),()=>drawBale(fx,fy,col));}
  for(let s=0;s<2*N-1;s++){
   for(let x=Math.max(0,s-N+1);x<=Math.min(N-1,s);x++){const y=s-x;if(!vis(x,y))continue;const i=idx(x,y);
-   if(M.ter[i]===2)drawTree(x,y,i);
-   const id=M.par[i];if(id){const L=looks.get(id);if(L&&L.g==='crop'&&(CROPS[L.c].tall))drawStalks(x,y,i,L);}}
+   }
   const l=byD.get(s);if(l)for(const f of l)f();}
  // pluie, nuit
  const w=wxToday();
