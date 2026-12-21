@@ -410,6 +410,9 @@ function buyAn(k,lots){const sp=SP[k];const n=sp.lot*lots,c=n*sp.buy;if(S.money<
  if(nAn(k)+n>capSp(k))return`Plus de place (${capSp(k)} places)`;pay('Bêtes',c);const A=S.an[k];
  if(k==='vache')for(let j=0;j<n;j++)A.c.push(Math.random()*9);else if(k==='brebis')A.n+=n;else A.l.push({n,a:0});return null;}
 function animalValue(k,l){const sp=SP[k];if(k==='bbb')return sp.sell*S.pr.viande*Math.min(1,0.25+0.75*l.a/18);if(k==='porc')return sp.sell*S.pr.porc*(25+90*Math.min(1,l.a/4))/115;if(k==='poule')return 2;return 0;}
+function sellN(k,n){const L=S.an[k].l.slice().sort((a,b)=>b.a-a.a);let v=0,left=n;for(const l of L){if(left<=0)break;const t=Math.min(l.n,left);v+=t*animalValue(k,l)*(0.6+0.4*S.an[k].h/100)*BOOST();l.n-=t;left-=t;}
+ S.an[k].l=S.an[k].l.filter(l=>l.n>0);if(v>0)earn('Bêtes',v);return v;}
+function sellPreview(k,n){const L=S.an[k].l.slice().sort((a,b)=>b.a-a.a);let v=0,left=n;for(const l of L){if(left<=0)break;const t=Math.min(l.n,left);v+=t*animalValue(k,l)*(0.6+0.4*S.an[k].h/100)*BOOST();left-=t;}return v;}
 function sellLot(k,l){const v=l.n*animalValue(k,l)*(0.6+0.4*S.an[k].h/100)*BOOST();earn('Bêtes',v);S.an[k].l.splice(S.an[k].l.indexOf(l),1);return v;}
 function sellCows(n){const V=S.an.vache;n=Math.min(n,V.c.length);V.c.sort((a,b)=>b-a);V.c.splice(0,n);const v=n*1100*S.pr.viande*BOOST();earn('Bêtes',v);return v;}
 function sellLambs(){const O=S.an.brebis;let v=0;O.ag=O.ag.filter(l=>{if(l.a>=4){v+=l.n*150*S.pr.viande*BOOST();return false;}return true;});if(v)earn('Bêtes',v);return v;}

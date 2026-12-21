@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 74';
+const VERSION_TXT='version 76';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -106,6 +106,7 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
  const jc=$('#jCancel');if(jc)jc.onclick=()=>{const j=S.jobs.find(x=>x.pid===id);if(j){cancelJob(j);toast('Travail arrêté');bar();showParcel(id);}};
  const pp=$('#pPast');if(pp)pp.onclick=()=>{const L=pastList();const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);pastList();showParcel(id);};
  const pr=$('#pRent');if(pr)pr.onclick=()=>{rentAccept();say(null,'L',`${parName(id)} est loué : il est à toi pendant 9 ans !`);showParcel(id);};}
+let actPick=null;
 function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  if(act==='semis'&&!crop){const rot=P.prev;
   const ha=pc.ha,sk=SOILS[pc.soil].k;const own=t=>S.mach.some(m=>MC(m).ty===t);
@@ -120,8 +121,19 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  const ty=needType(act,P,crop);
  let h=`<h2>${ACTS[act].e} ${ACTS[act].n}${crop?' : '+CROPS[crop].n.toLowerCase():''} <small style="font-size:14px;opacity:.7">${parName(id)}, ${fmtHa(pc.ha)}</small></h2><p>${ACTS[act].d}. Il faut : <b>${TYE[ty]} ${TYN[ty]}</b>.</p>`;
  const rem=(act==='recolte'||act==='autochar')?remorqueFree([]):null;const remT=rem?S.mach.find(m=>MC(m).ty==='trac'&&!busy(m)):null;
+ // choix en deux temps : d'abord le tracteur, puis l'outil (si plusieurs possibilités)
+ const keyOf=c=>c.trac?'t'+c.trac.id:'s'+c.tool.id;const drivers=[...new Set(cs.map(keyOf))];let csShow=cs,pick='';
+ if(cs.length>1){if(!actPick||actPick.id!==id||actPick.act!==act)actPick={id,act,t:null,o:null};const AP=actPick;
+  const stat=m=>m.broken?'<span class="tag r">en panne</span>':busy(m)?'<span class="tag">au travail</span>':'';
+  if(drivers.length>1){pick+=`<h3>1. Choisis ton tracteur</h3><div class="cards2 pick">${drivers.map(dk=>{const c=cs.find(x=>keyOf(x)===dk);const m=c.trac||c.tool;const mc=MC(m);const okAny=cs.some(x=>keyOf(x)===dk&&!x.bad);
+   return`<button class="mc${AP.t===dk?' sel':''}${okAny?'':' off'}" data-pt="${dk}">${stat(m)}${machPic(mc,m.k,false,m)}<b>${mc.n}</b><small>${c.trac?chOf(m)+' ch':'automotrice'}${okAny?'':' · trop faible ici'}</small></button>`;}).join('')}</div>`;}
+  const t=AP.t||(drivers.length===1?drivers[0]:null);
+  if(t){const tools=[];for(const c of cs.filter(c=>keyOf(c)===t)){const j=tools.findIndex(x=>x.tool.k===c.tool.k);if(j<0)tools.push(c);else if((busy(tools[j].tool)||tools[j].tool.broken)&&!busy(c.tool)&&!c.tool.broken)tools[j]=c;}if(tools.length>1){pick+=`<h3>${drivers.length>1?'2. ':''}Choisis l’outil</h3><div class="cards2 pick">${tools.map(c=>{const mc=MC(c.tool);return`<button class="mc${AP.o===c.tool.id?' sel':''}${c.bad?' off':''}" data-po="${c.tool.id}">${stat(c.tool)}${machPic(mc,c.tool.k,false,c.tool)}<b>${mc.n}</b><small>${c.bad?'⚠️ '+c.bad.replace(/\(.*\)/,''):mc.w?fmtd(mc.w)+' m':''}</small></button>`;}).join('')}</div>`;csShow=AP.o?tools.filter(c=>c.tool.id===AP.o):[];}else csShow=tools;}
+  else csShow=[];
+  if(!csShow.length)pick+=`<p class="hint">${t?'Choisis l’outil à atteler.':'Choisis d’abord le tracteur qui va faire le travail.'}</p>`;
+  else if(pick)pick+=`<h3>${drivers.length>1?'3. ':''}Qui conduit ?</h3>`;}
  const rows=[];
- cs.forEach((c,k)=>{const used=[c.tool,c.trac].filter(Boolean);const bz=used.some(busy)||used.some(m=>m.broken);
+ csShow.forEach((c)=>{const k=cs.indexOf(c);const used=[c.tool,c.trac].filter(Boolean);const bz=used.some(busy)||used.some(m=>m.broken);
   let o={tool:c.tool,trac:c.trac,crop};let useRem=rem&&remT&&remT!==c.trac&&!MC(c.tool).self?null:(rem&&remT&&remT!==c.trac?rem:null);
   if(rem&&remT&&remT!==c.trac)useRem=rem;o.rem=useRem;const p=plan(act,id,Object.assign({},o,{who:'moi'}));const pw=plan(act,id,Object.assign({},o,{who:'ouv'}));
   const nm=(c.trac?MC(c.trac).n+' + ':'')+MC(c.tool).n;
@@ -136,7 +148,8 @@ function openAction(id,act,crop){const P=S.P[id],pc=PRC(id);
  else if(!okN)h+=`<p class="warn">Aucune de tes machines ne peut faire ce travail maintenant (trop lourde, occupée ou en panne) : regarde pourquoi ci-dessous, ou appelle l’entrepreneur.</p>`;
  else if(!meFree&&wFree>0)h+=`<p class="warn">Tu es déjà occupé(e) sur un autre travail : touche « 👨‍🌾 Ouvrier » pour qu’un ouvrier le fasse à ta place.</p>`;
  else if(!meFree)h+=`<p class="warn">Toi et tes ouvriers êtes tous occupés : attends un peu ou appelle l’entrepreneur.</p>`;
- openPanel(h+`<div class="list">${rows.join('')}</div><div class="btns"><button class="btn g" id="back">⬅️ Retour</button></div>`);
+ openPanel(h+pick+`<div class="list">${rows.join('')}</div><div class="btns"><button class="btn g" id="back">⬅️ Retour</button></div>`);
+ on('[data-pt]',d=>{actPick.t=d.pt;actPick.o=null;openAction(id,act,crop);});on('[data-po]',d=>{actPick.o=+d.po;openAction(id,act,crop);});
  $('#back').onclick=()=>act==='semis'&&crop?openAction(id,'semis'):showParcel(id);const gc=$('#goConc');if(gc)gc.onclick=()=>openMach('conc',ty);
  on('[data-rel]',d=>{const m=S.mach.find(x=>x.id===+d.rel);if(m)openUpg(m);});
  on('[data-k]',d=>{const c=cs[+d.k];const o={tool:c.tool,trac:c.trac,crop,who:d.w};if(rem&&remT&&remT!==c.trac){o.rem=rem;}
@@ -272,6 +285,11 @@ function bilanHtml(sel){const k0=S.mAbs,am=S.am||{};const k=sel!=null&&am[sel]?s
  <div class="cols2"><div class="box"><h4>Ce que la ferme coûte chaque mois, toute seule</h4>${fixed.map(x=>`<div class="ln"><span>${x[0]}</span><b class="ko">−${money(x[1])}</b></div>`).join('')}<div class="ln t"><span>Total</span><b class="ko">−${money(fixT)} L$</b></div></div>
  <div class="box"><h4>Ce qui rapporte tout seul chaque mois</h4>${auto.map(x=>`<div class="ln"><span>${x[0]}</span><b class="ok">+${money(x[1])}</b></div>`).join('')||'<small>Rien : pas encore de vaches ni de poules.</small>'}<div class="ln t"><span>Total</span><b class="ok">+${money(autoT)} L$</b></div></div></div>
  ${prev&&Object.keys(prev).length?`<p class="hint">Le mois dernier : ${net(k-1)>=0?'gagné':'perdu'} <b>${money(Math.abs(net(k-1)))} L$</b>. Chiffre d’affaires de ${year()} : <b>${money(S.stat.ca[year()]||0)} L$</b>.</p>`:''}`;}
+// vendre des bêtes : un seul réglage (− nombre +) au lieu d'un bouton par lot
+function sellCtl(k){const A=S.an[k];const tot=A.l.reduce((a,l)=>a+l.n,0);if(!tot)return'';const rd=SP[k].ready;const ready=rd?A.l.filter(l=>l.a>=rd).reduce((a,l)=>a+l.n,0):0;
+ if(!S.sellQ)S.sellQ={};let q=S.sellQ[k];if(!q||q>tot)q=S.sellQ[k]=Math.max(1,ready||Math.min(tot,SP[k].lot||1));
+ const st=k==='poule'?100:k==='porc'?10:1;
+ return`<div class="sellc">${ready?`<button class="btn s v" data-sq="${k}" data-q="${ready}">💰 Vendre les ${fmt(ready)} prêts (${money(sellPreview(k,ready))} L$)</button>`:''}<span class="stepq"><button class="btn s g" data-qm="${k}" data-d="${-st}">−</button><b>${fmt(q)}</b><button class="btn s g" data-qm="${k}" data-d="${st}">+</button><button class="btn s g" data-qm="${k}" data-d="all">tout</button></span><button class="btn s r" data-sq="${k}" data-q="${q}">Vendre ${fmt(q)}${k==='poule'?' (les plus vieilles)':' (les plus grands)'} · ${money(sellPreview(k,q))} L$</button></div>`;}
 // ---------- bêtes
 function pastCap(){const m=month(),L=pastList();if(!grazeSeason())return{L,ha:0,cows:0};const ha=L.reduce((a,id)=>a+PRC(id).ha*SOILS[PRC(id).soil].k,0);const herb=L.reduce((a,id)=>a+Math.max(0,S.P[id].herb-0.3)*PRC(id).ha,0);
  return{L,ha,herb,cows:Math.floor((GRASS[m]*ha*1000/30)/(18*0.92))};}
@@ -322,9 +340,9 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
  const tarie=V.c.filter(p=>p>=10).length;
  h+=''+card('vache',`<small>${tarie} taries (avant le vêlage) · ${V.hf.length} génisses (deviennent vaches à 2 ans) · environ ${fmt(milkDay)} L de lait par jour · ${fmt(milkDay*30)} L par mois · prix ${String(Math.round(milkPrice()*100)/100).replace('.',',')} L$/L</small>`,
   `<button class="btn s" data-buy="vache" data-n="1">+1 vache ${money(SP.vache.buy)}</button><button class="btn s" data-buy="vache" data-n="5">+5</button>${nCows()?`<button class="btn s r" data-sc="1">Vendre la plus vieille (${money(1100*S.pr.viande)})</button>`:''}`)+
- card('bbb',`<small>${A.bbb.l.map(l=>`${l.n} de ${Math.floor(l.a)} mois`).join(' · ')||'Aucune bête'}</small>`,`<button class="btn s" data-buy="bbb" data-n="1">+1 veau ${money(SP.bbb.buy)}</button><button class="btn s" data-buy="bbb" data-n="5">+5</button>${A.bbb.l.map((l,k)=>`<button class="btn s ${l.a>=18?'v':'g'}" data-sl="bbb" data-k="${k}">Vendre ${l.n} (${money(l.n*animalValue('bbb',l))})</button>`).join('')}`)+
- card('porc',`<small>${A.porc.l.map(l=>`${l.n} de ${(Math.round(l.a*10)/10).toLocaleString('fr-FR')} mois`).join(' · ')||'Aucun cochon'}</small>`,`<button class="btn s" data-buy="porc" data-n="1">+10 porcelets ${money(SP.porc.buy*10)}</button>${A.porc.l.map((l,k)=>`<button class="btn s ${l.a>=4?'v':'g'}" data-sl="porc" data-k="${k}">Vendre ${l.n} (${money(l.n*animalValue('porc',l))})</button>`).join('')}`)+
- card('poule',`<small>${fmt(S.eggs||0)} œufs par jour de jeu · vendus chaque jour (${String(Math.round(eggPrice()*100)/100).replace('.',',')} L$, 0,25 au magasin)</small>`,`<button class="btn s" data-buy="poule" data-n="1">+100 poules ${money(600)}</button>${A.poule.l.map((l,k)=>`<button class="btn s g" data-sl="poule" data-k="${k}">Vendre ${l.n} (${Math.floor(l.a)} mois)</button>`).join('')}`)+
+ card('bbb',`<small>${A.bbb.l.map(l=>`${l.n} de ${Math.floor(l.a)} mois`).join(' · ')||'Aucune bête'}</small>`,`<button class="btn s" data-buy="bbb" data-n="1">+1 veau ${money(SP.bbb.buy)}</button><button class="btn s" data-buy="bbb" data-n="5">+5</button>${sellCtl('bbb')}`)+
+ card('porc',`<small>${A.porc.l.map(l=>`${l.n} de ${(Math.round(l.a*10)/10).toLocaleString('fr-FR')} mois`).join(' · ')||'Aucun cochon'}</small>`,`<button class="btn s" data-buy="porc" data-n="1">+10 porcelets ${money(SP.porc.buy*10)}</button>${sellCtl('porc')}`)+
+ card('poule',`<small>${fmt(S.eggs||0)} œufs par jour de jeu · vendus chaque jour (${String(Math.round(eggPrice()*100)/100).replace('.',',')} L$, 0,25 au magasin)</small>`,`<button class="btn s" data-buy="poule" data-n="1">+100 poules ${money(600)}</button>${sellCtl('poule')}`)+
  card('brebis',`<small>${A.brebis.ag.map(l=>`${l.n} agneaux de ${Math.floor(l.a)} mois`).join(' · ')||''} ${S.stock.laine?'· '+fmt(S.stock.laine)+' kg de laine':''}</small>`,`<button class="btn s" data-buy="brebis" data-n="1">+5 brebis ${money(1000)}</button>${A.brebis.ag.some(l=>l.a>=4)?`<button class="btn s v" id="sLamb">Vendre les agneaux de 4 mois</button>`:''}`)+'';
 
  const sick=k=>nAn(k)&&A[k].h<60;
@@ -340,7 +358,8 @@ function openAnimals(focus){if(typeof focus!=='string'||!SP[focus])focus=null;co
  openPanel(h);on('[data-an]',d=>openAnimals(d.an));}
  on('[data-buy]',d=>{const e=buyAn(d.buy,+d.n);if(e)toast(e);else toast(SP[d.buy].e+' Bienvenue !');openAnimals(focus);hud();});
  on('[data-sc]',()=>{const v=sellCows(1);toast('Vendue '+money(v)+' L$');openAnimals(focus);hud();});
- on('[data-sl]',d=>{const l=S.an[d.sl].l[+d.k];const v=sellLot(d.sl,l);toast('Vendu '+money(v)+' L$');openAnimals(focus);hud();});
+ on('[data-sq]',d=>{const v=sellN(d.sq,+d.q);S.sellQ[d.sq]=0;toast('Vendu '+money(v)+' L$');openAnimals(focus);hud();});
+ on('[data-qm]',d=>{const k=d.qm;const tot=S.an[k].l.reduce((a,l)=>a+l.n,0);S.sellQ[k]=d.d==='all'?tot:Math.max(1,Math.min(tot,(S.sellQ[k]||1)+(+d.d)));openAnimals(focus);});
  on('[data-vet]',d=>{if(vet(d.vet))toast('🩺 Les bêtes sont soignées !');else toast('Pas assez de L$');openAnimals(focus);hud();});
  on('[data-pa]',d=>{const L=pastList();const id=+d.pa;if(!id)L.length=0;else{const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);}pastList();openAnimals(focus);});
  const sl=$('#sLamb');if(sl)sl.onclick=()=>{const v=sellLambs();toast('Vendu '+money(v)+' L$');openAnimals(focus);};
