@@ -261,7 +261,7 @@ function combos(act,id,crop){const P=S.P[id];const ty=needType(act,P,crop);const
 function remorqueFree(ex){return S.mach.filter(m=>MC(m).ty==='remorque'&&!busy(m)&&!ex.includes(m.id)).sort((a,b)=>MC(b).cap-MC(a).cap)[0];}
 // calcule la durée, le gasoil et le coût d'un travail
 function plan(act,id,o){const P=S.P[id],pc=PRC(id),ha=pc.ha;const travel=Math.max(0.15,pc.dist*0.05/20*2);
- if(o.eta){const ty=needType(act,P,o.crop);const per=act==='recolte'?ETA_REC[ty]:ACTS[act].eta;let cost=per*ha+extraCost(act,P,o.crop,ha);
+ if(o.eta){const ty=needType(act,P,o.crop);const per=act==='recolte'?ETA_REC[ty]:act==='semis'?(ETA_SEM[ty]||ACTS.semis.eta):ACTS[act].eta;let cost=per*ha+extraCost(act,P,o.crop,ha);
   const h=Math.max(2,ha/2.5+travel);return{h,cost,fuelH:0,wait:24+Math.floor(Math.random()*12),eta:1,tr:0};}
  const tool=o.tool,c=MC(tool),tr=o.trac;let rate=c.w*c.v/10*0.8;let fuelH=c.self?c.conso:MC(tr).conso;
  if(tr){const bk=BR[MC(tr).br];rate*=bk.vk;if(tr.up.gps)rate*=1.1;if(tr.up.jum)rate*=1.05;
@@ -276,6 +276,7 @@ function plan(act,id,o){const P=S.P[id],pc=PRC(id),ha=pc.ha;const travel=Math.ma
   if(o.rem){h*=1.04;note=`La ${MC(o.rem).n.toLowerCase()} suit et vide à la ferme`;}}
  const cost=extraCost(act,P,o.crop,ha)+fuelH*h*1.0+(o.who==='ouv'&&!S.freeW?18*h:0);
  return{h,cost,fuelH,trips,note,tr:travel/h/2};}
+const ETA_SEM={semoir:65,mono:95,plant:280};
 function extraCost(act,P,crop,ha){if(act==='semis')return CROPS[crop].seed*ha;return(ACTS[act].cost||0)*ha;}
 const workersBusy=()=>S.jobs.filter(j=>j.who==='ouv').length;
 const meBusy=()=>S.jobs.some(j=>j.who==='moi');
