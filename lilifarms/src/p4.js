@@ -259,6 +259,19 @@ function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);const im=AIMG[a.sp];
  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p[0],p[1],w*0.38,w*0.13,0,0,7);ctx.fill();
  if(!im||!im.complete||!im.naturalWidth)return;
  ctx.save();ctx.translate(p[0],p[1]);if(!a.d)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*0.97,w,h);ctx.restore();}
+const BDGI={};function bImg(n){let im=BDGI[n];if(!im){im=new Image();im.src="img/"+n+".webp";BDGI[n]=im;}return im;}
+const PCEN={};function parCenter(id){let c=PCEN[id];if(!c){const T=PRC(id).tiles;let sx=0,sy=0;for(const t of T){sx+=t%N+0.5;sy+=Math.floor(t/N)+0.5;}c=PCEN[id]=[sx/T.length,sy/T.length];}return c;}
+function badgeOf(id){const P=S.P[id];if(S.jobs.some(j=>j.pid===id))return null;
+ if(P.kind==='pre')return{ic:'i/herbe',bar:Math.min(1,(P.herb||0)/3.5),col:'#7cc65a'};
+ if(P.crop){const c=CROPS[P.crop];const ic='i/'+((c&&c.ic)||(P.crop==='maisg'?'mais':P.crop));if(c&&c.grass)return{ic,bar:Math.min(1,P.gr||0),col:'#7cc65a'};const g=P.gr||0;return{ic,bar:Math.min(1,g),col:g>=1?'#ffb300':'#43a047',ripe:g>=1};}
+ if(P.st==='herse')return{ic:'v/herse-f'};if(P.st==='lab')return{ic:'v/charrue-f'};if(P.st==='dech')return{ic:'v/dech-f'};
+ if(P.straw>0.5)return{ic:'i/paille'};return null;}
+function drawBadges(){const z=cam.z;const r=Math.max(16,21*z);
+ for(const id of ownIt()){const b=badgeOf(id);if(!b)continue;const c=parCenter(id);const p=P2(c[0],c[1]);const x=p[0],y=p[1]-r*0.4;if(x<-40||x>W+40||y<-40||y>H+40)continue;
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle=b.ripe?'#fff3c4':'rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();
+  if(b.ripe){ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+1+Math.sin(tnow*4)*1.5,0,7);ctx.stroke();}
+  const im=bImg(b.ic);if(im.complete&&im.naturalWidth){const k=Math.min(r*1.5/im.naturalWidth,r*1.5/im.naturalHeight);const w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,y-h/2,w,h);}
+  if(b.bar!=null){const bw=r*2.2,bh=Math.max(5,6*z),bx=x-bw/2,by=y+r+3;ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.roundRect(bx-2,by-2,bw+4,bh+4,4);ctx.fill();ctx.fillStyle='#dfe5da';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,3);ctx.fill();ctx.fillStyle=b.col;ctx.beginPath();ctx.roundRect(bx,by,Math.max(3,bw*b.bar),bh,3);ctx.fill();}}}
 function draw(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#4a8a34';ctx.fillRect(0,0,W,H);if(!S)return;clampCam();
  const REAL=ctx;
@@ -311,6 +324,8 @@ function draw(){
   for(let x=Math.max(0,s-N+1);x<=Math.min(N-1,s);x++){const y=s-x;if(!vis(x,y))continue;const i=idx(x,y);
    }
   const l=byD.get(s);if(l)for(const f of l)f();}
+ // badges d'état sur tes champs : culture + barre de croissance, ou dernier travail
+ if(z>0.35)drawBadges();
  // pluie, nuit
  const w=wxToday();
  if(w==='rain'||w==='storm'){ctx.strokeStyle='rgba(200,220,255,.45)';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<140;k++){const rx=(hash(k)*W+tnow*60*(1+hash(k+3)))%W,ry=(hash(k+9)*H+tnow*500*(1+hash(k)))%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+12);}ctx.stroke();ctx.fillStyle='rgba(40,60,90,.12)';ctx.fillRect(0,0,W,H);}
