@@ -1121,7 +1121,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 69';
+const VERSION_TXT='version 70';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1165,7 +1165,7 @@ function bar(){if(!S)return;const free=S.workers-workersBusy();
   const st=j.wait>0?`arrive dans ${hrs(j.wait)}`:j.pause?'en pause : '+JOBTXT[j.pause]:`${Math.round(j.prog*100)} %`;
   return`<button class="job${j.wait>0||j.pause?' wait':''}" data-j="${j.id}"><b>${a.e}</b>${parName(j.pid)}<small>${who} · ${st}</small><i style="width:${Math.round(j.prog*100)}%"></i></button>`;}).join('')+
  `<div class="job" style="background:rgba(255,255,255,.85)"><b>👨‍🌾</b>${free}/${S.workers} libres<small>${S.freeW>0?'ouvrier gratuit':'18 L$/h quand il travaille'}</small></div>`;
- $('#bar').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=S.jobs.find(x=>x.id==b.dataset.j);if(j){const pc=PRC(j.pid);focus(pc.cx,pc.cy);showParcel(j.pid);}});}
+ $('#bar').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=S.jobs.find(x=>x.id==b.dataset.j);if(j){const pc=PRC(j.pid);focus(pc.cx,pc.cy);(parcelBack=null,showParcel(j.pid));}});}
 // ---------- fenêtres
 // évite le « clic fantôme » : le doigt qui ouvre la fenêtre ne doit pas toucher un bouton de la fenêtre
 let pnOpenedAt=0;document.addEventListener('click',e=>{if(performance.now()-pnOpenedAt<450&&e.target.closest&&e.target.closest('#ov')){e.stopPropagation();e.preventDefault();}},true);
@@ -1199,6 +1199,7 @@ function statusHero(id){const P=S.P[id];const L=lookNow(id);const j=S.jobs.find(
  let h=`<div class="pstat${P.crop&&P.gr>=1?' ripe':''}"><img src="img/${ic}.webp" alt=""><div class="tx"><b>${big}</b>${sub?`<span>${sub}</span>`:''}${bar!=null?`<i class="pbar"><i style="width:${Math.round(bar*100)}%;background:${col}"></i></i>`:''}</div></div>`;
  if(j){const who=j.who==='eta'?'L’entrepreneur':j.who==='moi'?'Toi':'Un ouvrier';h+=`<div class="pjob"><img src="img/${j.who==='eta'?'i/eta':j.who==='moi'?'i/voisin':'i/ouvrier'}.webp" alt=""><div class="tx"><b>${ACTS[j.act].n} en cours</b><span>${j.wait>0?who+' arrive dans '+fmt(j.wait)+' h':who+' · '+Math.round(j.prog*100)+' %'}</span><i class="pbar"><i style="width:${Math.round(j.prog*100)}%;background:#2f74cc"></i></i></div><button class="btn r s" id="jCancel">Arrêter</button></div>`;}
  return h;}
+let parcelBack=null;
 function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
  let h=`<div class="phead">${fieldPic(id)}<div><h2>${parName(id)}</h2><small>${fmtHa(pc.ha)} · ${P.kind==='pre'?'prairie':'champ'} · ${own===1?'à toi':own===2?'loué ('+Math.max(0,Math.ceil((P.rentEnd-S.mAbs)/12))+' ans)':'à '+FARMERS[pc.owner]}</small></div></div>`;
  const info=[['Sol',`${SOILS[pc.soil].n} <small>(${SOILS[pc.soil].d})</small>`],['Distance',`${fmt(pc.dist*50)} m de la ferme`]];
@@ -1221,7 +1222,8 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
   if(S.sale&&S.sale.pid===id&&!S.sale.done)h+=`<p class="warn">📜 En vente publique chez le notaire : ${S.day>=S.sale.day?'aujourd’hui !':'dans '+(S.sale.day-S.day)+' jour(s) de jeu'}. Prix de départ ${money(S.sale.start)} L$.</p>`;
   else if(S.rent&&S.rent.pid===id)h+=`<p class="ok">🤝 ${FARMERS[pc.owner]} le loue : ${money(pc.ha*300)} L$ par an, pendant 9 ans.</p><div class="btns"><button class="btn v" id="pRent">Louer ce terrain</button></div>`;
   else h+=`<p>Ce terrain n’est pas à vendre. Les terres se vendent aux <b>ventes publiques</b> chez le notaire (🗺️ Terres).</p>`;}
- openPanel(h);sel=id;if(own)addNav([...ownIt()],id,showParcel,'Champ');
+ if(parcelBack)h+=`<div class="btns fb"><button class="btn g" id="pBack">⬅️ Retour aux terres</button></div>`;
+ openPanel(h);{const pb=$('#pBack');if(pb)pb.onclick=()=>{const f=parcelBack;parcelBack=null;f();};}sel=id;if(own)addNav([...ownIt()],id,showParcel,'Champ');
  on('[data-a]',d=>openAction(id,d.a));
  const jc=$('#jCancel');if(jc)jc.onclick=()=>{const j=S.jobs.find(x=>x.pid===id);if(j){cancelJob(j);toast('Travail arrêté');bar();showParcel(id);}};
  const pp=$('#pPast');if(pp)pp.onclick=()=>{const L=pastList();const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);pastList();showParcel(id);};
@@ -1510,7 +1512,7 @@ function openLand(){let h=`<h2>${fi('terres')} Terres et banque</h2><div class="
  const lc=loanCap();h+=`<div class="hero"><img src="img/i/banque.webp" alt=""><div><h3>Banque</h3><p>Tu peux encore emprunter <b>${money(lc)} L$</b> (70 % de ce que vaut ta ferme, moins tes dettes). Taux 3,5 %, remboursé chaque mois pendant 10 ans.</p><div class="btns">${[25000,50000,100000,250000].map(a=>`<button class="btn s" data-l="${a}" ${a<=lc?'':'disabled'}>Emprunter ${money(a)}</button>`).join('')}</div></div></div>`;
  if(S.loans.length)h+='<div class="cards2">'+S.loans.map((l,k)=>`<div class="mc pc"><img class="pic" src="img/i/pieces.webp" alt=""><b>Prêt de ${money(l.amt)} L$</b><small>Reste ${money(l.left)} L$ · ${money(l.pay)} L$ par mois</small><i class="wb"><i style="width:${Math.round((1-l.left/l.amt)*100)}%;background:#43a047"></i></i><button class="btn s g" data-rp="${k}" ${S.money>=l.left?'':'disabled'}>Tout rembourser</button></div>`).join('')+'</div>';
  openPanel(h);
- on('[data-v]',d=>{const pc=PRC(+d.v);closePanel();focus(pc.cx,pc.cy);setTimeout(()=>showParcel(+d.v),50);});
+ on('[data-v]',d=>{const pc=PRC(+d.v);closePanel();focus(pc.cx,pc.cy);setTimeout(()=>{parcelBack=openLand;showParcel(+d.v);},50);});
  on('[data-l]',d=>{if(takeLoan(+d.l))toast('🏦 +'+money(+d.l)+' L$');openLand();hud();});
  on('[data-rp]',d=>{repay(S.loans[+d.rp]);openLand();hud();});
  const r=$('#rent');if(r)r.onclick=()=>{const id=S.rent.pid;rentAccept();say(null,'L',`${parName(id)} est loué : il est à toi pendant 9 ans !`);openLand();};
@@ -1594,7 +1596,7 @@ cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;});
 cv.addEventListener('wheel',e=>{e.preventDefault();const nz=clamp(cam.z*(e.deltaY<0?1.12:1/1.12),0.3,2.4);cam.x=e.clientX-(e.clientX-cam.x)*nz/cam.z;cam.y=e.clientY-(e.clientY-cam.y)*nz/cam.z;cam.z=nz;},{passive:false});
 function tap(sx,sy){const[x,y]=s2t(sx,sy);if(!inb(x,y))return;const i=idx(x,y);
  // un bâtiment haut peut cacher la case : on regarde aussi un peu plus haut
- const id=M.par[i];if(id){showParcel(id);return;}
+ const id=M.par[i];if(id){parcelBack=null;showParcel(id);return;}
  for(const p of M.poi)if(x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h){({coop:()=>openMarket('vente'),marche:()=>openMarket('vente'),sucrerie:()=>openMarket('vente'),laiterie:()=>openMarket('vente'),notaire:openLand,conc:()=>openMach('conc'),abattoir:openAnimals}[p.k]||(()=>toast(p.e+' '+p.n)))();return;}
  if(M.ter[i]===4){const dx=x-YARD.x,dy=y-YARD.y;for(const k in BLD){const[a,b,w,d]=BLD[k].at;if(dx>=a&&dx<a+w&&dy>=b&&dy<b+d){if(k==='maison'){openMenu();return;}if(BLD[k].sp&&S.bld[k]){openAnimals(BLD[k].sp);return;}openBld(k);return;}}openBld();}}
 // ---------- joueurs et sauvegarde
@@ -1606,7 +1608,7 @@ function showHome(){if(S)save(true);S=null;closePanel();const profs=LS.get('lfar
  h.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{if(e.target.dataset.del){delProf(e.target.dataset.del);return;}PID=b.dataset.p;PROF=profs.find(p=>p.id===PID);LS.set('lfarm-last',PID);startFarm(false);});
  $('#newP').onclick=newProf;}
 function delProf(id){const profs=LS.get('lfarm-profiles',[]);const p=profs.find(p=>p.id===id);
- openPanel(`<h2>Supprimer ${avImg(p.av,40)} ${p.name} ?</h2><p>Sa ferme sera effacée.</p><button class="btn r" id="dY">Supprimer</button>`);
+ openPanel(`<h2>Supprimer ${avImg(p.av,40)} ${p.name} ?</h2><p>Sa ferme sera effacée.</p><div class="btns"><button class="btn g" id="dN">Non, garder</button><button class="btn r" id="dY">Supprimer</button></div>`);$('#dN').onclick=closePanel;
  $('#dY').onclick=()=>{LS.set('lfarm-profiles',profs.filter(q=>q.id!==id));try{localStorage.removeItem('lfarm-f-'+id);}catch(e){}closePanel();showHome();};}
 function newProf(){let av=AVID[0],diff=2;
  openPanel(`<h2>➕ Nouveau joueur</h2><input type="text" id="pName" maxlength="14" placeholder="Ton prénom"><h3>Ton avatar</h3><div class="avs">${AVID.map(a=>`<button data-a="${a}">${avImg(a,48)}</button>`).join('')}</div>
