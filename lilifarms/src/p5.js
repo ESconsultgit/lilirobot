@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 53';
+const VERSION_TXT='version 54';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -29,8 +29,8 @@ hooks.auction=()=>{if($('#home').hidden)openAuction();};
 function hud(){if(!S)return;const w=WX[wxToday()];const V=S.an.vache;
  $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}" id="cMoney" role="button">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
  `<button class="chip" id="cWx">${fi(wxToday(),'ic')} <small>${w[1]}</small></button>`+
- (nCows()?`<div class="chip">${fi('lait','ic')} ${fmt(S.stock.lait)} L <small>/ ${fmt(cap('tank'))}</small></div><div class="chip">${fi('animaux','ic')} ${nCows()} <small>${V.h>70?'😊':V.h>40?'😐':'🤒'}</small></div>`:'');
- $('#cWx').onclick=openWx;$('#cMoney').onclick=()=>openMarket('comptes');}
+ (nCows()?`<div class="chip${(S.milkD||0)<1?' neg':''}" id="cMilk" role="button" title="Lait produit chaque jour (le camion de la laiterie le prend chaque matin)">${fi('lait','ic')} ${fmt(S.milkD||0)} L<small>/jour · ${money((S.milkD||0)*milkPrice())} L$</small></div><div class="chip">${fi('animaux','ic')} ${nCows()} <small>${V.h>70?'😊':V.h>40?'😐':'🤒'}</small></div>`:'');
+ $('#cWx').onclick=openWx;$('#cMoney').onclick=()=>openMarket('comptes');const cm=$('#cMilk');if(cm)cm.onclick=()=>openAnimals('vache');}
 function side(){const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
  const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep',fi('dormir','ib'),'Dormir'],['bMach',fi('machines','ib'),'Machines'],['bAn',fi('animaux','ib'),'Animaux'],['bBld',fi('batiments','ib'),'Bâtiments'],['bMkt',fi('marche','ib'),'Marché'],['bLand',fi('terres','ib'),'Terres'],['bObj',fi('objectifs','ib'),'Objectifs'],['bHelp',fi('aide','ib'),'Aide'],['bMenu',fi('menu','ib'),'Menu']];
  $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small></button>`).join('');
