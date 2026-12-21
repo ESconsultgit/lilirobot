@@ -184,7 +184,7 @@ function animalsDay(){const rd=RD(),st=S.stock,A=S.an,dm=1/S.dpm;
  // brebis
  const O=A.brebis;if(O.n||O.ag.length){const s=forage((O.n*2+O.ag.reduce((a,l)=>a+l.n,0)*0.8)*rd,true);health(O,s,O.n>capSp('brebis'));for(const l of O.ag)l.a+=dm;st.fumier+=O.n*0.002*rd;killSome(null,'brebis');O.ms=s;}
  // fosse et fumière
- if(st.lisier>cap('fosse')){st.lisier=cap('fosse');pay('Amendes',300);hooks.alert('fosse','E','La fosse à lisier déborde ! Amende de 300 L$. Épands le lisier sur tes champs (💩) ou agrandis la fosse.');}
+ if(st.lisier>cap('fosse')){st.lisier=cap('fosse');pay('Amendes',300);hooks.alert('fosse','E','La fosse à lisier déborde ! Amende de 300 L$ chaque jour. Épands le lisier sur tes champs, fais-la vider par un voisin (🏠 Bâtiments → Fosse à lisier) ou agrandis-la.');}
  else if(st.lisier>cap('fosse')*0.85)hooks.alert('fosse85','L','La fosse à lisier est presque pleine : épands du lisier sur un champ ou une prairie.');
  if(st.fumier>cap('fumiere')){st.fumier=cap('fumiere');hooks.alert('fum','L','La fumière est pleine : épands le fumier sur un champ.');}
 }
@@ -330,7 +330,7 @@ function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=P
    txt=`est récolté : ${fmt(t)} t de ${PROD[c.pr].n.toLowerCase()} (${(Math.round(t/ha*10)/10).toLocaleString('fr-FR')} t/ha)`;if(c.st)txt+='. La paille est restée au champ : tu peux la presser';break;}
   case'presse':if(P.kind==='pre'){const t=P.cut/0.85;store('foin',t);txt=`a donné ${fmt(t)} t de foin (${Math.round(t/0.25)} balles)`;P.cut=0;P.dry=0;}
    else{const t=P.straw;store('paille',t);txt=`a donné ${fmt(t)} t de paille (${Math.round(t/0.3)} balles)`;P.straw=0;}break;
-  case'fauche':P.cut=Math.max(0,P.herb-0.4)*ha;P.herb=0.4;P.dry=0;txt='est fauché : fais sécher pour le foin, ou ramasse pour l’ensilage';break;
+  case'fauche':P.cut=Math.max(0,P.herb-0.4)*ha;P.herb=0.4;P.dry=0;P.fo=0;txt='est fauché : fais sécher pour le foin, ou ramasse pour l’ensilage';break;
   case'fane':P.dry+=12;txt='est fané';break;
   case'autochar':{const t=P.cut/0.35;store('ensil',t);P.cut=0;txt=`a donné ${fmt(t)} t d’ensilage d’herbe`;break;}
  }
@@ -370,7 +370,7 @@ function canAct(id,act){const P=S.P[id],m=month();
   case'desherb':if(!P.crop)return'Rien à désherber : il n’y a pas de culture';if(P.weed<0.05)return'Pas de mauvaises herbes';if(P.gr>=0.85)return'Trop tard, c’est presque mûr';break;
   case'rouler':if(!P.crop||P.gr>0.3||P.rolled)return'Seulement juste après le semis';break;
   case'engrais':if(P.crop&&(P.az||P.gr>=0.8))return P.az?'Déjà fait':'Trop tard';if(!P.crop&&P.fo)return'Déjà fait';break;
-  case'lisier':case'fumier':if(S.stock[act]<1)return act==='lisier'?'La fosse à lisier est vide':'Il n’y a pas de fumier';if(P.crop&&(P.az||P.gr>=0.6||CROPS[P.crop].cer&&act==='fumier'))return'Pas maintenant';if(!P.crop&&P.fo&&P.kind!=='pre')return'Déjà fait';if(P.kind==='pre'&&P.fo)return'Déjà fait cette année';break;
+  case'lisier':case'fumier':if(S.stock[act]<1)return act==='lisier'?'La fosse à lisier est vide':'Il n’y a pas de fumier';if(P.crop&&(P.az||P.gr>=0.6||CROPS[P.crop].cer&&act==='fumier'))return'Pas maintenant';if(!P.crop&&P.fo&&P.kind!=='pre')return'Déjà fait';if(P.kind==='pre'&&P.fo)return'Déjà fait : attends la prochaine fauche';break;
   case'labour':case'dech':if(P.crop)return'Il y a une culture';break;
  }
  if(wxToday()==='frost'&&['labour','dech','herse','semis'].includes(act))return'Il gèle : la terre est trop dure aujourd’hui';
@@ -411,3 +411,5 @@ function sellLambs(){const O=S.an.brebis;let v=0;O.ag=O.ag.filter(l=>{if(l.a>=4)
 function millGrain(t){if(!S.bld.moulin)return 0;let got=0;for(const k of['orge','ble','mais']){const u=Math.min(S.stock[k],t-got);S.stock[k]-=u;got+=u;}S.stock.aliment+=got;pay('Moulin',got*15);return got;}
 function buyAliment(t){const c=t*price('aliment');if(S.money<c)return false;pay('Aliment',c);S.stock.aliment+=t;return true;}
 function build(k){const b=BLD[k],l=S.bld[k]||0;const nx=b.lv[l+1];if(!nx)return'Niveau maximum';if(b.q&&S.q<b.q-1)return`Débloqué avec la quête « ${QUESTS[b.q-1].n} »`;if(S.money<nx[1])return'Pas assez de L$';pay('Bâtiments',nx[1]);S.bld[k]=l+1;return null;}
+
+function giveSlurry(){const v=Math.min(S.stock.lisier,150);const c=Math.round(v*4);if(v<1||S.money<c)return 0;pay('Lisier chez le voisin',c);S.stock.lisier-=v;return v;}
