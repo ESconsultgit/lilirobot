@@ -247,6 +247,10 @@ const upPrice=(m,u)=>UPG[u].p||Math.round(MC(m).p*UPG[u].pk/100)*100;
 // ================= TRAVAUX =================
 const SOWT={semoir:'semoir',mono:'mono',plant:'plant'};
 function sowWin(c){const m=month();if(c.sow.includes(m))return 1;if(c.ok.includes(m))return 0.85;return 0;}
+// cultures qu'on peut semer ce mois-ci (1 = bonne période, 0.85 = un peu tard)
+function sowNow(min){return cropsOpen().filter(k=>sowWin(CROPS[k])>=(min||0.85));}
+// prochain mois où on peut semer quelque chose
+function nextSowTxt(){const m=month();for(let d=1;d<=12;d++){const mm=(m+d)%12;const L=cropsOpen().filter(k=>CROPS[k].sow.includes(mm));if(L.length)return MOIS[mm]+' ('+L.slice(0,3).map(k=>CROPS[k].e+' '+CROPS[k].n.replace(/\s*\(.*\)/,'').toLowerCase()).join(', ')+')';}return'';}
 function cropsOpen(){return Object.keys(CROPS).filter(k=>!CROPS[k].leg||S.q>=6);}
 // la machine qu'il faut pour un travail sur une parcelle
 function needType(act,P,crop){if(act==='semis')return CROPS[crop].sem;if(act==='recolte')return CROPS[P.crop].rec;return ACTS[act].t;}
@@ -349,34 +353,37 @@ function nextStep(id){const P=S.P[id],m=month();
   if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de avril à octobre.'};}
  if(P.crop){const c=CROPS[P.crop];if(P.gr>=1&&c.rec)return{a:'recolte',t:`C’est mûr : récolte le ${c.n.toLowerCase()} !`};
   if(P.weed>0.3&&P.gr<0.8)return{a:'desherb',t:'Il y a des mauvaises herbes : désherbe.'};
-  if(!P.az&&P.gr<0.8&&m>=1&&m<=5&&!c.grass)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
+  if(c.grass)return{t:'L’herbe lève : quand elle sera bien installée, le champ deviendra une prairie à faucher.'};
+  if(!P.az&&P.gr<0.8&&m>=1&&m<=5)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer&&P.gr<0.6?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
   return{t:`Le ${c.n.toLowerCase()} pousse${c.rec?' : récolte vers '+MOIS[Math.round((m+(1-P.gr)*c.m))%12]:''}.`};}
- if(P.straw>0.5)return{a:'presse',alt:'labour',t:'La paille est au champ : presse-la, ou laboure pour l’enfouir.'};
- if(P.st==='chaume')return{a:'labour',alt:'dech',t:'Laboure (ou déchaume) le champ.'};
- if(!P.fo&&(S.stock.lisier>=PRC(id).ha*15||S.stock.fumier>=PRC(id).ha*12))return{a:S.stock.lisier>=PRC(id).ha*15?'lisier':'fumier',alt:'herse',t:'Épands le lisier ou le fumier de tes bêtes avant de semer : c’est gratuit et ça remplace l’engrais.'};
+ if(P.straw>0.5)return{a:'presse',alt:P.st==='chaume'?'labour':null,t:'La paille est au champ : presse-la, ou laboure pour l’enfouir.'};
+ if(P.st==='chaume')return{a:'labour',alt:'dech',t:'Laboure (ou déchaume) le champ pour préparer la terre.'};
+ if(!P.fo&&(S.stock.lisier>=PRC(id).ha*15||S.stock.fumier>=PRC(id).ha*12))return{a:S.stock.lisier>=PRC(id).ha*15?'lisier':'fumier',alt:P.st==='chaume'?'labour':P.st==='herse'?(sowNow().length?'semis':null):'herse',t:'Épands le lisier ou le fumier de tes bêtes avant de semer : c’est gratuit et ça remplace l’engrais.'};
  if(P.st==='lab'||P.st==='dech')return{a:'herse',t:'Herse pour préparer le semis.'};
- if(P.st==='herse'){const ok=cropsOpen().filter(k=>sowWin(CROPS[k])===1);
-  return ok.length?{a:'semis',t:'Le champ est prêt : sème ! Maintenant tu peux semer : '+ok.map(k=>CROPS[k].e+' '+CROPS[k].n.toLowerCase()).join(', ')+'.'}:{t:'Le champ est prêt. Attends la saison des semis (📖 Aide → calendrier).'};}
+ if(P.st==='herse'){const ok=sowNow(1),late=sowNow(0.85).filter(k=>!ok.includes(k));const L=k=>k.map(k=>CROPS[k].e+' '+CROPS[k].n.toLowerCase()).join(', ');
+  if(ok.length)return{a:'semis',t:'Le champ est prêt : sème ! C’est le bon moment pour : '+L(ok)+'.'};
+  if(late.length)return{a:'semis',t:'Le champ est prêt. Tu peux encore semer, un peu tard (la récolte sera plus petite) : '+L(late)+'. Sinon, attends '+nextSowTxt()+'.'};
+  return{t:'Le champ est prêt. Rien ne se sème ce mois-ci : attends '+nextSowTxt()+'. Ne refais pas le labour, la terre reste prête.'};}
  return{t:''};}
 // actions possibles sur une parcelle
 function actsFor(id){const P=S.P[id],a=[];
  if(P.kind==='pre'){if(P.cut>0){a.push('fane','presse','autochar');}else a.push('fauche');a.push('lisier','fumier','engrais','labour');return a;}
- if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb','engrais','lisier');a.push('recolte');return a;}
- if(P.straw>0.5)a.push('presse');if(P.st!=='herse')a.push('labour','dech');a.push('lisier','fumier','engrais');if(P.st!=='herse')a.push('herse');a.push('semis');return a;}
+ if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb');if(!CROPS[P.crop].grass)a.push('engrais','lisier','recolte');return a;}
+ if(P.straw>0.5)a.push('presse');if(P.st==='chaume')a.push('labour','dech');else if(P.st==='dech')a.push('labour');a.push('lisier','fumier','engrais');if(P.st!=='herse')a.push('herse');a.push('semis');return a;}
 function canAct(id,act){const P=S.P[id],m=month();
  if(S.jobs.some(j=>j.pid===id))return'Un travail est déjà en cours sur cette parcelle';
  switch(act){
   case'herse':if(P.st!=='lab'&&P.st!=='dech')return'Il faut d’abord labourer ou déchaumer';break;
-  case'semis':if(P.st!=='herse')return'Il faut d’abord herser';break;
+  case'semis':if(P.st!=='herse')return'Il faut d’abord herser';if(!sowNow().length)return'Rien ne se sème ce mois-ci. Prochains semis : '+nextSowTxt();break;
   case'recolte':if(!P.crop)return'Rien à récolter';if(P.gr<1){const ri=ripeInfo(id);return'Pas encore mûr'+(ri?' : '+ri.txt.replace('mûr ',''):'');}break;
   case'presse':if(P.kind==='pre'){if(!(P.cut>0))return'Il faut d’abord faucher';if(P.dry<24)return`L’herbe n’est pas encore sèche (${Math.round(P.dry/24*100)} %)`;}else if(!(P.straw>0.5))return'Pas de paille au champ';break;
   case'fane':case'autochar':if(!(P.cut>0))return'Il faut d’abord faucher';break;
-  case'fauche':if(P.herb<1)return'L’herbe est trop courte';break;
+  case'fauche':if(P.herb<1)return'L’herbe est trop courte';if(m<3||m>9)return'On ne fauche pas en hiver : l’herbe ne sécherait pas (d’avril à octobre)';break;
   case'desherb':if(!P.crop)return'Rien à désherber : il n’y a pas de culture';if(P.weed<0.05)return'Pas de mauvaises herbes';if(P.gr>=0.85)return'Trop tard, c’est presque mûr';break;
   case'rouler':if(!P.crop||P.gr>0.3||P.rolled)return'Seulement juste après le semis';break;
   case'engrais':if(P.crop&&(P.az||P.gr>=0.8))return P.az?'Déjà fait':'Trop tard';if(!P.crop&&P.fo)return'Déjà fait';break;
   case'lisier':case'fumier':if(S.stock[act]<1)return act==='lisier'?'La fosse à lisier est vide':'Il n’y a pas de fumier';if(P.crop&&(P.az||P.gr>=0.6||CROPS[P.crop].cer&&act==='fumier'))return'Pas maintenant';if(!P.crop&&P.fo&&P.kind!=='pre')return'Déjà fait';if(P.kind==='pre'&&P.fo)return'Déjà fait : attends la prochaine fauche';break;
-  case'labour':case'dech':if(P.crop)return'Il y a une culture';break;
+  case'labour':case'dech':if(P.crop)return'Il y a une culture';if(P.kind!=='pre'&&(P.st==='lab'||P.st==='herse'||act==='dech'&&P.st==='dech'))return P.st==='herse'?'Déjà hersé : le champ est prêt à semer':'Déjà fait';break;
  }
  if(wxToday()==='frost'&&['labour','dech','herse','semis'].includes(act))return'Il gèle : la terre est trop dure aujourd’hui';
  return null;}

@@ -626,6 +626,10 @@ const upPrice=(m,u)=>UPG[u].p||Math.round(MC(m).p*UPG[u].pk/100)*100;
 // ================= TRAVAUX =================
 const SOWT={semoir:'semoir',mono:'mono',plant:'plant'};
 function sowWin(c){const m=month();if(c.sow.includes(m))return 1;if(c.ok.includes(m))return 0.85;return 0;}
+// cultures qu'on peut semer ce mois-ci (1 = bonne période, 0.85 = un peu tard)
+function sowNow(min){return cropsOpen().filter(k=>sowWin(CROPS[k])>=(min||0.85));}
+// prochain mois où on peut semer quelque chose
+function nextSowTxt(){const m=month();for(let d=1;d<=12;d++){const mm=(m+d)%12;const L=cropsOpen().filter(k=>CROPS[k].sow.includes(mm));if(L.length)return MOIS[mm]+' ('+L.slice(0,3).map(k=>CROPS[k].e+' '+CROPS[k].n.replace(/\s*\(.*\)/,'').toLowerCase()).join(', ')+')';}return'';}
 function cropsOpen(){return Object.keys(CROPS).filter(k=>!CROPS[k].leg||S.q>=6);}
 // la machine qu'il faut pour un travail sur une parcelle
 function needType(act,P,crop){if(act==='semis')return CROPS[crop].sem;if(act==='recolte')return CROPS[P.crop].rec;return ACTS[act].t;}
@@ -728,34 +732,37 @@ function nextStep(id){const P=S.P[id],m=month();
   if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de avril à octobre.'};}
  if(P.crop){const c=CROPS[P.crop];if(P.gr>=1&&c.rec)return{a:'recolte',t:`C’est mûr : récolte le ${c.n.toLowerCase()} !`};
   if(P.weed>0.3&&P.gr<0.8)return{a:'desherb',t:'Il y a des mauvaises herbes : désherbe.'};
-  if(!P.az&&P.gr<0.8&&m>=1&&m<=5&&!c.grass)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
+  if(c.grass)return{t:'L’herbe lève : quand elle sera bien installée, le champ deviendra une prairie à faucher.'};
+  if(!P.az&&P.gr<0.8&&m>=1&&m<=5)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer&&P.gr<0.6?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
   return{t:`Le ${c.n.toLowerCase()} pousse${c.rec?' : récolte vers '+MOIS[Math.round((m+(1-P.gr)*c.m))%12]:''}.`};}
- if(P.straw>0.5)return{a:'presse',alt:'labour',t:'La paille est au champ : presse-la, ou laboure pour l’enfouir.'};
- if(P.st==='chaume')return{a:'labour',alt:'dech',t:'Laboure (ou déchaume) le champ.'};
- if(!P.fo&&(S.stock.lisier>=PRC(id).ha*15||S.stock.fumier>=PRC(id).ha*12))return{a:S.stock.lisier>=PRC(id).ha*15?'lisier':'fumier',alt:'herse',t:'Épands le lisier ou le fumier de tes bêtes avant de semer : c’est gratuit et ça remplace l’engrais.'};
+ if(P.straw>0.5)return{a:'presse',alt:P.st==='chaume'?'labour':null,t:'La paille est au champ : presse-la, ou laboure pour l’enfouir.'};
+ if(P.st==='chaume')return{a:'labour',alt:'dech',t:'Laboure (ou déchaume) le champ pour préparer la terre.'};
+ if(!P.fo&&(S.stock.lisier>=PRC(id).ha*15||S.stock.fumier>=PRC(id).ha*12))return{a:S.stock.lisier>=PRC(id).ha*15?'lisier':'fumier',alt:P.st==='chaume'?'labour':P.st==='herse'?(sowNow().length?'semis':null):'herse',t:'Épands le lisier ou le fumier de tes bêtes avant de semer : c’est gratuit et ça remplace l’engrais.'};
  if(P.st==='lab'||P.st==='dech')return{a:'herse',t:'Herse pour préparer le semis.'};
- if(P.st==='herse'){const ok=cropsOpen().filter(k=>sowWin(CROPS[k])===1);
-  return ok.length?{a:'semis',t:'Le champ est prêt : sème ! Maintenant tu peux semer : '+ok.map(k=>CROPS[k].e+' '+CROPS[k].n.toLowerCase()).join(', ')+'.'}:{t:'Le champ est prêt. Attends la saison des semis (📖 Aide → calendrier).'};}
+ if(P.st==='herse'){const ok=sowNow(1),late=sowNow(0.85).filter(k=>!ok.includes(k));const L=k=>k.map(k=>CROPS[k].e+' '+CROPS[k].n.toLowerCase()).join(', ');
+  if(ok.length)return{a:'semis',t:'Le champ est prêt : sème ! C’est le bon moment pour : '+L(ok)+'.'};
+  if(late.length)return{a:'semis',t:'Le champ est prêt. Tu peux encore semer, un peu tard (la récolte sera plus petite) : '+L(late)+'. Sinon, attends '+nextSowTxt()+'.'};
+  return{t:'Le champ est prêt. Rien ne se sème ce mois-ci : attends '+nextSowTxt()+'. Ne refais pas le labour, la terre reste prête.'};}
  return{t:''};}
 // actions possibles sur une parcelle
 function actsFor(id){const P=S.P[id],a=[];
  if(P.kind==='pre'){if(P.cut>0){a.push('fane','presse','autochar');}else a.push('fauche');a.push('lisier','fumier','engrais','labour');return a;}
- if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb','engrais','lisier');a.push('recolte');return a;}
- if(P.straw>0.5)a.push('presse');if(P.st!=='herse')a.push('labour','dech');a.push('lisier','fumier','engrais');if(P.st!=='herse')a.push('herse');a.push('semis');return a;}
+ if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb');if(!CROPS[P.crop].grass)a.push('engrais','lisier','recolte');return a;}
+ if(P.straw>0.5)a.push('presse');if(P.st==='chaume')a.push('labour','dech');else if(P.st==='dech')a.push('labour');a.push('lisier','fumier','engrais');if(P.st!=='herse')a.push('herse');a.push('semis');return a;}
 function canAct(id,act){const P=S.P[id],m=month();
  if(S.jobs.some(j=>j.pid===id))return'Un travail est déjà en cours sur cette parcelle';
  switch(act){
   case'herse':if(P.st!=='lab'&&P.st!=='dech')return'Il faut d’abord labourer ou déchaumer';break;
-  case'semis':if(P.st!=='herse')return'Il faut d’abord herser';break;
+  case'semis':if(P.st!=='herse')return'Il faut d’abord herser';if(!sowNow().length)return'Rien ne se sème ce mois-ci. Prochains semis : '+nextSowTxt();break;
   case'recolte':if(!P.crop)return'Rien à récolter';if(P.gr<1){const ri=ripeInfo(id);return'Pas encore mûr'+(ri?' : '+ri.txt.replace('mûr ',''):'');}break;
   case'presse':if(P.kind==='pre'){if(!(P.cut>0))return'Il faut d’abord faucher';if(P.dry<24)return`L’herbe n’est pas encore sèche (${Math.round(P.dry/24*100)} %)`;}else if(!(P.straw>0.5))return'Pas de paille au champ';break;
   case'fane':case'autochar':if(!(P.cut>0))return'Il faut d’abord faucher';break;
-  case'fauche':if(P.herb<1)return'L’herbe est trop courte';break;
+  case'fauche':if(P.herb<1)return'L’herbe est trop courte';if(m<3||m>9)return'On ne fauche pas en hiver : l’herbe ne sécherait pas (d’avril à octobre)';break;
   case'desherb':if(!P.crop)return'Rien à désherber : il n’y a pas de culture';if(P.weed<0.05)return'Pas de mauvaises herbes';if(P.gr>=0.85)return'Trop tard, c’est presque mûr';break;
   case'rouler':if(!P.crop||P.gr>0.3||P.rolled)return'Seulement juste après le semis';break;
   case'engrais':if(P.crop&&(P.az||P.gr>=0.8))return P.az?'Déjà fait':'Trop tard';if(!P.crop&&P.fo)return'Déjà fait';break;
   case'lisier':case'fumier':if(S.stock[act]<1)return act==='lisier'?'La fosse à lisier est vide':'Il n’y a pas de fumier';if(P.crop&&(P.az||P.gr>=0.6||CROPS[P.crop].cer&&act==='fumier'))return'Pas maintenant';if(!P.crop&&P.fo&&P.kind!=='pre')return'Déjà fait';if(P.kind==='pre'&&P.fo)return'Déjà fait : attends la prochaine fauche';break;
-  case'labour':case'dech':if(P.crop)return'Il y a une culture';break;
+  case'labour':case'dech':if(P.crop)return'Il y a une culture';if(P.kind!=='pre'&&(P.st==='lab'||P.st==='herse'||act==='dech'&&P.st==='dech'))return P.st==='herse'?'Déjà hersé : le champ est prêt à semer':'Déjà fait';break;
  }
  if(wxToday()==='frost'&&['labour','dech','herse','semis'].includes(act))return'Il gèle : la terre est trop dure aujourd’hui';
  return null;}
@@ -908,9 +915,11 @@ function drawField(x,y,i,L,soil){if(drawFieldTex(x,y,i,L))return;const z=cam.z,h
 const BLH={maison:16,hangar:20,grange:22,silo:0,moulin:26,atelier:14,etable:16,traite:12,tank:0,melange:0,couloir:6,fosse:0,fumiere:4,magasin:14,etableV:15,porcherie:12,poulailler:11,bergerie:12};
 const ROOF={maison:'#b8483d',hangar:'#8d9aa6',grange:'#9a4a32',moulin:'#7b5a3a',atelier:'#6f7b86',etable:'#9c3d33',traite:'#7a8590',magasin:'#e0569b',etableV:'#8a4a2c',porcherie:'#b8483d',poulailler:'#c07a2a',bergerie:'#7a6a50'};
 //SPR-START (généré par gemini/cut_bat.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
-const SPR={"etable":[760,487,379.6,3,0.528],"etable-2":[755,485,376.1,3,0.528],"etable-3":[755,531,377.0,3,0.529],"etable-4":[755,520,376.6,3,0.53],"etableV-2":[756,493,376.3,3,0.529],"hangar":[760,515,379.6,3,0.539],"hangar-2":[755,517,377.7,3,0.543],"hangar-3":[756,584,377.2,3,0.543],"hangar-4":[756,517,377.8,3,0.542],"hangar-5":[755,583,377.2,3,0.542],"etableV":[761,473,380.2,3,0.529],"porcherie":[760,484,379.7,3,0.544],"maison":[503,495,250.8,2,0.575],"grange":[503,450,251.5,2,0.576],"silo":[503,566,251.6,2,0.576],"atelier":[503,419,251.5,2,0.576],"traite":[503,439,251.3,2,0.575],"magasin":[503,459,251.4,2,0.575],"couloir":[502,352,251.0,2,0.576],"fosse":[503,351,251.6,2,0.575],"poulailler":[503,415,251.0,2,0.575],"bergerie":[503,412,251.3,2,0.576],"fumiere":[503,346,251.0,2,0.576],"biogaz":[502,364,250.9,2,0.576],"moulin":[249,249,124.0,1,0.545],"melange":[249,218,123.8,1,0.545],"tank":[249,186,124.2,1,0.547],"coop":[759,609,379.3,3,0.518],"conc":[761,455,380.7,3,0.525],"sucrerie":[760,571,380.1,3,0.542],"laiterie":[503,426,251.1,2,0.574],"notaire":[503,490,251.2,2,0.575],"marche":[503,370,251.4,2,0.575],"abattoir":[502,432,250.8,2,0.575],"eglise":[250,293,124.2,1,0.571],"cafe":[249,222,124.2,1,0.571],"maisonv":[250,237,124.8,1,0.572]};
+const SPR={"etable":[760,487,379.6,3,0.528],"etable-2":[755,485,376.1,3,0.528],"etable-3":[755,531,377.0,3,0.529],"etable-4":[755,520,376.6,3,0.53],"etableV-2":[756,493,376.3,3,0.529],"hangar":[760,515,379.6,3,0.539],"hangar-2":[755,517,377.7,3,0.543],"hangar-3":[756,584,377.2,3,0.543],"hangar-4":[756,517,377.8,3,0.542],"hangar-5":[755,583,377.2,3,0.542],"etableV":[761,473,380.2,3,0.529],"porcherie":[760,484,379.7,3,0.544],"maison":[503,495,250.8,2,0.575],"grange":[503,450,251.5,2,0.576],"silo":[503,566,251.6,2,0.576],"atelier":[503,419,251.5,2,0.576],"traite":[503,439,251.3,2,0.575],"magasin":[503,459,251.4,2,0.575],"couloir":[502,352,251.0,2,0.576],"fosse":[503,351,251.6,2,0.575],"poulailler":[503,415,251.0,2,0.575],"bergerie":[503,412,251.3,2,0.576],"fumiere":[503,346,251.0,2,0.576],"biogaz":[502,364,250.9,2,0.576],"moulin":[249,249,124.0,1,0.545],"melange":[249,218,123.8,1,0.545],"tank":[249,186,124.2,1,0.547],"coop":[759,609,379.3,3,0.518],"conc":[761,455,380.7,3,0.525],"sucrerie":[760,571,380.1,3,0.542],"laiterie":[503,426,251.1,2,0.574],"notaire":[503,490,251.2,2,0.575],"marche":[503,370,251.4,2,0.575],"abattoir":[502,432,250.8,2,0.575],"eglise":[250,293,124.2,1,0.571],"cafe":[249,222,124.2,1,0.571],"maisonv":[250,237,124.8,1,0.572],"grange-2":[498,503,248.9,2,0.573],"grange-3":[498,481,248.6,2,0.575],"traite-2":[500,435,249.9,2,0.575]};
 //SPR-END
-const BIMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp?v='+SPR[k][0]+'x'+SPR[k][1];BIMG[k]=im;}
+// images chargées seulement quand on en a besoin (pas toutes au démarrage)
+function lazyImgs(tbl,dir){return new Proxy({},{get(t,k){if(typeof k!=='string')return undefined;if(!t[k]){const m=tbl[k];if(!m)return undefined;const im=new Image();im.src=dir+k+'.webp?v='+m[0]+'x'+m[1];t[k]=im;}return t[k];}});}
+const BIMG=lazyImgs(SPR,'img/b/');
 // image Gemini d'un bâtiment : la pointe du bas de sa dalle sur le coin bas de sa place
 function bSprite(k,x,y){const m=SPR[k],im=BIMG[k];if(!m||!im||!im.complete||!im.naturalWidth)return null;
  const[w,h,ax,s,sl]=m;const z=cam.z,sx=TW*z/256,vf=(TH/TW)/sl;const p=P2(x+s,y+s);const dw=w*sx,dh=h*sx*vf;
@@ -973,7 +982,7 @@ const TOOLC={charrue:'#c0392b',dech:'#d35400',herse:'#e67e22',semoir:'#2e86c1',m
 //VEH-START (généré par gemini/cut_vehicules.py : [largeur, hauteur, x du centre au sol, y du centre au sol])
 const VEH={"robusto-1-f":[136,130,67.8,93.8],"robusto-2-f":[152,141,75.9,102.2],"robusto-3-f":[165,152,82.5,110.5],"robusto-4-f":[195,163,98.0,119.9],"robusto-1-b":[132,125,66.1,89.3],"robusto-2-b":[156,141,77.7,101.2],"robusto-3-b":[167,152,83.7,108.6],"robusto-4-b":[193,170,97.4,124.4],"lili-1-f":[131,128,65.6,92.6],"lili-2-f":[150,139,74.8,100.6],"lili-3-f":[171,166,85.2,121.9],"lili-4-f":[206,163,103.6,118.4],"lili-1-b":[130,124,64.8,88.4],"lili-2-b":[153,139,76.5,99.3],"lili-3-b":[179,161,89.2,115.6],"lili-4-b":[201,183,101.0,133.2],"bleuet-1-f":[133,130,66.0,94.0],"bleuet-2-f":[157,145,78.4,105.3],"bleuet-3-f":[173,159,86.7,115.6],"bleuet-4-f":[200,161,100.5,117.4],"bleuet-1-b":[131,126,65.6,90.2],"bleuet-2-b":[158,149,79.0,107.2],"bleuet-3-b":[175,163,87.1,117.1],"bleuet-4-b":[196,178,98.4,129.8],"titanor-1-f":[129,134,64.6,98.3],"titanor-2-f":[151,140,75.9,100.4],"titanor-3-f":[167,154,83.7,111.2],"titanor-4-f":[195,153,98.4,110.9],"titanor-1-b":[130,128,65.4,91.2],"titanor-2-b":[154,139,77.0,99.4],"titanor-3-b":[173,155,86.0,111.2],"titanor-4-b":[189,168,95.1,122.2],"charrue-f":[158,134,79.0,91.4],"dech-f":[172,116,86.7,83.7],"herse-f":[173,122,86.7,84.6],"semoir-f":[160,132,80.1,94.8],"charrue-b":[166,136,82.8,99.7],"dech-b":[173,126,86.4,91.4],"herse-b":[172,121,86.0,86.4],"semoir-b":[165,144,82.2,106.3],"mono-f":[174,132,87.0,96.5],"plant-f":[163,138,80.4,100.4],"rouleau-f":[166,118,82.8,85.0],"pulve-f":[159,154,79.8,104.6],"mono-b":[175,138,87.1,100.8],"plant-b":[159,147,79.4,105.0],"rouleau-b":[170,118,85.2,85.5],"pulve-b":[167,152,83.1,105.1],"engrais-f":[128,142,63.9,100.6],"lisier-f":[194,164,96.8,113.2],"fumier-f":[167,156,83.4,109.8],"remorque-f":[167,160,83.7,112.0],"engrais-b":[128,141,63.6,100.8],"lisier-b":[197,152,98.6,110.7],"fumier-b":[173,152,86.4,106.8],"remorque-b":[168,154,84.0,108.4],"fauche-f":[158,123,78.8,90.4],"fane-f":[177,115,88.8,82.9],"andain-f":[163,123,81.1,84.1],"presse-f":[158,140,81.1,101.6],"fauche-b":[158,120,79.4,85.4],"fane-b":[179,116,89.4,83.0],"andain-b":[163,128,81.6,90.4],"presse-b":[150,130,75.3,93.1],"autochar-f":[169,163,84.4,118.0],"arrBett-f":[170,158,84.9,115.5],"arrPdt-f":[177,142,88.6,105.2],"recLeg-f":[169,133,84.3,97.6],"autochar-b":[168,149,84.0,105.2],"arrBett-b":[172,143,85.6,99.2],"arrPdt-b":[176,143,87.9,100.8],"recLeg-b":[167,119,83.4,79.4],"mb5-f":[162,139,80.7,101.2],"mb7-f":[183,154,91.2,112.6],"mb9-f":[205,170,102.8,124.3],"es8-f":[163,165,81.1,121.8],"mb5-b":[165,119,82.2,84.2],"mb7-b":[181,132,90.3,93.2],"mb9-b":[199,146,98.6,101.7],"es8-b":[170,154,84.4,111.6],"ab6-f":[356,289,177.6,214.2],"ab6-b":[356,269,177.9,187.6]};
 //VEH-END
-const VIMG={};for(const k in VEH){const im=new Image();im.src='img/v/'+k+'.webp?v='+VEH[k][0]+'x'+VEH[k][1];VIMG[k]=im;}
+const VIMG=lazyImgs(VEH,'img/v/');
 const VSPR=0.235;
 const SELFK={ab6:0.72}; // planches dessinées plus grandes par Gemini // taille des images de véhicules (dans le repère déjà agrandi par VS)
 const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();
@@ -1136,7 +1145,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 80';
+const VERSION_TXT='version 81';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1222,9 +1231,10 @@ function showParcel(id){const P=S.P[id],pc=PRC(id);sel=id;const own=P.own;
   const j=S.jobs.find(x=>x.pid===id);
   if(!j&&helpLevel()>=1){const ns=nextStep(id);if(ns.t){const why=ns.a&&ACTS[ns.a]?canAct(id,ns.a):null;h+=`<div class="papyb sm"><img src="img/papy-explique.webp" alt=""><div>${ns.t}${ns.a&&ACTS[ns.a]&&!why?`<div class="btns"><button class="btn s" data-a="${ns.a}">${ACTS[ns.a].e} ${ACTS[ns.a].n} maintenant</button></div>`:''}${why?`<p class="kob" style="margin:6px 0 0">⏳ <b>Pas aujourd’hui :</b> ${why.charAt(0).toLowerCase()+why.slice(1)}.${/gèle/.test(why)?' Attends un jour sans gel (regarde la météo en haut), ou fais un autre travail en attendant.':''}</p>`:''}</div></div>`;}}
   h+=stepsHtml(id);
-  if(!j){const ns=helpLevel()>=1?nextStep(id):{};const L=actsFor(id).map(a=>[a,canAct(id,a)]);const ok=L.filter(x=>!x[1]),no=L.filter(x=>x[1]);
+  if(!j){const ns=helpLevel()>=1?nextStep(id):{};const L=actsFor(id).filter(a=>!(P.kind==='pre'&&a==='labour')).map(a=>[a,canAct(id,a)]);const ok=L.filter(x=>!x[1]),no=L.filter(x=>x[1]);
    h+=`<h3>Que faire ?</h3><div class="acts">${ok.map(([a])=>`<button data-a="${a}" class="${ns.a===a||ns.alt===a?'hint':''}"><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${ACTS[a].d}</small></button>`).join('')||`<p><small>Rien à faire pour l’instant${P.crop?' : attends que ça pousse !':' : regarde ci-dessous pourquoi.'}</small></p>`}</div>`;
    if(no.length)h+=`<details class="later"${no.some(x=>x[0]===ns.a)?' open':''}><summary>Pas maintenant (${no.length})</summary><div class="acts">${no.map(([a,why])=>`<button disabled><b>${ACTS[a].e}</b>${ACTS[a].n}<small>${why}</small></button>`).join('')}</div></details>`;}
+  if(!j&&P.kind==='pre'){const w=canAct(id,'labour');h+=`<details class="later"><summary>⚠️ Retourner la prairie</summary><p class="kob">Labourer une prairie la transforme en champ : toute l’herbe est perdue et il faudra tout recommencer (herser, semer…). À faire seulement si tu veux y mettre une culture.</p><div class="acts"><button data-a="labour"${w?' disabled':''}><b>${ACTS.labour.e}</b>Labourer la prairie<small>${w||'Elle devient un champ'}</small></button></div></details>`;}
   if(P.kind==='pre')h+=`<div class="btns"><button class="btn ${pastList().includes(id)?'v':'g'} s" id="pPast">${pastList().includes(id)?'✅ Les vaches pâturent ici (avril à octobre)':'🐄 Mettre les vaches à pâturer ici'}</button></div>`;
   if(P.kind!=='pre'){if(P.crop&&CROPS[P.crop].y)info.push(['Rendement prévu',`${(Math.round(estYield(id)*10)/10).toLocaleString('fr-FR')} t/ha`]);
    info.push(['Mauvaises herbes',`${wbar(P.weed,false)} ${pct(P.weed)}`],['Fumure de fond',P.fo?'✅ faite':'⬜ pas encore'],['Azote',P.az?'✅ fait':'⬜ pas encore']);
@@ -1506,20 +1516,21 @@ function slurryBox(){const v=S.stock.lisier,c=cap('fosse'),g=Math.min(v,150);
  return`<h3>${fi('pulveJet')} Que faire du lisier ?</h3>${gauge('Dans la fosse',v,c,'','m³')}<ul class="tips"><li><b>L’épandre sur tes champs</b> (gratuit, c’est un très bon engrais) : 30 m³ par hectare. Avec la tonne à lisier, ou l’entrepreneur. On peut en mettre avant de semer, au printemps sur les cultures qui poussent (sauf le blé et l’orge déjà grands), et sur les prairies <b>après chaque fauche</b>.</li><li><b>Agrandir la fosse</b> pour avoir plus de place.</li><li><b>Le faire emporter par un voisin</b> : il prend jusqu’à 150 m³, il faut payer le transport (4 L$ par m³).</li></ul>
  <button class="btn s ${v>c*0.7?'':'g'}" id="gSl" ${g>=1&&S.money>=g*4?'':'disabled'}>🚛 Le voisin emporte ${fmt(g)} m³ (${money(g*4)} L$)</button>`;}
 const bImgK=(k,l)=>SPR[k+'-'+l]?k+'-'+l:k;
+const bSrc=n=>'img/b/'+n+'.webp'+(SPR[n]?'?v='+SPR[n][0]+'x'+SPR[n][1]:'');
 const BDESC={maison:'Ta maison : c’est ici que tu habites avec Papy Jules.',hangar:'Range tes machines à l’abri. Une machine qui reste dehors sous la pluie s’use 2 fois plus vite.',grange:'Garde la paille et le foin au sec pour l’hiver.',silo:'Garde le blé, l’orge, le colza et le maïs. Tu peux attendre que le prix monte pour vendre.',moulin:'Transforme ton orge, ton blé et ton maïs en aliment pour les bêtes : plus besoin de l’acheter.',atelier:'Avec un atelier, réparer tes machines coûte 2 fois moins cher qu’au garage.',
  etable:'La maison des vaches laitières. Plus elle est grande, plus tu peux avoir de vaches.',traite:'C’est ici qu’on trait les vaches, matin et soir. Le robot de traite trait tout seul et donne 10 % de lait en plus.',tank:'Une grande cuve qui garde le lait bien froid. Le camion de la laiterie passe chaque matin pour le vider.',melange:'Mélange l’ensilage, le foin et l’aliment pour faire une ration parfaite : 8 % de lait en plus.',couloir:'Un grand silo à plat où l’on tasse l’ensilage d’herbe et de maïs pour l’hiver.',fosse:'Récupère le lisier des étables. Quand elle est pleine, il faut l’épandre sur les champs.',fumiere:'Récupère le fumier (la paille sale). On l’épand ensuite sur les champs.',magasin:'Ton propre magasin : il vend tes œufs, ton lait, tes pommes de terre et tes légumes au meilleur prix.',etableV:'La maison des Blanc-Bleu Belge élevés pour la viande.',porcherie:'La maison des cochons.',poulailler:'La maison des poules pondeuses, avec un petit parc dehors.',bergerie:'La maison des brebis et des agneaux.'};
 function openBld(focusK){
  const info=k=>{const b=BLD[k],l=S.bld[k]||0,nx=b.lv[l+1],lock=b.q&&S.q<b.q-1,nm=b.names?b.names[Math.max(0,l-1)]:b.n;return{b,l,nx,lock,nm};};
  const capTxt=(b,v)=>b.u?`${fmt(v)} ${b.u}`:'';
  if(focusK&&BLD[focusK]){const k=focusK,{b,l,nx,lock,nm}=info(k);
-  const rows=b.lv.slice(1).map((v,i)=>[`<span class="lvi"><img src="img/b/${bImgK(k,i+1)}.webp" alt="">${i+1===l?'➡️ ':''}Niveau ${i+1}${b.names?' · '+b.names[i]:''}</span>`,`${b.u?capTxt(b,v[0])+' · ':''}${v[1]?money(v[1])+' L$':'gratuit'}${i+1<=l?' ✅':''}`]);
-  openPanel(fiche(`<img class="pic" src="img/b/${bImgK(k,Math.max(1,l))}.webp" alt="">${nx&&SPR[k+'-'+(l+1)]?`<span class="nextlv"><img src="img/b/${k}-${l+1}.webp" alt=""><small>Niveau ${l+1}</small></span>`:''}`,nm,`${l?'Niveau '+l+' '+'★'.repeat(l):'Pas encore construit'}${l&&b.u?' · capacité '+capTxt(b,b.lv[l][0]):''}`,`<p>${BDESC[k]||b.d||''}</p>${b.d&&BDESC[k]&&!BDESC[k].includes(b.d)?`<p><small>${b.d}</small></p>`:''}${rowsT(rows)}${lock?`<p class="kob">🔒 Débloqué avec la quête ${b.q}.</p>`:''}${k==='fosse'&&l?slurryBox():''}`,
+  const rows=b.lv.slice(1).map((v,i)=>[`<span class="lvi"><img src="${bSrc(bImgK(k,i+1))}" alt="">${i+1===l?'➡️ ':''}Niveau ${i+1}${b.names?' · '+b.names[i]:''}</span>`,`${b.u?capTxt(b,v[0])+' · ':''}${v[1]?money(v[1])+' L$':'gratuit'}${i+1<=l?' ✅':''}`]);
+  openPanel(fiche(`<img class="pic" src="${bSrc(bImgK(k,Math.max(1,l)))}" alt="">${nx&&SPR[k+'-'+(l+1)]?`<span class="nextlv"><img src="${bSrc(k+'-'+(l+1))}" alt=""><small>Niveau ${l+1}</small></span>`:''}`,nm,`${l?'Niveau '+l+' '+'★'.repeat(l):'Pas encore construit'}${l&&b.u?' · capacité '+capTxt(b,b.lv[l][0]):''}`,`<p>${BDESC[k]||b.d||''}</p>${b.d&&BDESC[k]&&!BDESC[k].includes(b.d)?`<p><small>${b.d}</small></p>`:''}${rowsT(rows)}${lock?`<p class="kob">🔒 Débloqué avec la quête ${b.q}.</p>`:''}${k==='fosse'&&l?slurryBox():''}`,
    nx&&!lock?`<button class="btn" id="bld" ${S.money>=nx[1]?'':'disabled'}>${l?'Agrandir':'Construire'} ${money(nx[1])} L$</button>`:(nx?'':'<b class="ok">Niveau maximum ✨</b>'),1));zoomable();addNav(Object.keys(BLD),k,openBld);
   const gs=$('#gSl');if(gs)gs.onclick=()=>{const v=giveSlurry();if(v)toast('🚛 Le voisin a emporté '+fmt(v)+' m³ de lisier');else toast('Pas assez de L$');openBld(k);hud();};
   $('#back').onclick=()=>openBld();const bb=$('#bld');if(bb)bb.onclick=()=>{const e=build(k);if(e)toast(e);else{toast('🏗️ '+b.n+' : c’est construit !');if(k==='magasin')say(null,'L','Le magasin est ouvert ! Il vend chaque jour un peu d’œufs, de lait, de pommes de terre et de légumes au meilleur prix.');}openBld(k);hud();};return;}
  let h=`<h2>${fi('batiments')} Bâtiments de la ferme</h2><p>Touche un bâtiment pour voir à quoi il sert et l’agrandir.</p><div class="cards2">`;
  for(const k in BLD){const {b,l,nx,lock,nm}=info(k);
-  h+=`<button class="mc${lock?' lock':''}${l?'':' off'}" data-bk="${k}"><img class="pic" src="img/b/${bImgK(k,Math.max(1,l))}.webp" alt=""><b>${nm}</b><small>${l?'★'.repeat(l)+(l&&b.u?' · '+capTxt(b,b.lv[l][0]):''):'pas construit'}</small>${nx&&!lock?`<span class="pr${S.money>=nx[1]?'':' no'}">${l?'⬆️ ':''}${money(nx[1])} L$</span>`:lock?'<span class="pr no">🔒 quête '+b.q+'</span>':''}</button>`;}
+  h+=`<button class="mc${lock?' lock':''}${l?'':' off'}" data-bk="${k}"><img class="pic" src="${bSrc(bImgK(k,Math.max(1,l)))}" alt=""><b>${nm}</b><small>${l?'★'.repeat(l)+(l&&b.u?' · '+capTxt(b,b.lv[l][0]):''):'pas construit'}</small>${nx&&!lock?`<span class="pr${S.money>=nx[1]?'':' no'}">${l?'⬆️ ':''}${money(nx[1])} L$</span>`:lock?'<span class="pr no">🔒 quête '+b.q+'</span>':''}</button>`;}
  openPanel(h+'</div>');on('[data-bk]',d=>openBld(d.bk));}
 // ---------- marché
 const prTxt=pr=>pr<10?String(Math.round(pr*100)/100).replace('.',','):fmt(pr);
@@ -1709,7 +1720,7 @@ function emoize(root){if(!root)return;const w=document.createTreeWalker(root,Nod
  while(n=w.nextNode()){EMORX.lastIndex=0;if(EMORX.test(n.nodeValue)&&!n.parentNode.closest('select,option,textarea,canvas,#tip'))todo.push(n);}
  for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
 new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1)emoize(nd);else if(nd.nodeType===3&&nd.parentNode)emoize(nd.parentNode);}).observe(document.body,{childList:true,subtree:true});
-if(DEV)window.__T=()=>({S,M,advance,sellOps,sellNudge,side,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
+if(DEV)window.__T=()=>({S,M,actsFor,canAct,month,CROPS,ownIt,advance,sellOps,sellNudge,side,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
 (function(){let rp=null;try{rp=sessionStorage.getItem('lfarm-resume');sessionStorage.removeItem('lfarm-resume');}catch(e){}
  const profs=LS.get('lfarm-profiles',[]);const pr=rp&&profs.find(p=>p.id===rp);
  if(pr){PID=pr.id;PROF=pr;LS.set('lfarm-last',PID);$('#home').hidden=true;startFarm(false);}else showHome();})();requestAnimationFrame(loop);

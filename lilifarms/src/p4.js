@@ -108,7 +108,9 @@ const ROOF={maison:'#b8483d',hangar:'#8d9aa6',grange:'#9a4a32',moulin:'#7b5a3a',
 //SPR-START (généré par gemini/cut_bat.py : [largeur, hauteur, x de la pointe du bas, cases, pente])
 const SPR=__SPR__;
 //SPR-END
-const BIMG={};for(const k in SPR){const im=new Image();im.src='img/b/'+k+'.webp?v='+SPR[k][0]+'x'+SPR[k][1];BIMG[k]=im;}
+// images chargées seulement quand on en a besoin (pas toutes au démarrage)
+function lazyImgs(tbl,dir){return new Proxy({},{get(t,k){if(typeof k!=='string')return undefined;if(!t[k]){const m=tbl[k];if(!m)return undefined;const im=new Image();im.src=dir+k+'.webp?v='+m[0]+'x'+m[1];t[k]=im;}return t[k];}});}
+const BIMG=lazyImgs(SPR,'img/b/');
 // image Gemini d'un bâtiment : la pointe du bas de sa dalle sur le coin bas de sa place
 function bSprite(k,x,y){const m=SPR[k],im=BIMG[k];if(!m||!im||!im.complete||!im.naturalWidth)return null;
  const[w,h,ax,s,sl]=m;const z=cam.z,sx=TW*z/256,vf=(TH/TW)/sl;const p=P2(x+s,y+s);const dw=w*sx,dh=h*sx*vf;
@@ -171,7 +173,7 @@ const TOOLC={charrue:'#c0392b',dech:'#d35400',herse:'#e67e22',semoir:'#2e86c1',m
 //VEH-START (généré par gemini/cut_vehicules.py : [largeur, hauteur, x du centre au sol, y du centre au sol])
 const VEH=__VEH__;
 //VEH-END
-const VIMG={};for(const k in VEH){const im=new Image();im.src='img/v/'+k+'.webp?v='+VEH[k][0]+'x'+VEH[k][1];VIMG[k]=im;}
+const VIMG=lazyImgs(VEH,'img/v/');
 const VSPR=0.235;
 const SELFK={ab6:0.72}; // planches dessinées plus grandes par Gemini // taille des images de véhicules (dans le repère déjà agrandi par VS)
 const CANF=(()=>{try{return'filter'in document.createElement('canvas').getContext('2d');}catch(e){return false;}})();

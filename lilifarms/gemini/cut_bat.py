@@ -33,6 +33,7 @@ PLANCHES = {
     'maison-grange.jpg': (2, ['maison', 'grange']),
     'silos-atelier.jpg': (2, ['silo', 'atelier']),
     'traite-magasin.jpg': (2, ['traite', 'magasin']),
+    'grange-traite-2.jpg': (2, ['grange-2', 'grange-3', 'traite-2']),
     'couloir-fosse.jpg': (2, ['couloir', 'fosse']),
     'poulailler-bergerie.jpg': (2, ['poulailler', 'bergerie']),
     'fumiere-biogaz.jpg': (2, ['fumiere', 'biogaz']),
@@ -104,8 +105,13 @@ def main(debug=False):
     os.makedirs(OUT, exist_ok=True)
     if debug:
         os.makedirs(DBG, exist_ok=True)
+    # python3 cut_bat.py planche.jpg ... : ne refait que ces planches (les autres sprites restent)
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
     meta = {}
+    if only and os.path.exists(os.path.join(OUT, 'sprites.json')):
+        meta = json.load(open(os.path.join(OUT, 'sprites.json')))
     for fn, (size, names) in PLANCHES.items():
+        if only and fn not in only: continue
         p = os.path.join(SRC, fn)
         if not os.path.exists(p):
             print('manque', fn); continue
