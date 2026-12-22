@@ -183,6 +183,58 @@ details.later{margin:6px 0}details.later summary{cursor:pointer;color:#667;font-
 .cards2.pick{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cards2.pick .mc .pic{height:70px}.cards2.pick .mc.sel{border-color:#2f74cc;box-shadow:0 0 0 3px rgba(47,116,204,.25);background:linear-gradient(#fff,#e8f1ff)}
 .lvi{display:flex;align-items:center;gap:8px}.lvi img{width:54px;height:40px;object-fit:contain}.fiche .big .nextlv{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.9);border-radius:12px;padding:4px;text-align:center;transform:rotate(2deg);box-shadow:0 2px 6px rgba(0,0,0,.2)}.nextlv img{height:64px;display:block}.nextlv small{font-size:10px;font-weight:800;color:#2f74cc}
 .chip.ach{padding:2px 8px 2px 4px;gap:3px}.chip.ach img{height:26px;width:auto;margin:-2px 0}
+
+/* petits écrans (téléphone fermé, paysage bas) : tout plus serré pour moins défiler */
+@media (max-width:560px),(max-height:560px){
+.ov{padding:4px}
+.pn{border-radius:14px;padding:6px 10px 10px;width:100%}
+.pn h2{font-size:18px;margin-bottom:4px}
+.pn h3{font-size:14px;margin:8px 0 3px}
+.pn p{font-size:13px;line-height:1.3}
+.navb{margin:-2px 46px 2px 0;gap:4px}
+.navb button{width:32px;height:32px;font-size:20px}
+.navb span{min-width:34px;font-size:11px}
+table.spec{margin:4px 0;font-size:13px}
+table.spec td{padding:3px 6px}
+.kv{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
+.kv>div{padding:3px 8px;font-size:13px;border-radius:9px}
+.fiche{gap:12px;padding-top:6px}
+.fiche .info h2{margin:0 0 2px}
+.fiche .sub{margin-bottom:4px;font-size:13px}
+.fiche .big{min-height:0;padding:6px;border-radius:24px 14px 28px 16px}
+.fiche .big .pic{max-height:130px;margin:-14px 0 -2px 0}
+.fiche .big .pic2{height:42px;right:-6px;bottom:-8px}
+.fiche .big .nextlv img{height:40px}
+.btns{gap:4px;margin:4px 0}
+.btn{padding:6px 10px;font-size:13px}
+}
+/* paysage bas : image à gauche, étroite, le texte à côté */
+@media (max-height:560px) and (orientation:landscape){
+.fiche{flex-wrap:nowrap}
+.fiche .big{flex:0 0 32%;max-width:32%;position:sticky;top:0}
+.fiche .big .pic{max-height:150px}
+.fiche .info{flex:1 1 auto;min-width:0}
+}
+/* portrait étroit : petite image en haut */
+@media (max-width:560px) and (orientation:portrait){
+.fiche .big{flex:1 1 100%;max-width:none}
+.fiche .big .pic{max-height:110px;width:auto;max-width:100%}
+}
+
+@media (max-width:560px),(max-height:560px){
+.phead{gap:8px;margin-bottom:4px}.phead .fld,.phead .pic{width:64px;height:48px}.phead .fld img{height:38px}.phead small{font-size:12px}
+.pstat,.pjob{gap:8px;padding:4px 10px;margin:4px 0;border-radius:14px}
+.pstat>img,.pjob>img{width:44px;height:40px}
+.pstat b,.pjob b{font-size:15px}.pstat span,.pjob span{font-size:12px;margin:1px 0}
+.papyb{gap:8px;padding:5px 10px;margin:4px 0;border-radius:14px}.papyb img,.papyb.sm img{width:auto;height:44px}
+.hero{gap:8px;padding:5px 10px;margin:4px 0;border-radius:14px}.hero>img{width:64px;max-height:56px}
+.acts{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px}
+.acts button{min-height:0;padding:4px 6px;border-radius:12px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center}.acts button b{grid-row:span 2}
+.acts button b .fi{height:24px}.acts button small{font-size:10px}
+.stepper{margin:4px 2px}.papyb .btn img{height:22px;width:auto;vertical-align:middle}.papyb .btns{margin:3px 0 0}
+.lvi img{width:40px;height:28px}
+.cards2{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 8px}.mc{padding:4px 5px 6px;border-radius:13px}.mc .pic{height:62px}.mc b{font-size:13px}.mc small{font-size:10.5px}.mc .pr{padding:2px 7px;font-size:11.5px;margin-top:2px}.mc .lg{height:16px}
+}
 </style>
 </head>
 <body>
