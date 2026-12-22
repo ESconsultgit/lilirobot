@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 87';
+const VERSION_TXT='version 88';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -26,11 +26,18 @@ hooks.win=q=>{save(true);setTimeout(()=>openWin(q),300);};
 hooks.done=()=>{bar();};
 hooks.auction=()=>{if($('#home').hidden)openAuction();};
 // ---------- haut de l'écran et boutons
+// un petit indicateur par sorte de bêtes (nombre + santé) et un pour les réserves de nourriture
+const moodE=h=>h>70?'😊':h>40?'😐':'🤒';
+function animChips(){let h='';for(const k in SP){const n=nAn(k);if(!n)continue;const a=S.an[k];
+  h+=`<button class="chip ach${a.h<=40?' neg':''}" data-sp="${k}" title="${SP[k].n} : ${n} · santé ${Math.round(a.h)} %"><img src="img/a/${k}.webp" alt="">${fmt(n)}<small>${moodE(a.h)}</small></button>`;}
+ if(!h)return'';const f=feedPlan();const d=Math.min(f.fromStock>0?f.fDays:Infinity,f.aDays,f.litter?f.pDays:Infinity);
+ if(isFinite(d))h+=`<button class="chip${d<7?' neg':''}" id="cRes" title="Combien de jours les bêtes peuvent encore manger avec les réserves">${fi('foin','ic')} ${d>=365?'1 an +':fmt(Math.floor(d))+' j'}<small>${d<7?'⚠️':''}</small></button>`;
+ return h;}
 function hud(){if(!S)return;const w=WX[wxToday()];const V=S.an.vache;
  $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}" id="cMoney" role="button">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
  `<button class="chip" id="cWx">${fi(wxToday(),'ic')} <small>${w[1]}</small></button>`+
- (nCows()?`<div class="chip${(S.milkD||0)<1?' neg':''}" id="cMilk" role="button" title="Lait produit chaque jour (le camion de la laiterie le prend chaque matin)">${fi('lait','ic')} ${fmt(S.milkD||0)} L<small>/jour · ${money((S.milkD||0)*milkPrice())} L$</small></div><div class="chip">${fi('animaux','ic')} ${nCows()} <small>${V.h>70?'😊':V.h>40?'😐':'🤒'}</small></div>`:'');
- $('#cWx').onclick=openWx;$('#cMoney').onclick=()=>{S.bilSel=null;openMarket('comptes');};const cm=$('#cMilk');if(cm)cm.onclick=()=>openAnimals('vache');}
+ (nCows()?`<div class="chip${(S.milkD||0)<1?' neg':''}" id="cMilk" role="button" title="Lait produit chaque jour (le camion de la laiterie le prend chaque matin)">${fi('lait','ic')} ${fmt(S.milkD||0)} L<small>/jour · ${money((S.milkD||0)*milkPrice())} L$</small></div>`:'')+animChips();
+ $('#cWx').onclick=openWx;document.querySelectorAll('#top [data-sp]').forEach(b=>b.onclick=()=>openAnimals(b.dataset.sp));const cr=$('#cRes');if(cr)cr.onclick=()=>openAnimals();$('#cMoney').onclick=()=>{S.bilSel=null;openMarket('comptes');};const cm=$('#cMilk');if(cm)cm.onclick=()=>openAnimals('vache');}
 function side(){const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
  const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep',fi('dormir','ib'),'Dormir'],['bMach',fi('machines','ib'),'Machines'],['bAn',fi('animaux','ib'),'Animaux'],['bBld',fi('batiments','ib'),'Bâtiments'],['bMkt',fi('marche','ib'),'Marché'],['bLand',fi('terres','ib'),'Terres'],['bObj',fi('objectifs','ib'),'Objectifs'],['bHelp',fi('aide','ib'),'Aide'],['bMenu',fi('menu','ib'),'Menu']];
  $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small>${id==='bMkt'&&S&&sellOps().some(o=>o.tr>1.04&&o.v>2000)?'<span class="bdg">L$</span>':''}</button>`).join('');
