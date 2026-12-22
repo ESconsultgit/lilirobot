@@ -1302,7 +1302,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 90';
+const VERSION_TXT='version 91';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1832,14 +1832,30 @@ function openHelp(tab){const T=[['cal','📅 Calendrier'],['iti','🌾 Les trava
  if(tab==='ter')h+=`<p><b>Ventes publiques :</b> tous les 2 ou 3 mois, le notaire met une terre aux enchères. D’autres fermiers enchérissent aussi : décide jusqu’où tu montes. Le prix d’une terre dépend du sol (limon le plus cher, sable le moins cher), de la distance à la ferme, et une prairie vaut moins qu’un champ. Le notaire ajoute 12,5 % de frais (comme en Wallonie).</p><p><b>Location :</b> parfois, un fermier loue une terre (300 L$/ha par an, pendant 9 ans). Moins cher qu’acheter, mais elle n’est pas à toi.</p><p><b>Banque :</b> tu peux emprunter jusqu’à 70 % de ce que vaut ta ferme (terres, bâtiments, machines), moins tes dettes. Remboursé chaque mois sur 10 ans.</p><p><b>Chaque mois :</b> assurances et entretien (250 L$ + 6 L$/ha), locations, remboursements.</p>`;
  if(tab==='ast')h+=`<ul><li>👷 Pas la machine ? L’<b>entrepreneur</b> vient faire le travail (plus cher, mais pas besoin d’acheter une moissonneuse au début).</li><li>👨‍🌾 Tes <b>ouvriers</b> travaillent pendant que tu fais autre chose (18 L$ de l’heure).</li><li>🌙 La nuit, on ne travaille pas aux champs, sauf avec des <b>phares LED</b>. Touche 😴 pour passer la nuit.</li><li>🧺 Garde tes céréales dans les <b>silos</b> et vends-les en hiver, quand le prix monte.</li><li>🍬 Les betteraves ne se vendent qu’à la sucrerie, d’octobre à janvier.</li><li>🥣 Avec un <b>moulin</b>, ton orge devient de l’aliment pour les bêtes : moins cher que d’en acheter.</li><li>⏩ Le bouton ▶ change la vitesse : ×1, ×3, ×10, pause. Dans ☰ Menu, tu peux choisir combien de jours dure un mois.</li></ul>`;
  openPanel(h+'</div>');on('[data-t]',d=>openHelp(d.t));}
+// changer de niveau en cours de partie : la ferme, l'argent et les bêtes sont gardés, seules les règles changent
+const LVTXT={1:'Pas de pannes, pas de maladies des bêtes, météo douce, les bêtes ne meurent jamais, ouvrier gratuit.',2:'Les règles normales : pannes, maladies des bêtes, prix qui bougent.',3:'Plus de pannes, prix qui bougent plus, sécheresses, la terre se tasse sous les gros tracteurs.',4:'Comme ⭐⭐⭐, avec les maladies des cultures et la possibilité de faire du bio.'};
+function openLevel(pick){const cur=S.diff;
+ let h=`<h2>${fi('etoile')} Changer de niveau</h2><p class="hint">Ta ferme, ton argent, tes machines et tes bêtes sont gardés : seules les règles du jeu changent. Tu pourras rechanger quand tu veux.</p><div class="list">`;
+ for(const d of[1,2,3,4]){const D=DIFF[d];h+=`<div class="it${d===cur?' bestc':''}"><span class="e" style="white-space:nowrap;display:flex;gap:1px;min-width:72px">${'<img src="img/i/etoile.webp" alt="" style="height:17px;width:auto">'.repeat(d)}</span><span class="t"><b>${D.n}${d===cur?' <span class="tagb">ton niveau</span>':''}</b><small>${D.age} · ${LVTXT[d]}</small></span>${d===cur?'':`<button class="btn s${d<cur?' g':''}" data-lv="${d}">${d>cur?'Plus dur':'Plus facile'}</button>`}</div>`;}
+ h+=`</div><div class="btns fb"><button class="btn g" id="back">⬅️ Retour</button></div>`;
+ if(pick){const D=DIFF[pick];const loseBio=DIFF[cur].bio&&!D.bio;
+  h=`<h2>${fi('etoile')} Passer au niveau ${D.st} ${D.n} ?</h2><p>${LVTXT[pick]}</p>${loseBio?'<p class="kob">Les maladies des cultures s’arrêtent (les champs malades guérissent). Les cultures et vergers déjà en bio restent bio jusqu’à la récolte ou l’arrachage, mais tu ne pourras plus en semer de nouveaux.</p>':''}${D.bio&&!DIFF[cur].bio?'<p class="kob">🦠 Attention : à partir de maintenant, tes champs et vergers peuvent tomber malades quand il fait humide.</p>':''}<div class="btns"><button class="btn g" id="lN">Non</button><button class="btn" id="lY">Oui, changer</button></div>`;}
+ openPanel(h);
+ if(pick){$('#lN').onclick=()=>openLevel();$('#lY').onclick=()=>{const was=S.diff;S.diff=pick;
+   if(!DIFF[pick].dis)for(const id of ownIt()){const P=S.P[id];P.dis=0;P.disAl=0;}if(!DIFF[pick].bio)S.bioSel=false;
+   if(DIFF[pick].freeW)S.freeW=9999;else if(S.freeW>=9999)S.freeW=0;
+   const profs=LS.get('lfarm-profiles',[]);const p=profs.find(x=>x.id===PID);if(p){p.diff=pick;LS.set('lfarm-profiles',profs);}if(PROF)PROF.diff=pick;
+   save(true);hud();side();bar();toast(`${DIFF[pick].st} Tu joues maintenant au niveau ${DIFF[pick].n}`);openMenu();};return;}
+ $('#back').onclick=openMenu;on('[data-lv]',d=>openLevel(+d.lv));}
 function openMenu(){openPanel(`<h2>${fi('menu')} Menu</h2><div class="cards2 menuG">
  <button class="mc" id="mPl"><img class="pic" src="../city/img/ui/joueurs.webp" alt=""><b>Changer de joueur</b><small>Ta ferme est gardée</small></button>
  <button class="mc" id="mFs"><img class="pic" src="../city/img/ui/plein-ecran.webp" alt=""><b>Plein écran</b><small>Le jeu prend tout l’écran</small></button>
  <button class="mc" id="mRe"><img class="pic" src="img/i/refaire.webp" alt=""><b>Recommencer</b><small>Repartir de zéro</small></button></div>
+ <h3>${fi('etoile')} Niveau : ${DIFF[S.diff].st} ${DIFF[S.diff].n}</h3><div class="btns"><button class="btn s g" id="mLv">Changer de niveau</button></div>
  <h3>${fi('calendrier')} Jours par mois</h3><div class="btns">${[1,2,3].map(d=>`<button class="btn s ${S.dpm===d?'':'g'}" data-dpm="${d}">${d} jour${d>1?'s':''}</button>`).join('')}</div><p><small>Plus de jours par mois = une année plus longue, et plus de temps pour faire les travaux.</small></p>
  ${DEV?'<div class="btns"><button class="btn p" id="dM">+100 000 L$</button><button class="btn p" id="dT">+1 mois</button></div>':''}<p class="ver"><small>Lilifarms · ${VERSION_TXT} · ${PROF.name} · ${DIFF[S.diff].st} ${DIFF[S.diff].n}</small></p>`);
  $('#mPl').onclick=()=>{save(true);showHome();};$('#mFs').onclick=()=>{try{document.documentElement.requestFullscreen();}catch(e){}closePanel();};
- on('[data-dpm]',d=>{S.dpm=+d.dpm;S.dim=Math.min(S.dim,S.dpm-1);openMenu();hud();});
+ on('[data-dpm]',d=>{S.dpm=+d.dpm;S.dim=Math.min(S.dim,S.dpm-1);openMenu();hud();});$('#mLv').onclick=()=>openLevel();
  $('#mRe').onclick=()=>{openPanel(`<h2>${fi('attention')} Recommencer ?</h2><p>Ta ferme sera effacée et tu repartiras de zéro. Tu es sûr ?</p><div class="btns"><button class="btn g" id="rN">Non, je garde ma ferme</button><button class="btn r" id="rY">Oui, recommencer</button></div>`);$('#rN').onclick=openMenu;$('#rY').onclick=()=>{closePanel();startFarm(true);};};
  if(DEV){$('#dM').onclick=()=>{S.money+=100000;hud();};$('#dT').onclick=()=>{for(let k=0;k<24*S.dpm;k++)hourTick();hud();bar();};}}
 // ---------- entrées
@@ -1874,7 +1890,7 @@ function delProf(id){const profs=LS.get('lfarm-profiles',[]);const p=profs.find(
  $('#dY').onclick=()=>{LS.set('lfarm-profiles',profs.filter(q=>q.id!==id));try{localStorage.removeItem('lfarm-f-'+id);}catch(e){}closePanel();showHome();};}
 function newProf(){let av=AVID[0],diff=2;
  openPanel(`<h2>➕ Nouveau joueur</h2><input type="text" id="pName" maxlength="14" placeholder="Ton prénom"><h3>Ton avatar</h3><div class="avs">${AVID.map(a=>`<button data-a="${a}">${avImg(a,48)}</button>`).join('')}</div>
- <h3>Ton niveau (on ne pourra plus le changer)</h3><div class="lv">${[1,2,3,4].map(d=>`<button data-d="${d}"><b style="font-size:18px">${DIFF[d].st}</b><br>${DIFF[d].n}<br><small>${DIFF[d].age} · ${money(DIFF[d].money)} L$ au départ${DIFF[d].d?'<br>'+DIFF[d].d:''}</small></button>`).join('')}</div><p><button class="btn" id="pOk">C’est parti !</button></p>`);
+ <h3>Ton niveau (tu pourras le changer plus tard dans le Menu)</h3><div class="lv">${[1,2,3,4].map(d=>`<button data-d="${d}"><b style="font-size:18px">${DIFF[d].st}</b><br>${DIFF[d].n}<br><small>${DIFF[d].age} · ${money(DIFF[d].money)} L$ au départ${DIFF[d].d?'<br>'+DIFF[d].d:''}</small></button>`).join('')}</div><p><button class="btn" id="pOk">C’est parti !</button></p>`);
  const selx=()=>{$('#pn').querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===av));$('#pn').querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===diff));};selx();
  on('[data-a]',d=>{av=d.a;selx();});on('[data-d]',d=>{diff=+d.d;selx();});
  $('#pOk').onclick=()=>{const name=$('#pName').value.trim();if(!name){$('#pName').focus();return;}const profs=LS.get('lfarm-profiles',[]);const id=Date.now().toString(36);profs.push({id,name,av,diff});LS.set('lfarm-profiles',profs);PID=id;PROF=profs[profs.length-1];closePanel();startFarm(true);};}
