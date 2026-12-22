@@ -116,6 +116,36 @@ function dayTick(){
  if(S.sale&&S.day>=S.sale.day&&!S.sale.done)hooks.auction();
  checkQuest();
 }
+// ================= VERGERS =================
+// production selon l'âge du verger (en mois) : rien la 1re année, puis 30 %, 70 %, 100 %
+function orchProd(P){const a=P.age||0;return a<12?0:a<24?0.3:a<36?0.7:1;}
+function orchYield(id){const P=S.P[id],o=ORCH[P.orch];if(!o)return 0;const pc=PRC(id);
+ let y=o.y*orchProd(P)*SOILS[pc.soil].k*(P.prK||1)*(P.fo?1:0.9)*(1-0.6*(P.dis||0))*(P.gel||1)*(P.bio?BIO_Y:1);
+ if(S.diff===1&&orchProd(P))y=Math.max(y,o.y*orchProd(P)*0.85*SOILS[pc.soil].k);return y;}
+const orchRipe=P=>{const o=ORCH[P.orch];return!!o&&o.rec.includes(month())&&(P.age||0)>=12&&!P.picked;};
+function orchDay(id,P){const o=ORCH[P.orch];if(!o)return;const m=month();
+ if(orchRipe(P)&&!P.ripeAl){P.ripeAl=1;hooks.alert('ripe'+id,'L',`${o.e} Les fruits du ${parName(id)} sont mûrs : il faut les cueillir avant fin ${MOIS[o.rec[o.rec.length-1]]} !`);}
+ if(m===3&&wxToday()==='frost'&&(P.age||0)>=12&&!P.gelAl){P.gelAl=1;P.gel=(P.gel||1)*0.75;hooks.alert('gel'+id,'E',`🥶 Gel pendant la floraison au ${parName(id)} : une partie des fleurs est perdue (−25 % de fruits).`);}}
+function orchMonth(id,P){const o=ORCH[P.orch];if(!o)return;const m=month();P.age=(P.age||0)+1;
+ if(m===0){P.picked=0;P.ripeAl=0;P.fo=0;P.gel=1;P.gelAl=0;}
+ if(m===2){P.prK=P.pr?1.1:0.9;P.pr=0;}
+ const after=(o.rec[o.rec.length-1]+1)%12;if(m===after&&!P.picked&&P.age>=13){P.picked=1;hooks.alert('lost'+id,'E',`Oh non ! Les fruits du ${parName(id)} n’ont pas été cueillis à temps : ils sont tombés.`);}}
+// ================= MALADIES (niveau ⭐⭐⭐⭐) =================
+function disKey(P){if(P.kind==='verger')return(P.age||0)>=12?P.orch:null;return P.crop&&P.gr>0.15&&P.gr<1?P.crop:null;}
+function disDay(id,P){const k=disKey(P);if(!k||!DIS[k])return;const m=month();const w=wxToday();const wet=w==='rain'||w==='storm'?1:w==='cloud'?0.5:0.15;
+ if(P.prot&&S.day<P.prot)return;
+ const season=m>=3&&m<=7?1:(m===2||m===8)?0.4:0;if(!season&&!(P.dis>0))return;
+ if(!(P.dis>0)){if(Math.random()<0.07*DIS[k][1]*wet*season*(P.bio?1.6:1)){P.dis=0.05;}return;}
+ P.dis=Math.min(1,P.dis+0.05*(0.4+wet)*(season||0.3));
+ if(P.dis>0.12&&!P.disAl){P.disAl=1;const nm=P.kind==='verger'?'Les '+ORCH[P.orch].n.toLowerCase():'Le '+CROPS[P.crop].n.toLowerCase();hooks.alert('dis'+id,'E',`🦠 ${nm} du ${parName(id)} ${P.kind==='verger'?'ont':'a'} ${DIS[k][0]} ! Traite vite avec le pulvérisateur (ou l’entrepreneur), sinon la récolte va baisser.`);}}
+// ================= TRAVAUX À LA MAIN (vergers) =================
+// heures pour une équipe de saisonniers ; toi ou un ouvrier seul : 4 fois plus long
+function handH(act,id,crop){const ha=PRC(id).ha;if(act==='planter')return 8*ha;if(act==='tailler')return 6*ha;if(act==='arracher')return 5*ha;if(act==='cueillir')return Math.max(2,0.3*orchYield(id)*ha);return 4*ha;}
+function handCost(act,id,crop,team){const ha=PRC(id).ha,P=S.P[id];
+ if(act==='planter'){const o=ORCH[crop];return o?o.plant*ha*(bioNow(crop)?1.1:1):0;}
+ if(act==='cueillir')return team?ORCH[P.orch].pick*orchYield(id)*ha:0;
+ if(act==='arracher')return ACTS.arracher.eta*ha;
+ return team?(ACTS[act].eta||0)*ha:0;}
 // ================= CHAMPS =================
 function* ownIt(){for(let id=1;id<S.P.length;id++)if(S.P[id]&&S.P[id].own)yield id;}
 function ownP(){const a=[];for(const id of ownIt())a.push(S.P[id]);return a;}
@@ -128,6 +158,8 @@ function fieldsDay(){
    if(P.gr>1.95){hooks.alert('lost'+id,'E',`Oh non ! Le ${c.n.toLowerCase()} du ${parName(id)} n’a pas été récolté à temps : la récolte est perdue.`);Object.assign(P,{crop:null,st:'chaume',gr:0,prev:P.crop,fo:0,az:0});continue;}
    if(P.gr>=1&&P.gr-1/(c.m*S.dpm)<1)hooks.alert('ripe'+id,'L',`${c.e} Le ${c.n.toLowerCase()} du ${parName(id)} est mûr : il faut le récolter !`);
   } else if(P.kind==='champ'&&m>=4&&m<=8)P.weed=Math.min(1,P.weed+0.03/S.dpm);
+  if(P.kind==='verger')orchDay(id,P);
+  if(DIFF[S.diff].dis)disDay(id,P);
   if(P.kind==='pre'){P.herb=Math.min(4.2,P.herb+GRASS[m]/S.dpm*sk*(P.fo?1.2:0.95)*(S.streak>4?0.5:1));if(m===0)P.fo=0;}
   if(P.straw>0&&raining())P.straw*=0.97;
   if(P.cut>0&&raining()){P.dry=Math.max(0,P.dry-10);P.cut*=0.95;}
@@ -208,7 +240,11 @@ function shopDay(){const lv=S.bld.magasin;if(!lv){return;}const rd=RD()*lv;let t
  const take=(k,q,p)=>{const t=Math.min(S.stock[k]||0,q);if(t>0){S.stock[k]-=t;tot+=t*p;}};
  const e=Math.min(S.eggs||0,150*rd);if(e>0){S.eggs-=e;tot+=e*0.25;}
  take('lait',60*rd,0.95);take('pdt',0.1*rd,700);take('carotte',0.08*rd,1500);take('poireau',0.05*rd,3000);
+ take('pomme',0.12*rd,1400);take('poire',0.08*rd,1800);take('cerise',0.03*rd,7000);
+ for(const k of['pdtB','carotteB','poireauB','pommeB','poireB','ceriseB'])if(S.stock[k]>0)take(k,0.05*rd,PROD[k].p*2.5);
  if(tot>0){tot*=BOOST();earn('Magasin',tot);S.stat.shop+=tot;}}
+// anciennes parties : ajoute les nouveaux produits
+function fixSave(){if(!S)return;for(const k in PROD){if(S.pr[k]==null)S.pr[k]=1;if(S.stock[k]==null)S.stock[k]=0;}}
 function earn(cat,v){S.money+=v;acc(cat,v);const y=year();S.stat.ca[y]=(S.stat.ca[y]||0)+v;}
 function pay(cat,v){S.money-=v;acc(cat,-v);}
 function acc(cat,v){const y=year();const a=S.acct[y]||(S.acct[y]={});a[cat]=(a[cat]||0)+v;if(!S.am)S.am={};const k=S.mAbs;const b=S.am[k]||(S.am[k]={});b[cat]=(b[cat]||0)+v;for(const x in S.am)if(+x<k-13)delete S.am[x];}
@@ -265,6 +301,7 @@ function combos(act,id,crop){const P=S.P[id];const ty=needType(act,P,crop);const
 function remorqueFree(ex){return S.mach.filter(m=>MC(m).ty==='remorque'&&!busy(m)&&!ex.includes(m.id)).sort((a,b)=>MC(b).cap-MC(a).cap)[0];}
 // calcule la durée, le gasoil et le coût d'un travail
 function plan(act,id,o){const P=S.P[id],pc=PRC(id),ha=pc.ha;const travel=Math.max(0.15,pc.dist*0.05/20*2);
+ if(ACTS[act].hand){const H=handH(act,id,o.crop),team=!!o.eta;const h=team?2+H:H*4;return{h,cost:handCost(act,id,o.crop,team)+(o.who==='ouv'&&!S.freeW?18*h:0),fuelH:0,wait:team?4+Math.floor(Math.random()*6):0,eta:team?1:0,tr:0.02,trips:0,note:''};}
  if(o.eta){const ty=needType(act,P,o.crop);const per=act==='recolte'?ETA_REC[ty]:act==='semis'?(ETA_SEM[ty]||ACTS.semis.eta):ACTS[act].eta;let cost=per*ha+extraCost(act,P,o.crop,ha);
   const h=Math.max(2,ha/2.5+travel);return{h,cost,fuelH:0,wait:24+Math.floor(Math.random()*12),eta:1,tr:0};}
  const tool=o.tool,c=MC(tool),tr=o.trac;let rate=c.w*c.v/10*0.8;let fuelH=c.self?c.conso:MC(tr).conso;
@@ -281,14 +318,16 @@ function plan(act,id,o){const P=S.P[id],pc=PRC(id),ha=pc.ha;const travel=Math.ma
  const cost=extraCost(act,P,o.crop,ha)+fuelH*h*1.0+(o.who==='ouv'&&!S.freeW?18*h:0);
  return{h,cost,fuelH,trips,note,tr:travel/h/2};}
 const ETA_SEM={semoir:65,mono:95,plant:280};
-function extraCost(act,P,crop,ha){if(act==='semis')return CROPS[crop].seed*ha;return(ACTS[act].cost||0)*ha;}
+function extraCost(act,P,crop,ha){if(act==='semis')return CROPS[crop].seed*ha*(bioNow(crop)?1.3:1);if(P&&P.bio&&act==='desherb')return 0;if(P&&P.bio&&act==='traiter')return 45*ha;return(ACTS[act].cost||0)*ha;}
+// le joueur a choisi de semer ou planter en bio (niveau ⭐⭐⭐⭐)
+function bioNow(k){return!!(DIFF[S.diff].bio&&S.bioSel&&(BIO_OK.includes(k)||ORCH[k]));}
 const workersBusy=()=>S.jobs.filter(j=>j.who==='ouv').length;
 const meBusy=()=>S.jobs.some(j=>j.who==='moi');
 function startJob(act,id,o){const p=plan(act,id,o);const P=S.P[id];
- const j={id:S.nid++,pid:id,act,crop:o.crop||null,who:o.eta?'eta':o.who,mids:[],h:p.h,prog:0,wait:p.wait||0,fuelH:p.fuelH,tr:p.tr||0.05,pause:null,rem:o.rem?o.rem.id:0};
- if(!o.eta){j.mids.push(o.tool.id);if(o.trac)j.mids.push(o.trac.id);if(o.rem)j.mids.push(o.rem.id);}
+ const j={id:S.nid++,pid:id,act,crop:o.crop||null,who:o.eta?'eta':o.who,mids:[],h:p.h,prog:0,wait:p.wait||0,fuelH:p.fuelH,tr:p.tr||0.05,pause:null,rem:o.rem?o.rem.id:0,hand:ACTS[act].hand?1:0,bio:(act==='semis'||act==='planter')&&bioNow(o.crop)?1:0};
+ if(!o.eta&&!j.hand){j.mids.push(o.tool.id);if(o.trac)j.mids.push(o.trac.id);if(o.rem)j.mids.push(o.rem.id);}
  // ce qui se paie au départ : semences, engrais, produit, ou l'entrepreneur
- const up=o.eta?p.cost:extraCost(act,P,o.crop,PRC(id).ha);if(up>0)pay(o.eta?'Entrepreneur':act==='semis'?'Semences':'Engrais et produits',up);
+ const up=o.eta?p.cost:j.hand?handCost(act,id,o.crop,false):extraCost(act,P,o.crop,PRC(id).ha);if(up>0)pay(j.hand?(act==='planter'?'Arbres fruitiers':'Saisonniers'):o.eta?'Entrepreneur':act==='semis'?'Semences':'Engrais et produits',up);
  S.jobs.push(j);return j;}
 function cancelJob(j){S.jobs.splice(S.jobs.indexOf(j),1);}
 const RAINSTOP={recolte:1,presse:1,fane:1,fauche:0};
@@ -314,6 +353,7 @@ function estYield(id,raw){const P=S.P[id],c=CROPS[P.crop];if(!c||!c.y)return 0;c
  let y=c.y*SOILS[pc.soil].k*(P.fo?1:0.85)*(P.az?1:0.8)*(1-0.25*P.weed)*P.sowK*(P.rolled?1.03:1)*P.wk*P.tasse;
  if(P.prev){const pv=CROPS[P.prev];if(pv&&pv.cer&&c.cer)y*=0.9;else if(pv&&(P.prev==='bett'||P.prev==='colza'||P.prev==='pdt'))y*=1.08;}
  if(P.gr>1.25)y*=Math.max(0,1-(P.gr-1.25)*1.4);
+ if(P.bio)y*=BIO_Y;if(P.dis)y*=1-0.6*P.dis;
  if(S.diff===1)y=Math.max(y,c.y*0.82*SOILS[pc.soil].k);return y;}
 function store(k,t){const st=S.stock;let cp=Infinity,used=0;
  if(GRAIN.includes(k)){cp=cap('silo');used=GRAIN.reduce((s,g)=>s+st[g],0);}
@@ -327,16 +367,21 @@ function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=P
   case'labour':Object.assign(P,{st:'lab',weed:0,straw:0,kind:'champ',cut:0});txt='est labouré';break;
   case'dech':Object.assign(P,{st:'dech',weed:P.weed*0.5,straw:0});txt='est déchaumé';break;
   case'herse':P.st='herse';txt='est hersé : prêt à semer';break;
-  case'semis':{const c=CROPS[j.crop];Object.assign(P,{crop:j.crop,gr:0,st:'seme',az:0,rolled:0,sowK:sowWin(c)||0.7,wk:1,tasse:P.tasse});S.wk=1;txt=`est semé en ${c.n.toLowerCase()}`;break;}
+  case'semis':{const c=CROPS[j.crop];Object.assign(P,{crop:j.crop,gr:0,st:'seme',az:0,rolled:0,sowK:sowWin(c)||0.7,wk:1,tasse:P.tasse,bio:j.bio?1:0,dis:0,disAl:0,prot:0});S.wk=1;txt=`est semé en ${c.n.toLowerCase()}${j.bio?' bio 🌿':''}`;break;}
   case'rouler':P.rolled=1;txt='est roulé';break;
-  case'desherb':P.weed=0;txt='est désherbé';break;
+  case'desherb':P.weed=P.bio?P.weed*0.4:0;txt=P.bio?'est désherbé (à la machine, c’est du bio : il reste quelques mauvaises herbes)':'est désherbé';break;
+  case'traiter':P.dis=P.bio?(P.dis||0)*0.4:0;P.disAl=0;P.prot=S.day+Math.round(S.dpm*(P.bio?0.5:1));txt=P.bio?'est traité au cuivre (bio : ça soigne moins bien)':'est traité : la maladie est stoppée';break;
+  case'planter':{const o=ORCH[j.crop];Object.assign(P,{kind:'verger',orch:j.crop,age:0,picked:0,ripeAl:0,pr:0,prK:1,fo:0,az:0,dis:0,disAl:0,prot:0,gel:1,bio:j.bio?1:0,crop:null,st:'chaume',straw:0,weed:0,cut:0});txt=`est planté en ${o.n.toLowerCase()}${j.bio?' bio 🌿':''} : premiers fruits dans un an`;break;}
+  case'tailler':P.pr=1;txt='est taillé : plus de fruits cette année';break;
+  case'cueillir':{const o=ORCH[P.orch];const t=orchYield(j.pid)*ha;const k=o.pr+(P.bio?'B':'');S.stock[k]=(S.stock[k]||0)+t;S.stat.harv[o.pr]=(S.stat.harv[o.pr]||0)+t;P.picked=1;P.dis=0;P.disAl=0;txt=`est cueilli : ${fmt(t)} t de ${PROD[k].n.toLowerCase()}`;break;}
+  case'arracher':Object.assign(P,{kind:'champ',orch:null,age:0,st:'chaume',fo:0,az:0,bio:0,dis:0,weed:0.2,straw:0,prev:null});txt='n’a plus d’arbres : c’est de nouveau un champ';break;
   case'lisier':case'fumier':{const vol=ha*(j.act==='lisier'?30:25);const use=Math.min(vol,S.stock[j.act]);S.stock[j.act]-=use;
    if(use>=vol*0.6){if(P.crop&&!CROPS[P.crop].grass)P.az=1;else P.fo=1;}txt=`a reçu ${fmt(use)} ${j.act==='lisier'?'m³ de lisier':'t de fumier'}`;break;}
   case'engrais':if(P.crop||P.kind==='pre'){if(P.kind==='pre')P.fo=1;else P.az=1;}else P.fo=1;txt='a reçu de l’engrais';break;
-  case'recolte':{const c=CROPS[P.crop];const t=estYield(j.pid)*ha;const put=store(c.pr,t);
+  case'recolte':{const c=CROPS[P.crop];const t=estYield(j.pid)*ha;const pk=P.bio&&PROD[c.pr+'B']?c.pr+'B':c.pr;const put=store(pk,t);
    S.stat.harv[P.crop]=(S.stat.harv[P.crop]||0)+t;const yr=S.stat.yr[year()]||(S.stat.yr[year()]={});yr[P.crop]=1;if(!S.stat.hm)S.stat.hm={};S.stat.hm[P.crop==='orgeP'?'orge':P.crop]=S.mAbs;
-   Object.assign(P,{prev:P.crop,crop:null,st:'chaume',gr:0,fo:0,az:0,weed:Math.min(P.weed,0.3),straw:c.st*ha*SOILS[pc.soil].k,tasse:1,rolled:0});
-   txt=`est récolté : ${fmt(t)} t de ${PROD[c.pr].n.toLowerCase()} (${(Math.round(t/ha*10)/10).toLocaleString('fr-FR')} t/ha)`;if(c.st)txt+='. La paille est restée au champ : tu peux la presser';break;}
+   Object.assign(P,{prev:P.crop,crop:null,st:'chaume',gr:0,fo:0,az:0,weed:Math.min(P.weed,0.3),straw:c.st*ha*SOILS[pc.soil].k,tasse:1,rolled:0,dis:0,disAl:0,prot:0});
+   txt=`est récolté : ${fmt(t)} t de ${PROD[pk].n.toLowerCase()} (${(Math.round(t/ha*10)/10).toLocaleString('fr-FR')} t/ha)`;if(c.st)txt+='. La paille est restée au champ : tu peux la presser';break;}
   case'presse':if(P.kind==='pre'){const t=P.cut/0.85;store('foin',t);txt=`a donné ${fmt(t)} t de foin (${Math.round(t/0.25)} balles)`;P.cut=0;P.dry=0;}
    else{const t=P.straw;store('paille',t);txt=`a donné ${fmt(t)} t de paille (${Math.round(t/0.3)} balles)`;P.straw=0;}break;
   case'fauche':P.cut=Math.max(0,P.herb-0.4)*ha;P.herb=0.4;P.dry=0;P.fo=0;txt='est fauché : fais sécher pour le foin, ou ramasse pour l’ensilage';break;
@@ -347,14 +392,22 @@ function finishJob(j){S.jobs.splice(S.jobs.indexOf(j),1);const P=S.P[j.pid],pc=P
  hooks.done&&hooks.done(j);
 }
 // ce que le jeu conseille de faire sur une parcelle
-function nextStep(id){const P=S.P[id],m=month();
+function nextStep(id){const P=S.P[id],m=month();const ha=PRC(id).ha,D=DIFF[S.diff];
+ if(P.kind==='verger'){const o=ORCH[P.orch];
+  if(D.dis&&P.dis>0.1)return{a:'traiter',t:`Tes ${o.n.toLowerCase()} ont ${DIS[P.orch][0]} : traite-les vite !`};
+  if(orchRipe(P))return{a:'cueillir',t:`Les fruits sont mûrs : cueille-les avant fin ${MOIS[o.rec[o.rec.length-1]]} !`};
+  if(ORCH_TAILLE.includes(m)&&!P.pr)return{a:'tailler',t:'C’est l’hiver : taille les arbres pour avoir plus de fruits.'};
+  if(!P.fo&&m>=1&&m<=4){const a=S.stock.lisier>=ha*30?'lisier':S.stock.fumier>=ha*25?'fumier':P.bio?null:'engrais';return{a,t:a?'Au printemps, nourris tes arbres (lisier, fumier ou engrais).':'En bio, les arbres se nourrissent de fumier ou de lisier : il t’en faut.'};}
+  if((P.age||0)<12)return{t:`Les jeunes ${o.n.toLowerCase()} grandissent : premiers fruits en ${MOIS[o.rec[0]]} de l’an prochain.`};
+  return{t:`Les ${o.n.toLowerCase()} poussent. Prochaine cueillette : ${MOIS[o.rec[0]]}.`};}
+ if(P.crop&&D.dis&&P.dis>0.1&&P.gr<1&&DIS[P.crop])return{a:'traiter',t:`Ton ${CROPS[P.crop].n.toLowerCase()} a ${DIS[P.crop][0]} : traite vite, sinon la récolte va baisser !`};
  if(P.kind==='pre'){if(P.cut>0)return P.dry>=24?{a:'presse',t:'L’herbe est sèche : presse le foin.'}:{a:'fane',alt:'autochar',t:'Fane l’herbe pour la faire sécher (foin), ou ramasse-la tout de suite pour l’ensilage.'};
   if(P.herb>=2.6&&m>=4&&m<=9)return{a:'fauche',t:'L’herbe est haute : fauche-la pour faire du foin ou de l’ensilage.'};
   if(!P.fo&&m>=1&&m<=4)return{a:S.stock.lisier>=PRC(id).ha*30?'lisier':'engrais',t:'Au printemps, une prairie fumée pousse mieux.'};return{t:'L’herbe pousse. Tes vaches peuvent y pâturer de avril à octobre.'};}
  if(P.crop){const c=CROPS[P.crop];if(P.gr>=1&&c.rec)return{a:'recolte',t:`C’est mûr : récolte le ${c.n.toLowerCase()} !`};
   if(P.weed>0.3&&P.gr<0.8)return{a:'desherb',t:'Il y a des mauvaises herbes : désherbe.'};
   if(c.grass)return{t:'L’herbe lève : quand elle sera bien installée, le champ deviendra une prairie à faucher.'};
-  if(!P.az&&P.gr<0.8&&m>=1&&m<=5)return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer&&P.gr<0.6?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};
+  if(!P.az&&P.gr<0.8&&m>=1&&m<=5){if(P.bio){const ok=S.stock.lisier>=ha*30&&P.gr<0.6;return{a:ok?'lisier':null,t:ok?'Au printemps, il faut de l’azote : en bio, épands du lisier.':'En bio, pas d’engrais acheté : l’azote vient du lisier ou du fumier épandu avant le semis.'};}return{a:S.stock.lisier>=PRC(id).ha*30&&!c.cer&&P.gr<0.6?'lisier':'engrais',t:'Au printemps, il faut de l’azote (engrais ou lisier).'};}
   return{t:`Le ${c.n.toLowerCase()} pousse${c.rec?' : récolte vers '+MOIS[Math.round((m+(1-P.gr)*c.m))%12]:''}.`};}
  if(P.straw>0.5)return{a:'presse',alt:P.st==='chaume'?'labour':null,t:'La paille est au champ : presse-la, ou laboure pour l’enfouir.'};
  if(P.st==='chaume')return{a:'labour',alt:'dech',t:'Laboure (ou déchaume) le champ pour préparer la terre.'};
@@ -366,13 +419,21 @@ function nextStep(id){const P=S.P[id],m=month();
   return{t:'Le champ est prêt. Rien ne se sème ce mois-ci : attends '+nextSowTxt()+'. Ne refais pas le labour, la terre reste prête.'};}
  return{t:''};}
 // actions possibles sur une parcelle
-function actsFor(id){const P=S.P[id],a=[];
+function actsFor(id){const P=S.P[id],a=[];const D=DIFF[S.diff];
+ if(P.kind==='verger'){a.push('cueillir','tailler','lisier','fumier');if(!P.bio)a.push('engrais');if(D.dis)a.push('traiter');return a;}
  if(P.kind==='pre'){if(P.cut>0){a.push('fane','presse','autochar');}else a.push('fauche');a.push('lisier','fumier','engrais','labour');return a;}
- if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb');if(!CROPS[P.crop].grass)a.push('engrais','lisier','recolte');return a;}
+ if(P.crop){if(P.gr<0.3&&!P.rolled)a.push('rouler');a.push('desherb');if(!CROPS[P.crop].grass){if(!P.bio)a.push('engrais');a.push('lisier');if(D.dis)a.push('traiter');a.push('recolte');}return a;}
  if(P.straw>0.5)a.push('presse');if(P.st==='chaume')a.push('labour','dech');else if(P.st==='dech')a.push('labour');a.push('lisier','fumier','engrais');if(P.st!=='herse')a.push('herse');a.push('semis');return a;}
 function canAct(id,act){const P=S.P[id],m=month();
  if(S.jobs.some(j=>j.pid===id))return'Un travail est déjà en cours sur cette parcelle';
+ const o=ORCH[P.orch],ha=PRC(id).ha;
+ if(P.kind==='verger'&&['lisier','fumier','engrais'].includes(act)){if(act!=='engrais'&&S.stock[act]<1)return act==='lisier'?'La fosse à lisier est vide':'Il n’y a pas de fumier';if(act==='engrais'&&P.bio)return'Interdit en bio : utilise le lisier ou le fumier';if(P.fo)return'Déjà fait cette année';if(m<1||m>4)return'Au printemps (de février à mai)';return null;}
  switch(act){
+  case'planter':if(P.kind!=='champ'||P.crop)return'Seulement sur un champ sans culture';if(ha>ORCH_MAX)return`Un verger, c’est pour les petits champs (${ORCH_MAX} ha au plus)`;if(!ORCH_PLANT.includes(m))return'On plante les arbres de novembre à mars';if(wxToday()==='frost')return'Il gèle : on ne plante pas aujourd’hui';break;
+  case'tailler':if(!ORCH_TAILLE.includes(m))return'On taille en hiver (de novembre à février)';if(P.pr)return'Déjà taillé cet hiver';break;
+  case'cueillir':if((P.age||0)<12)return`Les arbres sont encore jeunes : premiers fruits en ${MOIS[o.rec[0]]} de l’an prochain`;if(P.picked&&o.rec.includes(m))return'Déjà cueilli cette année';if(!o.rec.includes(m))return`Pas la saison : cueillette en ${o.rec.map(x=>MOIS[x]).join(' et ')}`;break;
+  case'traiter':if(!(P.dis>0.03))return'Pas de maladie pour l’instant';if(P.crop&&P.gr>=1)return'C’est mûr : récolte plutôt';break;
+  case'arracher':break;
   case'herse':if(P.st!=='lab'&&P.st!=='dech')return'Il faut d’abord labourer ou déchaumer';break;
   case'semis':if(P.st!=='herse')return'Il faut d’abord herser';if(!sowNow().length)return'Rien ne se sème ce mois-ci. Prochains semis : '+nextSowTxt();break;
   case'recolte':if(!P.crop)return'Rien à récolter';if(P.gr<1){const ri=ripeInfo(id);return'Pas encore mûr'+(ri?' : '+ri.txt.replace('mûr ',''):'');}break;
@@ -381,7 +442,7 @@ function canAct(id,act){const P=S.P[id],m=month();
   case'fauche':if(P.herb<1)return'L’herbe est trop courte';if(m<3||m>9)return'On ne fauche pas en hiver : l’herbe ne sécherait pas (d’avril à octobre)';break;
   case'desherb':if(!P.crop)return'Rien à désherber : il n’y a pas de culture';if(P.weed<0.05)return'Pas de mauvaises herbes';if(P.gr>=0.85)return'Trop tard, c’est presque mûr';break;
   case'rouler':if(!P.crop||P.gr>0.3||P.rolled)return'Seulement juste après le semis';break;
-  case'engrais':if(P.crop&&(P.az||P.gr>=0.8))return P.az?'Déjà fait':'Trop tard';if(!P.crop&&P.fo)return'Déjà fait';break;
+  case'engrais':if(P.bio)return'Interdit en bio : utilise le lisier ou le fumier';if(P.crop&&(P.az||P.gr>=0.8))return P.az?'Déjà fait':'Trop tard';if(!P.crop&&P.fo)return'Déjà fait';break;
   case'lisier':case'fumier':if(S.stock[act]<1)return act==='lisier'?'La fosse à lisier est vide':'Il n’y a pas de fumier';if(P.crop&&(P.az||P.gr>=0.6||CROPS[P.crop].cer&&act==='fumier'))return'Pas maintenant';if(!P.crop&&P.fo&&P.kind!=='pre')return'Déjà fait';if(P.kind==='pre'&&P.fo)return'Déjà fait : attends la prochaine fauche';break;
   case'labour':case'dech':if(P.crop)return'Il y a une culture';if(P.kind!=='pre'&&(P.st==='lab'||P.st==='herse'||act==='dech'&&P.st==='dech'))return P.st==='herse'?'Déjà hersé : le champ est prêt à semer':'Déjà fait';break;
  }
@@ -389,6 +450,7 @@ function canAct(id,act){const P=S.P[id],m=month();
  return null;}
 // ================= MOIS =================
 function monthTick(){const m=month(),D=DIFF[S.diff];
+ {let vh=0;for(const id of ownIt())if(S.P[id].kind==='verger'){orchMonth(id,S.P[id]);vh+=PRC(id).ha;}if(vh)pay('Entretien des vergers',vh*ORCH_UP);}
  // frais fixes
  const ha=ownHa();let rentHa=0;for(const id of ownIt())if(S.P[id].own===2)rentHa+=PRC(id).ha;
  pay('Assurances et entretien',250+ha*6);if(rentHa)pay('Location des terres',rentHa*25);

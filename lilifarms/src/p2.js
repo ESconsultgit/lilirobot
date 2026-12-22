@@ -44,6 +44,22 @@ const PROD={
  laine:{n:'Laine',e:'🧶',u:'kg',p:1.2,sv:'Négociant'}
 };
 const GRAIN=['ble','orge','colza','mais'];
+// ---- Bio (niveau ⭐⭐⭐⭐) : ces cultures peuvent être semées en bio
+const BIO_OK=['ble','orge','orgeP','maisg','pdt','carotte','poireau'];
+const BIO_Y=0.7,BIO_P=1.7;
+// ---- Maladies (niveau ⭐⭐⭐⭐) : nom et risque de chaque culture
+const DIS={ble:['la rouille',1],orge:['l’helminthosporiose',0.9],orgeP:['l’helminthosporiose',0.9],colza:['le sclérotinia',0.7],mais:['l’helminthosporiose',0.4],maisg:['l’helminthosporiose',0.4],bett:['la cercosporiose',0.8],pdt:['le mildiou',1.6],carotte:['l’alternaria',0.7],poireau:['la rouille',0.8],pomme:['la tavelure',1.2],poire:['la tavelure',1],cerise:['la moniliose',1.1]};
+// ---- Vergers (tous les niveaux) : plant = prix des arbres par ha, y = t/ha en pleine production, rec = mois de cueillette, pick = saisonniers (L$/t)
+const ORCH={
+ pomme:{n:'Pommiers',e:'🍎',plant:15000,y:40,rec:[8,9],pr:'pomme',pick:90,d:'Cueillette en septembre et octobre. Environ 40 t de pommes par hectare.'},
+ poire:{n:'Poiriers',e:'🍐',plant:16000,y:30,rec:[7,8],pr:'poire',pick:100,d:'Cueillette en août et septembre. Environ 30 t de poires par hectare.'},
+ cerise:{n:'Cerisiers',e:'🍒',plant:14000,y:8,rec:[5,6],pr:'cerise',pick:1100,d:'Cueillette en juin et juillet. Environ 8 t de cerises par hectare : très chères, mais longues à cueillir.'}
+};
+const ORCH_MAX=5,ORCH_UP=125; // entretien des vergers : L$ par ha et par mois
+const ORCH_PLANT=[10,11,0,1,2],ORCH_TAILLE=[10,11,0,1];
+Object.assign(PROD,{pomme:{n:'Pommes',e:'🍎',u:'t',p:320,sv:'Marché',fr:1,h0:1},poire:{n:'Poires',e:'🍐',u:'t',p:450,sv:'Marché',fr:1,h0:1},cerise:{n:'Cerises',e:'🍒',u:'t',p:2500,sv:'Marché',fr:1,h0:1}});
+for(const k of['ble','orge','mais','pdt','carotte','poireau','pomme','poire','cerise'])PROD[k+'B']=Object.assign({},PROD[k],{n:PROD[k].n+' bio',p:Math.round(PROD[k].p*BIO_P),bio:1,h0:1});
+GRAIN.push('bleB','orgeB','maisB');
 
 // Marques (inventées)
 const BR={
@@ -113,7 +129,12 @@ const ACTS={
  presse:{n:'Presser',e:'🎞️',t:'presse',eta:120,d:'Met la paille ou le foin en balles'},
  fauche:{n:'Faucher',e:'✂️',t:'fauche',eta:45,d:'Coupe l’herbe de la prairie'},
  fane:{n:'Faner',e:'🌀',t:'fane',eta:25,d:'Retourne l’herbe coupée pour qu’elle sèche plus vite (foin)'},
- autochar:{n:'Ramasser pour l’ensilage',e:'🚛',t:'autochar',eta:90,d:'Ramène l’herbe coupée au silo (ensilage d’herbe)'}
+ autochar:{n:'Ramasser pour l’ensilage',e:'🚛',t:'autochar',eta:90,d:'Ramène l’herbe coupée au silo (ensilage d’herbe)'},
+ traiter:{n:'Traiter',e:'🧴',t:'pulve',eta:35,cost:90,d:'Soigne la maladie et protège un mois (produit : 90 L$/ha)'},
+ planter:{n:'Planter un verger',e:'🌳',hand:1,eta:0,d:'Plante des arbres fruitiers (de novembre à mars)'},
+ tailler:{n:'Tailler les arbres',e:'✂️',hand:1,eta:450,d:'En hiver : les arbres donnent plus de fruits (+10 %)'},
+ cueillir:{n:'Cueillir',e:'🧺',hand:1,eta:0,d:'Cueille les fruits et les ramène à la ferme'},
+ arracher:{n:'Arracher le verger',e:'🪓',hand:1,eta:1200,d:'Enlève les arbres : la parcelle redevient un champ'}
 };
 const ETA_REC={moiss:160,ensileuse:230,arrBett:280,arrPdt:350,recLeg:600};
 
@@ -162,7 +183,8 @@ const SOILS={limon:{n:'Limon',k:1,pk:1.15,d:'la meilleure terre'},argile:{n:'Arg
 const DIFF={
  1:{n:'Petit fermier',st:'⭐',age:'dès 6 ans',money:100000,brk:0,sick:0,die:0,pv:0.07,wx:0.5,tasse:0,freeW:1},
  2:{n:'Fermier malin',st:'⭐⭐',age:'dès 8 ans',money:50000,brk:1,sick:1,die:1,pv:0.12,wx:1,tasse:0,freeW:0},
- 3:{n:'Grand fermier',st:'⭐⭐⭐',age:'dès 10 ans',money:20000,brk:2,sick:1.5,die:1,pv:0.2,wx:1.3,tasse:1,freeW:0}
+ 3:{n:'Grand fermier',st:'⭐⭐⭐',age:'dès 10 ans',money:20000,brk:2,sick:1.5,die:1,pv:0.2,wx:1.3,tasse:1,freeW:0},
+ 4:{n:'Fermier bio',st:'⭐⭐⭐⭐',age:'dès 12 ans',money:20000,brk:2,sick:1.5,die:1,pv:0.2,wx:1.3,tasse:1,freeW:0,dis:1,bio:1,d:'comme ⭐⭐⭐, avec les maladies des cultures et le bio'}
 };
 const QUESTS=[
  {n:'Première récolte',e:'🌱',rw:5000,d:'Récolte ton champ de blé (avec l’entrepreneur ou ta propre moissonneuse).',ok:()=>[(S.stat.harv.ble||0)>0?1:0,'Récolter du blé']},

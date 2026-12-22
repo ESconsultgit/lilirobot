@@ -42,11 +42,15 @@ function label(t,x,y,size){ctx.font=`700 ${size}px 'Baloo 2',sans-serif`;ctx.tex
 const SOILC={limon:'#8d5e36',argile:'#7a5033',sable:'#a98258'};
 function lookNow(id){const P=S.P[id];if(P.own)return lookOf(P,id);return npcLook(id);}
 function lookOf(P,id){
+ if(P.kind==='verger')return{g:'orch',o:P.orch,s:orchState(P),dis:P.dis||0};
  if(P.kind==='pre')return P.cut>0?{g:'cut',dry:P.dry}:{g:'grass',h:P.herb};
  if(P.crop)return{g:P.gr<0.06?'sown':'crop',c:P.crop,gr:P.gr,weed:P.weed};
  if(P.st==='lab')return{g:'plow'};if(P.st==='dech')return{g:'dech'};if(P.st==='herse')return{g:'harrow'};
  return{g:'stub',straw:P.straw>0.5,prev:P.prev};}
-function lookAfter(j){const P=S.P[j.pid];
+// aspect des arbres du verger : j = jeunes, h = hiver, f = fleurs, m = fruits, v = feuilles
+function orchState(P){const m=month(),o=ORCH[P.orch];if((P.age||0)<12)return'j';if(m===11||m<=1)return'h';if(m===2)return'h';if(m===3)return'f';
+ if(o&&!P.picked&&m<=o.rec[o.rec.length-1])return'm';return m===10?'h':'v';}
+function lookAfter(j){const P=S.P[j.pid];if(j.hand)return null;
  switch(j.act){case'labour':return{g:'plow'};case'dech':return{g:'dech'};case'herse':return{g:'harrow'};case'semis':return{g:'sown',c:j.crop};
   case'recolte':return{g:'stub',straw:!!CROPS[P.crop].st,prev:P.crop};case'presse':return P.kind==='pre'?{g:'grass',h:0.4}:{g:'stub',prev:P.prev};
   case'fauche':return{g:'cut',dry:0};case'autochar':return{g:'grass',h:0.4};case'fane':return{g:'cut',dry:P.dry+12,fan:1};}
@@ -70,7 +74,7 @@ function texMatrix(){const z=cam.z,s=1/128;const M2=new DOMMatrix([-(TW/2)*z*s,(
 const mixT=(a,b,t)=>t<=0?[[a,1]]:t>=1?[[b,1]]:[[a,1],[b,t]];
 // quelles textures pour l'aspect L (avec un fondu entre deux stades)
 function texFor(L){const st=(a,b,t0,t1,g)=>mixT(a,b,clamp((g-t0)/(t1-t0),0,1));
- switch(L.g){case'grass':return st('herbe-rase','herbe-haute',0.8,2.8,L.h);case'cut':return st('herbe-fauchee','foin',4,24,L.dry);
+ switch(L.g){case'orch':return[['herbe-rase',1]];case'grass':return st('herbe-rase','herbe-haute',0.8,2.8,L.h);case'cut':return st('herbe-fauchee','foin',4,24,L.dry);
   case'stub':return[[L.prev&&!CROPS[L.prev]?.st?'herse':'chaume',1]];case'plow':return[['laboure',1]];case'dech':return[['herse',1],['chaume',0.35]];case'harrow':return[['herse',1]];case'sown':return[['seme',1]];
   case'crop':{const g=L.gr,c=L.c;
    if(c==='ble'||c==='orge'||c==='orgeP'){if(g<0.6)return st('seme','ble-vert',0.08,0.5,g);return st('ble-vert',c==='ble'?'ble-mur':'orge-mur',0.82,1,g);}
@@ -89,6 +93,7 @@ function drawFieldTex(x,y,i,L){const T=texFor(L);if(!T)return false;for(const[k]
 function drawField(x,y,i,L,soil){if(drawFieldTex(x,y,i,L))return;const z=cam.z,h=hash(i)*0.06-0.03;const sc=SOILC[soil]||'#8d5e36';let base,line=null,n=4,lw=1.2;
  switch(L.g){
   case'grass':base=mix('#9bd36e','#5ea83c',clamp(L.h/3.5,0,1));break;
+  case'orch':base='#8fce64';break;
   case'cut':base=mix('#a8d47a','#d9cf86',clamp(L.dry/24,0,1));line=mix('#86bd57','#c8b860',clamp(L.dry/24,0,1));n=3;lw=2.6;break;
   case'stub':base='#d8c48a';line=L.straw?'#efdc8e':'#c3a96a';lw=L.straw?3:1;n=L.straw?3:5;if(L.prev&&!CROPS[L.prev]?.st){base=mix(sc,'#b5996a',0.35);line=shade(sc,0.85);lw=1;}break;
   case'plow':base=sc;line=shade(sc,0.72);n=6;lw=1.6;break;
@@ -153,6 +158,17 @@ function drawTree(x,y,i){const z=cam.z;const m=month(),autumn=m>=9&&m<=10,winter
   let key;if(r<0.35)key=(r<0.2?'epicea':'pin')+(snowy?'-n':'');else{key=TREES[Math.floor(hash(i*5+k*7)*4)]+(winter?'-h':autumn?'-a':'-e');}
   const im=RIMG[key];if(im&&im.complete&&im.naturalWidth){const h=s*2.5,w=h*im.naturalWidth/im.naturalHeight;ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(c[0],c[1],w*0.3,w*0.11,0,0,7);ctx.fill();ctx.drawImage(im,c[0]-w/2,c[1]-h*0.98,w,h);continue;}
   ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1.2*z,c[1]-s*0.9,2.4*z,s*0.9);ctx.fillStyle='#3f8f3a';ctx.beginPath();ctx.arc(c[0],c[1]-s*1.3,s*0.75,0,Math.PI*2);ctx.fill();}}
+// arbres fruitiers : 4 par case, en rangs ; image Gemini img/r/<espèce>-<aspect>.webp, sinon dessinés
+const OIMG={};function oImg(k){if(!(k in OIMG)){const im=new Image();im.src='img/r/'+k+'.webp';OIMG[k]=im;}return OIMG[k];}
+const OFRUIT={pomme:'#e53935',poire:'#c6d64a',cerise:'#8e1530'};
+function drawOrch(x,y,i,L){const z=cam.z;const young=L.s==='j';
+ for(const[fx,fy]of[[0.27,0.27],[0.73,0.27],[0.27,0.73],[0.73,0.73]]){const c=P2(x+fx,y+fy);const s=(young?4.5:7.5)*z;
+  let im=oImg(L.o+'-'+L.s);if(!(im.complete&&im.naturalWidth)&&L.s==='v')im=oImg(L.o+'-m');
+  if(im.complete&&im.naturalWidth){const h=s*2.5,w=h*im.naturalWidth/im.naturalHeight;ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(c[0],c[1],w*0.3,w*0.11,0,0,7);ctx.fill();ctx.drawImage(im,c[0]-w/2,c[1]-h*0.98,w,h);continue;}
+  ctx.fillStyle='#6d4c41';ctx.fillRect(c[0]-1*z,c[1]-s*0.9,2*z,s*0.9);
+  if(L.s==='h'){ctx.strokeStyle='#6d4c41';ctx.lineWidth=Math.max(1,z);ctx.beginPath();for(let k=0;k<4;k++){ctx.moveTo(c[0],c[1]-s*0.8);ctx.lineTo(c[0]+(k-1.5)*s*0.35,c[1]-s*1.6);}ctx.stroke();continue;}
+  ctx.fillStyle=L.s==='f'?'#f6dce6':L.dis>0.3?'#8a9a3a':'#4f9e3a';ctx.beginPath();ctx.arc(c[0],c[1]-s*1.25,s*0.7,0,7);ctx.fill();
+  if(L.s==='m'){ctx.fillStyle=OFRUIT[L.o]||'#e53935';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(c[0]+(hash(i+k)-0.5)*s,c[1]-s*1.25+(hash(i+k*3)-0.5)*s*0.9,Math.max(1,s*0.12),0,7);ctx.fill();}}}}
 function drawStalks(x,y,i,L){const z=cam.z;if(z<0.5)return;const tall=CROPS[L.c].tall,gr=Math.min(1,L.gr);const hgt=(tall?16:L.c==='ble'||L.c==='orge'||L.c==='orgeP'?5:L.c==='colza'?8:4)*gr*z;if(hgt<2)return;
  const col=cropCol(L.c,L.gr);ctx.strokeStyle=shade(col.startsWith('#')?col:'#4f9e2e',0.8);ctx.lineWidth=Math.max(1,(tall?1.6:1)*z);
  if(tall){ctx.strokeStyle=L.gr>=1?'#b89a48':'#3f8a2a';ctx.beginPath();for(let a=0;a<3;a++)for(let b=0;b<3;b++){const c=P2(x+0.2+a*0.3,y+0.2+b*0.3);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+(hash(i+a+b)-0.5)*2*z,c[1]-hgt);}ctx.stroke();
@@ -226,7 +242,7 @@ function drawTrac(v){const{x,y,ax,ay}=v;const z=cam.z;const px=-ay,py=ax;const n
 }
 function cylH(cx,cy,ax,ay,len,r,h0,col){obox(cx,cy,ax,ay,len,r*2,h0-4,8,col);}
 const GATE=[YARD.x+9.5,YARD.y+0.3];
-function vehiclesOf(j){if(j.wait>0)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.length;const out=[];
+function vehiclesOf(j){if(j.wait>0||j.hand)return[];const pc=PRC(j.pid),T=pc.tiles,n=T.length;const out=[];
  const ms=j.mids.map(id=>S.mach.find(m=>m.id===id)).filter(Boolean);
  const main=ms.find(m=>MC(m).self)||ms.find(m=>MC(m).ty==='trac');const tool=ms.find(m=>!MC(m).self&&MC(m).ty!=='trac'&&m.id!==j.rem);
  const pos=k=>{const i=T[clamp(k,0,n-1)];return[i%N+0.5,((i/N)|0)+0.5];};
@@ -264,6 +280,8 @@ function drawAnimal(a){const z=cam.z;const p=P2(a.x,a.y);const im=AIMG[a.sp];
 const BDGI={};function bImg(n){let im=BDGI[n];if(!im){im=new Image();im.src="img/"+n+".webp";BDGI[n]=im;}return im;}
 const PCEN={};function parCenter(id){let c=PCEN[id];if(!c){const T=PRC(id).tiles;let sx=0,sy=0;for(const t of T){sx+=t%N+0.5;sy+=Math.floor(t/N)+0.5;}c=PCEN[id]=[sx/T.length,sy/T.length];}return c;}
 function badgeOf(id){const P=S.P[id];if(S.jobs.some(j=>j.pid===id))return null;
+ if(P.dis>0.12&&(P.crop||P.kind==='verger'))return{ic:'i/maladie',sick:1};
+ if(P.kind==='verger'){const o=ORCH[P.orch];if(!o)return null;if(orchRipe(P))return{ic:'i/'+P.orch,ripe:true};return{ic:'i/'+P.orch,bar:Math.min(1,(P.age||0)/36),col:'#7cc65a'};}
  if(P.kind==='pre')return{ic:'i/herbe',bar:Math.min(1,(P.herb||0)/3.5),col:'#7cc65a'};
  if(P.crop){const c=CROPS[P.crop];const ic='i/'+((c&&c.ic)||(P.crop==='maisg'?'mais':P.crop));if(c&&c.grass)return{ic,bar:Math.min(1,P.gr||0),col:'#7cc65a'};const g=P.gr||0;return{ic,bar:Math.min(1,g),col:g>=1?'#ffb300':'#43a047',ripe:g>=1};}
  if(P.st==='herse')return{ic:'v/herse-f'};if(P.st==='lab')return{ic:'v/charrue-f'};if(P.st==='dech')return{ic:'v/dech-f'};
@@ -271,6 +289,7 @@ function badgeOf(id){const P=S.P[id];if(S.jobs.some(j=>j.pid===id))return null;
 function drawBadges(){const z=cam.z;const r=Math.max(16,21*z);
  for(const id of ownIt()){const b=badgeOf(id);if(!b)continue;const c=parCenter(id);const p=P2(c[0],c[1]);const x=p[0],y=p[1]-r*0.4;if(x<-40||x>W+40||y<-40||y>H+40)continue;
   ctx.save();ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle=b.ripe?'#fff3c4':'rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();
+  if(b.sick){ctx.strokeStyle='#e53935';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+1+Math.sin(tnow*5)*1.5,0,7);ctx.stroke();}
   if(b.ripe){ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+1+Math.sin(tnow*4)*1.5,0,7);ctx.stroke();}
   const im=bImg(b.ic);if(im.complete&&im.naturalWidth){const k=Math.min(r*1.5/im.naturalWidth,r*1.5/im.naturalHeight);const w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,y-h/2,w,h);}
   if(b.bar!=null){const bw=r*2.2,bh=Math.max(5,6*z),bx=x-bw/2,by=y+r+3;ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.roundRect(bx-2,by-2,bw+4,bh+4,4);ctx.fill();ctx.fillStyle='#dfe5da';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,3);ctx.fill();ctx.fillStyle=b.col;ctx.beginPath();ctx.roundRect(bx,by,Math.max(3,bw*b.bar),bh,3);ctx.fill();}}}
@@ -309,7 +328,7 @@ function draw(){
    ctx.strokeStyle=id===sel?'#ffd23f':mine?'rgba(255,255,255,.95)':'rgba(40,80,30,.35)';ctx.lineWidth=Math.max(1,(id===sel?3:mine?2:1.2)*z);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}}
  // arbres et hautes cultures (dans l'image en cache)
  for(let s2=0;s2<2*N-1;s2++)for(let x=Math.max(0,s2-N+1);x<=Math.min(N-1,s2);x++){const y=s2-x;if(!vis(x,y))continue;const i=idx(x,y);
-  if(M.ter[i]===2)drawTree(x,y,i);const id=M.par[i];if(id){const L=looks.get(id);if(L&&L.g==='crop'&&(CROPS[L.c].tall))drawStalks(x,y,i,L);}}
+  if(M.ter[i]===2)drawTree(x,y,i);const id=M.par[i];if(id){const L=looks.get(id);if(L&&L.g==='crop'&&(CROPS[L.c].tall))drawStalks(x,y,i,L);else if(L&&L.g==='orch')drawOrch(x,y,i,L);}}
  }finally{ctx=REAL;}}
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(gcv,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);
  // objets par diagonale
