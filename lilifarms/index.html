@@ -1302,7 +1302,7 @@ function draw(){
  if(dark>0){ctx.fillStyle=`rgba(15,25,70,${dark})`;ctx.fillRect(0,0,W,H);}
 }
 // ================= INTERFACE =================
-const VERSION_TXT='version 91';
+const VERSION_TXT='version 92';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -1336,23 +1336,33 @@ function animChips(){let h='';for(const k in SP){const n=nAn(k);if(!n)continue;c
  if(!h)return'';const f=feedPlan();const d=Math.min(f.fromStock>0?f.fDays:Infinity,f.aDays,f.litter?f.pDays:Infinity);
  if(isFinite(d))h+=`<button class="chip${d<7?' neg':''}" id="cRes" title="Combien de jours les bêtes peuvent encore manger avec les réserves">${fi('foin','ic')} ${d>=365?'1 an +':fmt(Math.floor(d))+' j'}<small>${d<7?'⚠️':''}</small></button>`;
  return h;}
+// remplace seulement les pastilles qui ont changé : sinon les images se rechargent et clignotent (iPad)
+function patchKids(el,html){if(!el)return;const t=document.createElement('template');t.innerHTML=html;const nk=[...t.content.childNodes],ok=[...el.childNodes];const src=n=>n.outerHTML!=null?n.outerHTML:n.nodeValue;
+ const svs=nk.map(src);emoize(t.content); // les émojis deviennent des images avant d'être affichés (sinon : émoji puis image = clignotement)
+ if(nk.length!==ok.length){el.innerHTML='';nk.forEach((n,i)=>{el.appendChild(n);n._src=svs[i];});return;}
+ nk.forEach((n,i)=>{const sv=svs[i],o=ok[i];if(o._src===sv)return;
+  // même travail en cours : on met à jour le texte et la barre sans recréer l'image
+  if(o.dataset&&n.dataset&&o.dataset.j&&o.dataset.j===n.dataset.j){o.className=n.className;const a=o.querySelector('small'),b=n.querySelector('small');if(a&&b&&a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML;const ai=o.querySelector('i'),bi=n.querySelector('i');if(ai&&bi)ai.style.cssText=bi.style.cssText;o._src=sv;return;}
+  // garde les images déjà affichées (même fichier) : pas de rechargement
+  if(o.querySelectorAll){const oi=[...o.querySelectorAll('img')];[...n.querySelectorAll('img')].forEach((im,k)=>{const x=oi[k];if(x&&x.getAttribute('src')===im.getAttribute('src')){x.className=im.className;im.replaceWith(x);}});}
+  el.replaceChild(n,o);n._src=sv;});}
 function hud(){if(!S)return;const w=WX[wxToday()];const V=S.an.vache;
- $('#top').innerHTML=`<div class="chip${S.money<0?' neg':''}" id="cMoney" role="button">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
+ patchKids($('#top'),`<div class="chip${S.money<0?' neg':''}" id="cMoney" role="button">${ic('argent')} ${money(S.money)} L$</div><div class="chip">${fi('calendrier','ic')} ${dateTxt()} <small>${hourTxt()}</small></div>`+
  `<button class="chip" id="cWx">${fi(wxToday(),'ic')} <small>${w[1]}</small></button>`+
- (nCows()?`<div class="chip${(S.milkD||0)<1?' neg':''}" id="cMilk" role="button" title="Lait produit chaque jour (le camion de la laiterie le prend chaque matin)">${fi('lait','ic')} ${fmt(S.milkD||0)} L<small>/jour · ${money((S.milkD||0)*milkPrice())} L$</small></div>`:'')+animChips();
+ (nCows()?`<div class="chip${(S.milkD||0)<1?' neg':''}" id="cMilk" role="button" title="Lait produit chaque jour (le camion de la laiterie le prend chaque matin)">${fi('lait','ic')} ${fmt(S.milkD||0)} L<small>/jour · ${money((S.milkD||0)*milkPrice())} L$</small></div>`:'')+animChips());
  $('#cWx').onclick=openWx;document.querySelectorAll('#top [data-sp]').forEach(b=>b.onclick=()=>openAnimals(b.dataset.sp));const cr=$('#cRes');if(cr)cr.onclick=()=>openAnimals();$('#cMoney').onclick=()=>{S.bilSel=null;openMarket('comptes');};const cm=$('#cMilk');if(cm)cm.onclick=()=>openAnimals('vache');}
 function side(){const sp=paused?ic('pause','ib'):speed===1?ic('play','ib'):ic('vitesse','ib');
  const B=[['bSpeed',sp,paused?'Pause':'×'+speed],['bSleep',fi('dormir','ib'),'Dormir'],['bMach',fi('machines','ib'),'Machines'],['bAn',fi('animaux','ib'),'Animaux'],['bBld',fi('batiments','ib'),'Bâtiments'],['bMkt',fi('marche','ib'),'Marché'],['bLand',fi('terres','ib'),'Terres'],['bObj',fi('objectifs','ib'),'Objectifs'],['bHelp',fi('aide','ib'),'Aide'],['bMenu',fi('menu','ib'),'Menu']];
- $('#side').innerHTML=B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small>${id==='bMkt'&&S&&sellOps().some(o=>o.tr>1.04&&o.v>2000)?'<span class="bdg">L$</span>':''}</button>`).join('');
+ patchKids($('#side'),B.map(([id,e,n])=>`<button class="rb${id==='bLand'&&S&&S.sale&&!S.sale.done?' alert':''}" id="${id}">${e}<small>${n}</small>${id==='bMkt'&&S&&sellOps().some(o=>o.tr>1.04&&o.v>2000)?'<span class="bdg">L$</span>':''}</button>`).join(''));
  $('#bSpeed').onclick=()=>{if(paused){paused=false;speed=1;}else if(speed===1)speed=3;else if(speed===3)speed=10;else paused=true;side();};
  $('#bSleep').onclick=sleep;$('#bMach').onclick=()=>openMach('mine');$('#bAn').onclick=()=>openAnimals();$('#bBld').onclick=()=>openBld();$('#bMkt').onclick=()=>openMarket('vente');$('#bLand').onclick=openLand;$('#bObj').onclick=openObj;$('#bHelp').onclick=()=>openHelp('cal');$('#bMenu').onclick=openMenu;}
 function sleep(){if(!S)return;let n=0;do{hourTick();n++;}while(S.h!==6&&n<30);toast('😴 Bonne nuit… il est 6 h du matin !');hud();bar();save(true);}
 const JOBTXT={nuit:'🌙 la nuit',pluie:'🌧️ il pleut',neige:'🌨️ neige',panne:'🔧 en panne'};
 function bar(){if(!S)return;const free=S.workers-workersBusy();
- $('#bar').innerHTML=S.jobs.map(j=>{const a=ACTS[j.act];const who=j.who==='eta'?'👷 Entrepreneur':j.who==='moi'?'🧑‍🌾 Toi':'👨‍🌾 Ouvrier';
+ patchKids($('#bar'),S.jobs.map(j=>{const a=ACTS[j.act];const who=j.who==='eta'?'👷 Entrepreneur':j.who==='moi'?'🧑‍🌾 Toi':'👨‍🌾 Ouvrier';
   const st=j.wait>0?`arrive dans ${hrs(j.wait)}`:j.pause?'en pause : '+JOBTXT[j.pause]:`${Math.round(j.prog*100)} %`;
   return`<button class="job${j.wait>0||j.pause?' wait':''}" data-j="${j.id}"><b>${a.e}</b>${parName(j.pid)}<small>${who} · ${st}</small><i style="width:${Math.round(j.prog*100)}%"></i></button>`;}).join('')+
- `<div class="job" style="background:rgba(255,255,255,.85)"><b>👨‍🌾</b>${free}/${S.workers} libres<small>${S.freeW>0?'ouvrier gratuit':'18 L$/h quand il travaille'}</small></div>`;
+ `<div class="job" style="background:rgba(255,255,255,.85)"><b>👨‍🌾</b>${free}/${S.workers} libres<small>${S.freeW>0?'ouvrier gratuit':'18 L$/h quand il travaille'}</small></div>`);
  $('#bar').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=S.jobs.find(x=>x.id==b.dataset.j);if(j){const pc=PRC(j.pid);focus(pc.cx,pc.cy);(parcelBack=null,showParcel(j.pid));}});}
 // ---------- fenêtres
 // évite le « clic fantôme » : le doigt qui ouvre la fenêtre ne doit pas toucher un bouton de la fenêtre
