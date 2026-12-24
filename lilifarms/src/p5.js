@@ -1,5 +1,5 @@
 // ================= INTERFACE =================
-const VERSION_TXT='version 92';
+const VERSION_TXT='version 93';
 const fi=(n,cls)=>`<img class="${cls||'fi'}" src="img/i/${n}.webp" alt="">`;
 const ic=(n,cls)=>`<img class="${cls||'ic'}" src="../city/img/ui/${n}.webp" alt="">`;
 const AVID=['princesse','chevalier','fee','sorcier','astronaute','pirate','heros','ninja','licorne','chaton','chiot','renard','panda','lapin','grenouille','dragon'];
@@ -634,10 +634,11 @@ window.addEventListener('pagehide',()=>save(true));
 const EMO={'🍎':'i/pomme','🍐':'i/poire','🍒':'i/cerise','🌿':'i/bio','🦠':'i/maladie','🧴':'i/traiter','👨‍🌾':'i/ouvrier','🧑‍🌾':'i/voisin','👷':'i/eta','🩺':'i/veto','🤝':'i/contrat','🏆':'i/trophee','⭐':'i/etoile','🔒':'i/cadenas','✅':'i/ok','⚠':'i/attention','👁':'i/voir','🔄':'i/refaire','🏦':'i/banque','🤒':'i/malade','🧂':'i/engraisSac','💦':'i/pulveJet','⛏':'v/charrue-f','🔱':'v/dech-f','〰':'v/herse-f','💩':'v/lisier-f','🎞':'v/presse-f','✂':'v/fauche-f','🌀':'v/fane-f','🚛':'v/autochar-f','🛢':'v/rouleau-f','〽':'v/andain-f','🏡':'b/maison','🛖':'b/grange','🧺':'i/cueillir','🧰':'b/atelier','🧊':'b/tank','🟫':'b/fumiere','🛒':'b/magasin','💧':'b/fosse','🌾':'i/ble','🟡':'i/colza','🌽':'i/mais','🍬':'i/bett','🥔':'i/pdt','🥕':'i/carotte','🧅':'i/poireau','🌱':'i/herbe','🟨':'i/paille','🟩':'i/foin','🟢':'i/ensil','🥣':'i/aliment','🥛':'i/laitb','🥚':'i/oeufs','🧶':'i/laine','💪':'i/mot','🛞':'i/jum','🛰':'i/gps','💡':'i/led','🏋':'i/rel',
  '🚜':'i/machines','🔧':'i/reparer','📅':'i/calendrier','☀':'i/sun','⛅':'i/cloud','🌧':'i/rain','⛈':'i/storm','🥶':'i/frost','🌨':'i/snow','🎯':'i/objectifs','📖':'i/aide','😴':'i/dormir','📈':'i/marche','🗺':'i/terres','📜':'i/enchere',
  '🐄':'a/vache','🐂':'a/bbb','🐖':'a/porc','🐔':'a/poule','🐑':'a/brebis'};
-const EMORX=new RegExp('('+Object.keys(EMO).filter(k=>k.includes('\u200D')).join('|')+'|(?<!\u200D)(?:'+Object.keys(EMO).filter(k=>!k.includes('\u200D')).join('|')+')(?!\u200D))\uFE0F?','gu');
+// sans « (?<! » : les vieux Safari (iPad) ne le comprennent pas et le jeu ne démarrait pas
+const EMORX=new RegExp('('+Object.keys(EMO).filter(k=>k.includes('\u200D')).join('|')+'|(?:'+Object.keys(EMO).filter(k=>!k.includes('\u200D')).join('|')+')(?!\u200D))\uFE0F?','gu');
 function emoize(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const todo=[];let n;
  while(n=w.nextNode()){EMORX.lastIndex=0;if(EMORX.test(n.nodeValue)&&!n.parentNode.closest('select,option,textarea,canvas,#tip'))todo.push(n);}
- for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
+ for(const t of todo){const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;v.replace(EMORX,(m,k,i)=>{if(i>0&&v[i-1]==='\u200D')return m;f.append(v.slice(last,i));const im=document.createElement('img');im.className='fi';im.alt='';im.src='img/'+EMO[k]+'.webp';f.append(im);last=i+m.length;return m;});f.append(v.slice(last));t.replaceWith(f);}}
 new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes)if(nd.nodeType===1)emoize(nd);else if(nd.nodeType===3&&nd.parentNode)emoize(nd.parentNode);}).observe(document.body,{childList:true,subtree:true});
 if(DEV)window.__T=()=>({S,M,actsFor,canAct,month,CROPS,ownIt,openHand,orchYield,PRC,advance,sellOps,sellNudge,side,hourTick,dayTick,startJob,combos,plan,nextStep,finishJob,cam,focus,showParcel,openAction,openMach,openAnimals,openMarket,openLand,openAuction,openHelp,openBld,newSale,genMap,vehiclesOf});
 (function(){let rp=null;try{rp=sessionStorage.getItem('lfarm-resume');sessionStorage.removeItem('lfarm-resume');}catch(e){}

@@ -249,6 +249,8 @@ table.spec td{padding:3px 6px}
 <div class="home" id="home" hidden></div>
 <div id="load"><img src="img/logo.webp" alt="Lilifarms"><div class="lbar"><i id="lbi"></i></div><small id="lbt">Chargement des images…</small></div>
 <div class="rot">📱↻<br>Tourne ton téléphone à l'horizontale pour t'occuper de ta ferme !</div>
+<script>/* si le jeu plante au démarrage (vieux navigateur…), on affiche l'erreur au lieu d'un écran vide */
+window.addEventListener('error',function(e){try{var d=document.getElementById('bootErr');if(!d){d=document.createElement('div');d.id='bootErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c62828;color:#fff;font:14px system-ui;padding:10px 14px;border-radius:12px';document.body.appendChild(d);}d.textContent='Oups, le jeu n’arrive pas à démarrer sur ce navigateur : '+(e.message||'erreur')+' (ligne '+(e.lineno||'?')+'). Mets à jour l’iPad (Réglages → Général → Mise à jour) ou essaie un autre navigateur.';var l=document.getElementById('load');if(l)l.style.display='none';}catch(_){}});</script>
 <script>
 (function(){
 'use strict';
