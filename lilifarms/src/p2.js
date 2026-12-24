@@ -1,7 +1,8 @@
 // --- écran de chargement : on compte les images du jeu
-const LOADQ={n:0,d:0,done:false};(function(){const _I=window.Image;window.Image=function(w,h){const im=new _I(w,h);if(!LOADQ.done){LOADQ.n++;const f=()=>{LOADQ.d++;im.removeEventListener('load',f);im.removeEventListener('error',f);};im.addEventListener('load',f);im.addEventListener('error',f);}return im;};window.Image.prototype=_I.prototype;})();
-function loadTick(){const el=document.getElementById('load');if(!el||LOADQ.done)return;const r=LOADQ.n?LOADQ.d/LOADQ.n:0;const bi=document.getElementById('lbi');if(bi)bi.style.width=Math.round(r*100)+'%';
- if((LOADQ.n>20&&r>=0.97)||performance.now()>12000){LOADQ.done=true;el.classList.add('hide');setTimeout(()=>el.remove(),600);}else setTimeout(loadTick,120);}
+const LOADQ={n:0,d:0,done:false,list:[]};(function(){const _I=window.Image;window.Image=function(w,h){const im=new _I(w,h);if(!LOADQ.done){LOADQ.n++;LOADQ.list.push(im);const f=()=>{LOADQ.d++;im.removeEventListener('load',f);im.removeEventListener('error',f);};im.addEventListener('load',f);im.addEventListener('error',f);}return im;};window.Image.prototype=_I.prototype;})();
+// on attend seulement le sol, les arbres et les bâtiments de la carte (le reste arrive pendant qu'on joue), 6 s au plus
+function loadTick(){const el=document.getElementById('load');if(!el||LOADQ.done)return;const ess=LOADQ.list.filter(im=>/\/img\/(t|b|r)\//.test(im.src));const okN=ess.filter(im=>im.complete).length;const r=ess.length?okN/ess.length:0;const bi=document.getElementById('lbi');if(bi)bi.style.width=Math.round(r*100)+'%';
+ if((ess.length>15&&r>=0.98)||performance.now()>6000){LOADQ.done=true;el.classList.add('hide');setTimeout(()=>el.remove(),600);}else setTimeout(loadTick,120);}
 setTimeout(loadTick,50);
 // ================= DONNÉES =================
 const N=48,NN=N*N,TW=64,TH=36;
